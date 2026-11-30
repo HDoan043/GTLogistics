@@ -13,26 +13,16 @@ import {
   DEFAULT_CONTACT_CONTENT,
 } from "./constants";
 
-// Cache tầng Data Cache cho các section để triệt tiêu độ trễ Database xuyên quốc gia
-const getCachedSectionValue = unstable_cache(
-  async (key: string) => {
+// Hàm lấy nội dung một section (kèm fallback mặc định) - Truy vấn trực tiếp Prisma để phản ánh thay đổi tức thì
+export async function getPageSectionContent<T>(key: string, defaultValue: T): Promise<T> {
+  try {
     const setting = await prisma.siteSetting.findUnique({
       where: { key },
     });
-    return setting?.value || null;
-  },
-  ["page-section-content"],
-  { revalidate: 300, tags: ["content"] }
-);
-
-// Hàm lấy nội dung một section (kèm fallback mặc định)
-export async function getPageSectionContent<T>(key: string, defaultValue: T): Promise<T> {
-  try {
-    const rawValue = await getCachedSectionValue(key);
-    if (!rawValue) {
+    if (!setting?.value) {
       return defaultValue;
     }
-    return JSON.parse(rawValue) as T;
+    return JSON.parse(setting.value) as T;
   } catch (err) {
     console.error(`Lỗi đọc section ${key}:`, err);
     return defaultValue;
@@ -53,14 +43,43 @@ export async function savePageSectionContent<T>(
       create: { key, value: jsonString, description: description || `Cấu hình ${key}` },
     });
 
+    // Đồng bộ 2 chiều: Nếu lưu content_contact thì tự động đồng bộ sang cấu hình hệ thống (Settings)
+    if (key === "content_contact" && typeof content === "object" && content !== null) {
+      const c = content as any;
+      const syncPairs: [string, string | undefined][] = [
+        ["companyName", c.companyName],
+        ["taxCode", c.taxCode],
+        ["legalRep", c.legalRep],
+        ["hotline", c.hotline || c.phone],
+        ["hotlineDisplay", c.hotline || c.phone],
+        ["zaloPhone", c.zaloPhone],
+        ["email", c.email],
+        ["headquarters", typeof c.headquarters === "string" ? c.headquarters : c.headquarters?.address],
+      ];
+
+      for (const [sKey, sVal] of syncPairs) {
+        if (sVal && typeof sVal === "string") {
+          await prisma.siteSetting.upsert({
+            where: { key: sKey },
+            update: { value: sVal },
+            create: { key: sKey, value: sVal },
+          });
+        }
+      }
+      revalidateTag("settings");
+    }
+
     revalidateTag("content");
+    revalidateTag("settings");
+    revalidateTag("services");
+    revalidatePath("/", "page");
+    revalidatePath("/about", "page");
+    revalidatePath("/services", "page");
+    revalidatePath("/tracking", "page");
+    revalidatePath("/news", "page");
+    revalidatePath("/contact", "page");
+    revalidatePath("/quote", "page");
     revalidatePath("/", "layout");
-    revalidatePath("/about");
-    revalidatePath("/services");
-    revalidatePath("/tracking");
-    revalidatePath("/news");
-    revalidatePath("/contact");
-    revalidatePath("/quote");
 
     return { success: true, message: "Đã lưu thay đổi nội dung thành công!" };
   } catch (err) {
@@ -83,6 +102,7 @@ export async function getAllPageContents() {
     homeServices,
     borderGates,
     contact,
+    servicesDetails,
   ] = await Promise.all([
     getPageSectionContent("content_home_hero", DEFAULT_HOME_HERO),
     getPageSectionContent("content_home_why_us", DEFAULT_HOME_WHY_US),
@@ -92,7 +112,8 @@ export async function getAllPageContents() {
     getPageSectionContent("content_home_services", DEFAULT_HOME_SERVICES),
     getPageSectionContent("content_border_gates", DEFAULT_BORDER_GATES),
     getPageSectionContent("content_contact", DEFAULT_CONTACT_CONTENT),
+    getPageSectionContent("content_services_details", null),
   ]);
 
-  return { hero, whyUs, stats, about, banners, homeServices, borderGates, contact };
+  return { hero, whyUs, stats, about, banners, homeServices, borderGates, contact, servicesDetails };
 }

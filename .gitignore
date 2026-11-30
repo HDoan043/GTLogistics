@@ -96,3 +96,19 @@ ehthumbs_vista.db
 docker-compose.override.yml
 .agents/skills/playwright-skill/
 .agents/skills/dogfood/
+
+# 10. THƯ MỤC DESIGN THỬ NGHIỆM & FILE TẠM CỤC BỘ
+/gt-logistics-frontend-design/
+/Design/
+/exported_html_css/
+/page_screenshots/
+/scratch/
+/scripts/
+/temp_edge_footer/
+/temp_sources/
+/template-library/
+/public/preview/
+/public/screenshots_dark/
+/public/screenshots_light/
+/test_*.png
+/test_*.html

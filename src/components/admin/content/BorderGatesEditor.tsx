@@ -1,13 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { Save, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Save, CheckCircle2, AlertCircle, Loader2, Image as ImageIcon } from "lucide-react";
+import Image from "next/image";
+import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 import { savePageSectionContent } from "@/modules/content/actions";
 import { DEFAULT_BORDER_GATES } from "@/modules/content/constants";
 
 export function BorderGatesEditor({ initialData }: { initialData?: any }) {
   const [data, setData] = useState<any>(initialData || DEFAULT_BORDER_GATES);
   const [langTab, setLangTab] = useState<"vi" | "en" | "zh">("vi");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; msg: string } | null>(null);
 
@@ -141,6 +144,50 @@ export function BorderGatesEditor({ initialData }: { initialData?: any }) {
             className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:border-azure-500 focus:bg-white focus:outline-none"
           />
         </div>
+
+        {/* Cấu hình Hình ảnh & Gradient Radius viền ảnh */}
+        <div className="pt-4 border-t border-slate-100 space-y-4">
+          <h4 className="font-bold text-xs text-slate-800 uppercase tracking-wider">Hình Ảnh Nền Cửa Khẩu & Viền Gradient</h4>
+          
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <div className="relative w-36 h-28 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group shrink-0">
+              <Image
+                src={data.image || "/images/about/viet_china_border_transfer.webp"}
+                alt="Border Gate Preview"
+                fill
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="px-2.5 py-1 rounded bg-azure-600 text-white font-bold text-[10px] shadow"
+                >
+                  Thay Ảnh
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 w-full space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700">Độ mở rộng viền Gradient (Mask Radius):</span>
+                <span className="text-xs font-mono font-bold text-azure-600">{data.gradientRadius || 88}%</span>
+              </div>
+              <input
+                type="range"
+                min="50"
+                max="100"
+                step="2"
+                value={data.gradientRadius || 88}
+                onChange={(e) => setData({ ...data, gradientRadius: parseInt(e.target.value, 10) })}
+                className="w-full accent-azure-600 cursor-pointer"
+              />
+              <p className="text-[11px] text-slate-500">
+                Tăng lên để hiển thị hình ảnh cửa khẩu to rõ và sắc nét hơn (không bị tối/mất nội dung cẩu hay xe). Kéo giảm nếu muốn viền tan sâu hơn.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* 4 Thẻ Cửa Khẩu Ma Trận 2x2 */}
@@ -186,6 +233,17 @@ export function BorderGatesEditor({ initialData }: { initialData?: any }) {
           })}
         </div>
       </div>
+
+      {pickerOpen && (
+        <MediaPickerModal
+          isOpen={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          onSelect={(url) => {
+            setData((prev: any) => ({ ...prev, image: url }));
+            setPickerOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

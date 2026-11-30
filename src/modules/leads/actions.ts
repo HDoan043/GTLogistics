@@ -5,6 +5,7 @@ import { LeadSchema } from "./schema";
 import { checkClusterRateLimit } from "@/lib/rate-limit";
 import { getCurrentAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
+import { sendLeadNotification } from "./notifications";
 
 export async function submitLead(rawInput: unknown, clientIp: string = "anon") {
   // 1. Kiểm tra Rate Limit chống spam hợp nhất trên toàn bộ PM2 Cluster (tối đa 5 lần gửi / 2 phút)
@@ -44,11 +45,19 @@ export async function submitLead(rawInput: unknown, clientIp: string = "anon") {
       },
     });
 
+    // Bắn thông báo tức thì tới Messenger, Zalo, Telegram hoặc Webhook cấu hình
+    sendLeadNotification(lead).catch((err) =>
+      console.error("Lỗi gửi thông báo Lead:", err)
+    );
+
+    const referenceCode = `GT-${lead.id.slice(-6).toUpperCase()}`;
+
     revalidatePath("/admin/leads");
     return {
       success: true,
       message: "Yêu cầu của bạn đã được gửi thành công! Đội ngũ Logistics GT sẽ liên hệ lại trong vòng 15 phút.",
       leadId: lead.id,
+      referenceCode,
     };
   } catch (error) {
     console.error("Lỗi khi lưu Lead:", error);
@@ -99,4 +108,65 @@ export async function updateLeadStatus(id: string, status: string, notes?: strin
     console.error("Lỗi cập nhật trạng thái Lead:", error);
     return { success: false, message: "Không thể cập nhật trạng thái." };
   }
+}
+
+/**
+ * Gửi tin nhắn thử nghiệm từ Admin để kiểm tra kết nối Zalo/Messenger/Telegram
+ */
+export async function testLeadNotification() {
+  const admin = await getCurrentAdmin();
+  if (!admin) return { success: false, message: "Cần đăng nhập quản trị viên." };
+
+  const sampleLead = {
+    id: "test-" + Date.now(),
+    fullName: "Nguyễn Văn Thử Nghiệm",
+    phone: "0904.382.777",
+    email: "khachhang.demo@gmail.com",
+    company: "Công Ty TNHH Xuất Nhập Khẩu Demo",
+    serviceType: "Vận tải đường bộ Việt - Trung (Container)",
+    routeOrigin: "Móng Cái, Quảng Ninh",
+    routeDestination: "Hà Nội",
+    cargoDetails: "1 container 40 feet linh kiện điện tử",
+    message: "Đây là tin nhắn thử nghiệm kiểm tra tính năng bắn thông báo tức thì về Zalo/Messenger/Telegram.",
+    createdAt: new Date(),
+  };
+
+  const res = await sendLeadNotification(sampleLead);
+  const channelNames: Record<string, string> = {
+    discord: "Discord",
+    telegram: "Telegram",
+    zalo: "Zalo",
+    messenger: "Messenger",
+    custom: "Webhook tùy chỉnh",
+  };
+  const entries = Object.entries(res.results);
+
+  if (entries.length === 0) {
+    return {
+      success: false,
+      message:
+        "Chưa có kênh nào được kích hoạt hoặc bạn đang tắt thông báo tự động. Hãy dán link Webhook / Token, bật công tắc và bấm Lưu Cấu Hình trước khi gửi thử.",
+      details: res.results,
+    };
+  }
+
+  const succeeded = entries.filter(([, r]) => r.success).map(([k]) => channelNames[k] || k);
+  const failed = entries.filter(([, r]) => !r.success).map(([k]) => channelNames[k] || k);
+
+  if (succeeded.length === 0) {
+    return {
+      success: false,
+      message: `Không gửi được tới kênh: ${failed.join(", ")}. Vui lòng kiểm tra lại đường dẫn Webhook / Token đã dán và nhớ bấm Lưu Cấu Hình trước khi thử.`,
+      details: res.results,
+    };
+  }
+
+  return {
+    success: true,
+    message:
+      failed.length > 0
+        ? `Đã gửi thử thành công tới: ${succeeded.join(", ")} (chưa gửi được tới: ${failed.join(", ")}).`
+        : `Đã gửi tin nhắn thử nghiệm thành công tới: ${succeeded.join(", ")}! Hãy kiểm tra điện thoại của bạn.`,
+    details: res.results,
+  };
 }

@@ -2,10 +2,10 @@ export const DEFAULT_COMPANY_INFO = {
   companyName: "CÔNG TY TNHH LOGISTICS GT",
   shortName: "GT LOGISTICS",
   tagline: "Đồng Hành Tin Cậy - Phát Triển Bền Vững",
-  hotline: "0904.382.268",
-  hotlineDisplay: "0904.382.268",
-  zaloPhone: "0904382268",
-  zaloUrl: "https://zalo.me/0904382268",
+  hotline: "0904.382.777",
+  hotlineDisplay: "0904.382.777",
+  zaloPhone: "0904382777",
+  zaloUrl: "https://zalo.me/0904382777",
   email: "contact@logisticsgt.vn",
   taxCode: "5701750095",
   legalRep: "Lê Thanh Tâm",
@@ -16,6 +16,7 @@ export const DEFAULT_COMPANY_INFO = {
   portCoTo: "Khu vực cảng bến đất liền Vân Đồn / Cẩm Phả & Huyện đảo Cô Tô, Tỉnh Quảng Ninh",
   workingHours: "Thứ Hai - Chủ Nhật: 07:30 - 18:30 (Trực cửa khẩu & thông quan 24/7)",
   ecosystemSummary: "Hệ sinh thái gồm Logistics GT (Công ty mẹ), Việt Phúc Logistics (50 đầu kéo container) và Vận Tải Cô Tô (Tàu & sà lan biển đảo)",
+  siteTheme: "light",
 };
 
 export const DEFAULT_ECOSYSTEM = [

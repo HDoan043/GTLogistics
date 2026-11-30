@@ -15,9 +15,9 @@ export async function POST(req: NextRequest) {
     const result = await submitLead(body, ip);
 
     if (!result.success) {
-      if ((result as any).rateLimited) {
+      if ((result as { rateLimited?: boolean }).rateLimited) {
         return NextResponse.json(
-          { error: result.message },
+          { success: false, message: result.message, error: result.message },
           {
             status: 429,
             headers: {
@@ -26,14 +26,27 @@ export async function POST(req: NextRequest) {
           }
         );
       }
-      return NextResponse.json({ error: result.message }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: result.message, error: result.message },
+        { status: 400 }
+      );
     }
 
-    return NextResponse.json({ success: true, message: result.message }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        referenceCode: result.referenceCode,
+        leadId: result.leadId,
+        message: result.message,
+        receivedAt: new Date().toISOString(),
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("API Leads Error:", error);
+    const msg = "Định dạng dữ liệu không hợp lệ.";
     return NextResponse.json(
-      { error: "Định dạng dữ liệu không hợp lệ." },
+      { success: false, message: msg, error: msg },
       { status: 400 }
     );
   }

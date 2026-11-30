@@ -69,9 +69,15 @@ interface PostEditorProps {
   initialData?: {
     id?: string;
     title: string;
+    titleEn?: string;
+    titleZh?: string;
     category: string;
     excerpt: string;
+    excerptEn?: string;
+    excerptZh?: string;
     content: string;
+    contentEn?: string;
+    contentZh?: string;
     coverImage: string;
     isPublished: boolean;
   };
@@ -85,8 +91,12 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
 
   const [formData, setFormData] = useState({
     title: initialData?.title || "",
+    titleEn: initialData?.titleEn || "",
+    titleZh: initialData?.titleZh || "",
     category: initialData?.category || "Tin tức ngành",
     excerpt: initialData?.excerpt || "",
+    excerptEn: initialData?.excerptEn || "",
+    excerptZh: initialData?.excerptZh || "",
     content:
       initialData?.content ||
       `<h2>1. Giới thiệu tổng quan nội dung</h2>
@@ -96,14 +106,16 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
   <li>Điểm lưu ý thực tế số 1 trong quy trình logistics</li>
   <li>Điểm lưu ý số 2 về chứng từ thông quan hải quan chính ngạch</li>
 </ul>`,
+    contentEn: initialData?.contentEn || "",
+    contentZh: initialData?.contentZh || "",
     coverImage:
       initialData?.coverImage ||
       "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80",
     isPublished: initialData?.isPublished ?? true,
   });
 
-  // Chế độ xem: "visual" (Trực quan WYSIWYG), "html" (Mã nguồn HTML), "preview" (Xem trước như bài thật)
-  const [activeMode, setActiveMode] = useState<"visual" | "html" | "preview">("visual");
+  // Chế độ xem: "visual" (Trực quan WYSIWYG), "preview" (Xem trước như bài thật)
+  const [activeMode, setActiveMode] = useState<"visual" | "preview">("visual");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{
     type: "success" | "error";
@@ -271,18 +283,6 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
         </button>
 
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer mr-3 select-none">
-            <input
-              type="checkbox"
-              checked={formData.isPublished}
-              onChange={(e) =>
-                setFormData({ ...formData, isPublished: e.target.checked })
-              }
-              className="w-4 h-4 text-azure-600 rounded border-slate-300 focus:ring-azure-500"
-            />
-            <span>Xuất bản công khai</span>
-          </label>
-
           <Button
             type="submit"
             variant="accent"
@@ -368,9 +368,6 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                 <button
                   type="button"
                   onClick={() => {
-                    if (activeMode === "html" && editorRef.current) {
-                      editorRef.current.innerHTML = formData.content;
-                    }
                     setActiveMode("visual");
                   }}
                   className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
@@ -386,25 +383,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                 <button
                   type="button"
                   onClick={() => {
-                    if (activeMode === "visual" && editorRef.current) {
-                      setFormData((p) => ({ ...p, content: editorRef.current?.innerHTML || "" }));
-                    }
-                    setActiveMode("html");
-                  }}
-                  className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
-                    activeMode === "html"
-                      ? "bg-white text-azure-700 shadow-xs"
-                      : "text-slate-600 hover:text-slate-950"
-                  }`}
-                >
-                  <Code className="w-3.5 h-3.5" />
-                  <span>Xem Mã HTML</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeMode === "visual" && editorRef.current) {
+                    if (editorRef.current) {
                       setFormData((p) => ({ ...p, content: editorRef.current?.innerHTML || "" }));
                     }
                     setActiveMode("preview");
@@ -599,30 +578,10 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                 />
               )}
 
-              {activeMode === "html" && (
-                <div className="space-y-2">
-                  <span className="text-[11px] text-slate-500 block">
-                    Mã HTML nguyên bản (Dành cho người muốn kiểm soát mã chi tiết):
-                  </span>
-                  <textarea
-                    rows={18}
-                    required
-                    value={formData.content}
-                    onChange={(e) =>
-                      setFormData({ ...formData, content: e.target.value })
-                    }
-                    className="w-full font-mono text-xs text-slate-800 p-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500 leading-relaxed"
-                  />
-                </div>
-              )}
-
               {activeMode === "preview" && (
                 <div className="max-w-3xl mx-auto py-4 space-y-6">
                   {/* Xem trước bài viết hoàn chỉnh */}
                   <div className="space-y-2 border-b border-slate-100 pb-4">
-                    <span className="text-xs font-bold text-azure-700 bg-azure-50 px-2.5 py-0.5 rounded-full border border-azure-200">
-                      {formData.category}
-                    </span>
                     <h1 className="text-2xl sm:text-3xl font-black text-slate-950">
                       {formData.title || "Tiêu đề bài viết..."}
                     </h1>
@@ -656,31 +615,102 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
               )}
             </div>
           </div>
+
+          {/* Bản dịch đa ngữ tùy chọn (English / 中文) */}
+          <details className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden group">
+            <summary className="px-6 py-4 cursor-pointer select-none flex items-center justify-between text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors">
+              <span>Bản dịch đa ngữ (English / 中文 — Tùy chọn)</span>
+              <span className="text-[11px] font-medium text-slate-500">
+                {formData.titleEn || formData.titleZh ? "Đã có bản dịch" : "Mở để nhập thêm"}
+              </span>
+            </summary>
+            <div className="p-6 pt-2 border-t border-slate-100 space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Tiêu đề (English)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.titleEn}
+                    onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })}
+                    placeholder="English article title…"
+                    className="w-full px-3.5 py-2 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Tiêu đề (中文)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.titleZh}
+                    onChange={(e) => setFormData({ ...formData, titleZh: e.target.value })}
+                    placeholder="中文文章标题…"
+                    className="w-full px-3.5 py-2 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Tóm tắt (English)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formData.excerptEn}
+                    onChange={(e) => setFormData({ ...formData, excerptEn: e.target.value })}
+                    placeholder="English excerpt…"
+                    className="w-full px-3.5 py-2 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Tóm tắt (中文)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formData.excerptZh}
+                    onChange={(e) => setFormData({ ...formData, excerptZh: e.target.value })}
+                    placeholder="中文摘要…"
+                    className="w-full px-3.5 py-2 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Nội dung HTML (English)
+                  </label>
+                  <textarea
+                    rows={5}
+                    value={formData.contentEn}
+                    onChange={(e) => setFormData({ ...formData, contentEn: e.target.value })}
+                    placeholder="<p>English HTML content…</p>"
+                    className="w-full px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Nội dung HTML (中文)
+                  </label>
+                  <textarea
+                    rows={5}
+                    value={formData.contentZh}
+                    onChange={(e) => setFormData({ ...formData, contentZh: e.target.value })}
+                    placeholder="<p>中文 HTML 内容…</p>"
+                    className="w-full px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
+                  />
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
 
-        {/* Cột phải: Chuyên mục & Chọn Ảnh Bìa */}
+        {/* Cột phải: Chọn Ảnh Bìa */}
         <div className="lg:col-span-4 space-y-6">
-          {/* Chuyên mục bài viết */}
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                Chuyên Mục Bài Viết
-              </label>
-              <select
-                value={formData.category}
-                onChange={(e) =>
-                  setFormData({ ...formData, category: e.target.value })
-                }
-                className="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
-              >
-                <option value="Tin tức ngành">Tin tức ngành logistics</option>
-                <option value="Cẩm nang XNK">Cẩm nang xuất nhập khẩu</option>
-                <option value="Thông báo công ty">Thông báo công ty</option>
-                <option value="Chính sách hải quan">Chính sách hải quan & biên mậu</option>
-              </select>
-            </div>
-          </div>
-
           {/* Chọn Ảnh Bìa Tuyển Chọn */}
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
             <div>

@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const body = await request.json().catch(() => ({}));
+    const body = (await request.json().catch(() => ({}))) as { scope?: string };
     const scope = body.scope || "ALL"; // "ALL" hoặc "CLOSED" hoặc "PROCESSED" (CLOSED + QUOTED)
 
     const where: Record<string, unknown> = {};

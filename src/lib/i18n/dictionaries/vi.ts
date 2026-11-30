@@ -118,7 +118,7 @@ export const viDictionary: Dictionary = {
     btnSubmit: "GỬI YÊU CẦU BÁO GIÁ NGAY",
     submitting: "Đang gửi thông tin...",
     successMsg: "Gửi yêu cầu báo giá thành công! Chuyên viên GT Logistics sẽ gọi lại ngay.",
-    errorMsg: "Có lỗi khi gửi biểu mẫu. Quý khách vui lòng gọi trực tiếp hotline 0904.382.268.",
+    errorMsg: "Có lỗi khi gửi biểu mẫu. Quý khách vui lòng gọi trực tiếp hotline 0904.382.777.",
   },
   footer: {
     companySummary: "Đơn vị cung cấp giải pháp tiếp vận biên mậu, vận tải đường bộ xuyên biên giới Việt - Trung, thông quan hải quan điện tử và tư vấn C/O Form E uy tín hàng đầu tại Cửa khẩu Quốc tế Móng Cái.",

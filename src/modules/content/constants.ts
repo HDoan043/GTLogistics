@@ -17,28 +17,30 @@ export const DEFAULT_HOME_HERO = {
   btnQuoteEn: "Get Quote in 15 Mins",
   btnQuoteZh: "15分钟内极速报价",
   btnHotline: "Hotline Tư Vấn 24/7: 0904.382.268",
-  bgImage: "/images/vietphuc/hero_fleet_6k3a8950.webp",
+  bgImage: "/images/about/sitrak_crossborder_truck.webp",
   bgScale: 100,
   bgPosition: "center",
   bgOpacity: 55,
+  gradientRadius: 85,
   bullets: [],
 };
 
 // Dữ liệu Mạng Lưới Cửa Khẩu Chiến Lược (Border Gate Network)
 export const DEFAULT_BORDER_GATES = {
-  badge: "MẠNG LƯỚI CỬA KHẨU CHIẾN LƯỢC",
-  badgeEn: "STRATEGIC BORDER GATE NETWORK",
-  badgeZh: "核心战略口岸网络",
-  heading: "Năng Lực Thông Quan Phủ Sóng Toàn Tuyến Biên Giới Phía Bắc",
-  headingEn: "Full-Coverage Customs Clearance Along Northern Border Gate Corridors",
-  headingZh: "北部边境口岸全线覆盖的专业通关能力",
+  badge: "MẠNG LƯỚI",
+  badgeEn: "GATE NETWORK",
+  badgeZh: "口岸网络",
+  heading: "Cửa Khẩu Chiến Lược",
+  headingEn: "4 Strategic Border Gates",
+  headingZh: "4 大战略口岸",
   description:
-    "Không chỉ dừng lại ở một điểm nút, Logistics GT sở hữu đội ngũ nhân sự hiện trường thường trực 24/7 tại tất cả các cửa khẩu huyết mạch Quảng Ninh và Lạng Sơn, đảm bảo luồng hàng hóa thông quan và giải phóng xe ngay trong ngày:",
+    "Nhân sự thường trực 24/7 tại Quảng Ninh và Lạng Sơn, thông quan và giải phóng phương tiện ngay trong ngày.",
   descriptionEn:
-    "Beyond a single checkpoint, GT Logistics deploys on-site field specialists stationed 24/7 at all vital border gates across Quang Ninh and Lang Son, guaranteeing same-day clearance and rapid vehicle turnaround:",
+    "24/7 on-site presence across 4 vital gates, ensuring same-day clearance.",
   descriptionZh:
-    "不仅深耕单一节点，GT 物流在广宁省与谅山省所有核心陆路口岸均常驻 24/7 现场报关运营团队，保障中越货物即到即查、当天放行：",
-  image: "/images/vietphuc/gt_brand_wall_illuminated.webp",
+    "芒街与谅山四大口岸常驻 24/7 现场团队，当天报关当天放行。",
+  image: "/images/about/viet_china_border_transfer.webp",
+  gradientRadius: 85,
   gates: [
     {
       code: "01",
@@ -114,7 +116,8 @@ export const DEFAULT_HOME_WHY_US = {
     "Full ownership of road and sea transport fleets, complete coverage of 4 major border gates, expertise in complex cargo, and same-day clearance commitments.",
   descriptionZh:
     "自营陆运与海岛船队双重掌控、全线覆盖北部四大核心陆路口岸、实战专精难关难货、保障货物快速通关直达交付。",
-  image: "/images/vietphuc/boardroom_conference.webp",
+  image: "/images/about/fleet_horizontal.jpg",
+  gradientRadius: 85,
   items: [
     {
       icon: "Truck",
@@ -323,6 +326,14 @@ export const DEFAULT_ABOUT_CONTENT = {
     missionDesc:
       "Đơn giản hóa mọi thủ tục hải quan phức tạp, cung cấp năng lực vận tải mạnh mẽ cho các mặt hàng đặc thù và công trình biển đảo, giúp đối tác tối ưu chi phí và bứt phá doanh thu.",
   },
+  ecosystemHeading: "Hệ sinh thái tiếp vận khép kín GT",
+  ecosystemDesc: "Sự liên kết chặt chẽ giữa 3 đơn vị mũi nhọn tạo nên sức mạnh tổng hợp, kiểm soát toàn diện từ biên giới đường bộ tới hải đảo xa xôi.",
+  visionBg: "/images/about/card_vision_bg.webp",
+  missionBg: "/images/about/card_mission_bg.webp",
+  visionTitle: "Tầm nhìn phát triển",
+  visionText: "Trở thành doanh nghiệp Logistics đa phương thức hàng đầu khu vực phía Bắc, kết nối hoàn hảo giữa vận tải đường bộ biên giới Việt – Trung và vận tải tàu/sà lan biển đảo.",
+  missionTitle: "Sứ mệnh cốt lõi",
+  missionText: "Đơn giản hóa mọi thủ tục hải quan phức tạp, cung cấp năng lực vận tải mạnh mẽ cho các mặt hàng đặc thù và công trình biển đảo, giúp đối tác tối ưu chi phí và bứt phá doanh thu.",
   ecosystem: [
     {
       unit: "CÔNG TY TNHH LOGISTICS GT",
@@ -439,9 +450,33 @@ export const DEFAULT_CONTACT_CONTENT = {
   companyName: "CÔNG TY TNHH LOGISTICS GT",
   taxCode: "5701750095",
   legalRep: "Lê Thanh Tâm",
-  hotline: "0904.382.268",
+  hotline: "0904.382.777",
   email: "contact@logisticsgt.vn",
   workHours: "Thứ Hai – Chủ Nhật (07:30 – 18:30, trực hotline 24/7)",
+  officeImage1: "/images/vietphuc/hero_office_panoramic.webp",
+  officeImage2: "/images/about/fleet_horizontal.jpg",
+  offices: [
+    {
+      label: "Móng Cái",
+      subLabel: "Trụ sở chính",
+      address: "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh.",
+    },
+    {
+      label: "Lạng Sơn",
+      subLabel: "Điểm trực cửa khẩu",
+      address: "Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh & Chi Ma, Tỉnh Lạng Sơn.",
+    },
+    {
+      label: "Hải Phòng",
+      subLabel: "Văn phòng cảng",
+      address: "Khu vực Cụm Cảng Đình Vũ, Quận Hải An, TP. Hải Phòng.",
+    },
+    {
+      label: "Cô Tô",
+      subLabel: "Đầu mối tàu đảo",
+      address: "Khu vực cảng bến đất liền Vân Đồn / Cẩm Phả & Huyện đảo Cô Tô, Tỉnh Quảng Ninh.",
+    },
+  ],
   headquarters: {
     title: "Trụ sở chính (Móng Cái)",
     address:

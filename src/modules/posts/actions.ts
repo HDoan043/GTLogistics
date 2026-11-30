@@ -44,7 +44,7 @@ export async function getPosts(params?: {
   }
 }
 
-export async function getPostBySlug(slug: string) {
+export async function getPostBySlug(slug: string, options?: { incrementView?: boolean }) {
   try {
     const post = await prisma.post.findUnique({
       where: { slug },
@@ -55,8 +55,8 @@ export async function getPostBySlug(slug: string) {
       },
     });
 
-    if (post) {
-      // Tăng lượt xem
+    if (post && options?.incrementView !== false) {
+      // Tăng lượt xem khi mở trang chi tiết
       await prisma.post.update({
         where: { id: post.id },
         data: { viewCount: { increment: 1 } },
@@ -68,6 +68,16 @@ export async function getPostBySlug(slug: string) {
     console.error("Lỗi khi tải chi tiết bài viết:", error);
     return null;
   }
+}
+
+function normalizeOptionalText(value?: string | null): string | null {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function normalizeOptionalHtml(value?: string | null): string | null {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  return trimmed.length > 0 ? sanitizeHtml(trimmed) : null;
 }
 
 export async function createPost(rawInput: unknown) {
@@ -94,9 +104,15 @@ export async function createPost(rawInput: unknown) {
     const newPost = await prisma.post.create({
       data: {
         title: data.title,
+        titleEn: normalizeOptionalText(data.titleEn),
+        titleZh: normalizeOptionalText(data.titleZh),
         slug,
         excerpt: data.excerpt,
+        excerptEn: normalizeOptionalText(data.excerptEn),
+        excerptZh: normalizeOptionalText(data.excerptZh),
         content: sanitizeHtml(data.content),
+        contentEn: normalizeOptionalHtml(data.contentEn),
+        contentZh: normalizeOptionalHtml(data.contentZh),
         coverImage: data.coverImage,
         category: data.category,
         isPublished: data.isPublished,
@@ -105,7 +121,9 @@ export async function createPost(rawInput: unknown) {
     });
 
     revalidateTag("posts");
+    revalidatePath("/");
     revalidatePath("/news");
+    revalidatePath(`/news/${slug}`);
     revalidatePath("/admin/posts");
     return { success: true, message: "Đăng bài viết thành công!", post: newPost };
   } catch (error) {
@@ -128,12 +146,18 @@ export async function updatePost(id: string, rawInput: unknown) {
   const data = parsed.data;
 
   try {
-    await prisma.post.update({
+    const updated = await prisma.post.update({
       where: { id },
       data: {
         title: data.title,
+        titleEn: normalizeOptionalText(data.titleEn),
+        titleZh: normalizeOptionalText(data.titleZh),
         excerpt: data.excerpt,
+        excerptEn: normalizeOptionalText(data.excerptEn),
+        excerptZh: normalizeOptionalText(data.excerptZh),
         content: sanitizeHtml(data.content),
+        contentEn: normalizeOptionalHtml(data.contentEn),
+        contentZh: normalizeOptionalHtml(data.contentZh),
         coverImage: data.coverImage,
         category: data.category,
         isPublished: data.isPublished,
@@ -141,7 +165,9 @@ export async function updatePost(id: string, rawInput: unknown) {
     });
 
     revalidateTag("posts");
+    revalidatePath("/");
     revalidatePath("/news");
+    revalidatePath(`/news/${updated.slug}`);
     revalidatePath("/admin/posts");
     return { success: true, message: "Cập nhật bài viết thành công!" };
   } catch (error) {

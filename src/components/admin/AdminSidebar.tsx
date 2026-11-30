@@ -31,12 +31,6 @@ export function AdminSidebar({ adminName, adminEmail, logoutAction }: AdminSideb
 
   const navItems = [
     {
-      href: "/admin/editor",
-      label: "Sửa Trực Quan (Live)",
-      icon: Eye,
-      isSpecialLive: true,
-    },
-    {
       href: "/admin/dashboard",
       label: "Bảng Tổng Quan",
       icon: LayoutDashboard,
@@ -55,11 +49,6 @@ export function AdminSidebar({ adminName, adminEmail, logoutAction }: AdminSideb
       href: "/admin/media",
       label: "Kho Lưu Trữ & Media",
       icon: HardDrive,
-    },
-    {
-      href: "/admin/content",
-      label: "Nội Dung & Giao Diện",
-      icon: LayoutTemplate,
     },
     {
       href: "/admin/settings",
@@ -126,27 +115,6 @@ export function AdminSidebar({ adminName, adminEmail, logoutAction }: AdminSideb
             {navItems.map((item) => {
               const isActive = checkIsActive(item.href);
               const Icon = item.icon;
-
-              if (item.isSpecialLive) {
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors duration-150 ${
-                      isActive
-                        ? "bg-gradient-to-r from-azure-800 via-azure-700 to-gold-600 text-white font-bold border border-gold-400 shadow-md shadow-gold-500/10"
-                        : "bg-gradient-to-r from-azure-950/70 via-azure-900/40 to-gold-950/40 border border-gold-500/50 text-gold-300 hover:border-gold-400 hover:text-gold-200"
-                    }`}
-                  >
-                    <Eye className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-gold-400"}`} />
-                    <span className="font-bold">{item.label}</span>
-                    <span className="text-[9px] bg-gold-400 text-slate-950 font-black px-1.5 py-0.5 rounded ml-auto">
-                      LIVE
-                    </span>
-                  </Link>
-                );
-              }
 
               return (
                 <Link

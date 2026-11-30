@@ -10,14 +10,6 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const admin = await getCurrentAdmin();
-  const headerList = await headers();
-  const pathname = headerList.get("x-pathname") || "";
-  const isVisualEditor = pathname.startsWith("/admin/editor");
-
-  // Nếu đang ở Trình Sửa Trực Quan, cho phép hiển thị tràn viền toàn màn hình y như web thật
-  if (isVisualEditor) {
-    return <div className="min-h-screen bg-slate-900 text-slate-100">{children}</div>;
-  }
 
   const handleLogout = async () => {
     "use server";

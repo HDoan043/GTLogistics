@@ -227,8 +227,6 @@ export default async function AdminDashboardPage() {
                     {post.title}
                   </h4>
                   <div className="flex items-center gap-2 text-slate-500 text-[11px] mt-1">
-                    <span>{post.category}</span>
-                    <span>•</span>
                     <span>{new Date(post.createdAt).toLocaleDateString("vi-VN")}</span>
                   </div>
                 </div>

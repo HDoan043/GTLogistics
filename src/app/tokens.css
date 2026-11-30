@@ -9,33 +9,44 @@
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
-  /* Hallmark Wayfind: Day Palette (Logo-Centric Clean Corporate Theme) */
-  --color-paper: oklch(99% 0.003 250);
-  --color-paper-2: oklch(96.5% 0.006 250);
-  --color-paper-3: oklch(93% 0.01 250);
-  --color-ink: oklch(14% 0.03 260);
-  --color-ink-2: oklch(34% 0.025 260);
-  --color-muted: oklch(50% 0.02 260);
-  --color-rule: oklch(90% 0.01 250);
-  --color-rule-2: oklch(82% 0.015 250);
+  /* Template 1 Color Palette Integration */
+  --color-paper: #FFFFFF;
+  --color-paper-2: #F8FAFC;
+  --color-paper-3: #F1F5F9;
+  --color-ink: #1E293B;
+  --color-ink-2: #334155;
+  --color-muted: #64748B;
+  --color-rule: #E2E8F0;
+  --color-rule-2: #CBD5E1;
 
-  /* Brand Accents & Transit Signals: Gold, Azure, Deep Navy, Charcoal */
-  --color-accent: oklch(75% 0.17 75);
-  --color-accent-ink: oklch(14% 0.03 260);
-  --color-focus: oklch(56% 0.22 250);
-  --color-focus-glow: oklch(56% 0.22 250 / 25%);
-  --color-gold: oklch(75% 0.17 75);
-  --color-gold-royal: oklch(65% 0.18 68);
-  --color-azure: oklch(56% 0.22 250);
-  --color-azure-deep: oklch(46% 0.22 250);
-  --color-navy: oklch(16% 0.04 260);
-  --color-navy-light: oklch(24% 0.045 260);
+  /* Template 1 Brand Primary, Secondary, Accent */
+  --color-primary: #4fcfff;
+  --color-secondary: #003459;
+  --color-accent: #f5cd09;
+
+  --color-accent-ink: #1E293B;
+  --color-focus: #4fcfff;
+  --color-focus-glow: rgba(79, 207, 255, 0.25);
+  --color-gold: #f5cd09;
+  --color-gold-royal: #e0b104;
+  --color-azure: #4fcfff;
+  --color-azure-deep: #00a7e6;
+  --color-navy: #003459;
+  --color-navy-light: #004d80;
+
+  /* Template 1 Linear & Radial Gradients */
+  --linearPrimarySecondary: linear-gradient(135deg, #4fcfff 0%, #003459 100%);
+  --linearPrimaryAccent: linear-gradient(135deg, #4fcfff 0%, #f5cd09 100%);
+  --linearSecondaryAccent: linear-gradient(135deg, #003459 0%, #f5cd09 100%);
+  --radialPrimarySecondary: radial-gradient(circle at top right, #4fcfff 0%, #003459 100%);
+  --radialPrimaryAccent: radial-gradient(circle at top right, #4fcfff 0%, #f5cd09 100%);
+  --radialSecondaryAccent: radial-gradient(circle at top right, #003459 0%, #f5cd09 100%);
 
   /* Wayfind Dedicated Signals */
-  --color-transit-live: oklch(56% 0.22 250);
-  --color-transit-amber: oklch(75% 0.17 75);
-  --color-transit-clear: oklch(50% 0.18 145);
-  --color-transit-ground: oklch(96.5% 0.006 250);
+  --color-transit-live: #4fcfff;
+  --color-transit-amber: #f5cd09;
+  --color-transit-clear: #10B981;
+  --color-transit-ground: #F8FAFC;
 
   /* Night Ops Admin Tokens */
   --color-ops-paper: oklch(12% 0.015 260);

@@ -254,6 +254,23 @@ export function HeroSectionEditor({ initialData }: { initialData?: any }) {
                 className="w-full accent-azure-600 cursor-pointer"
               />
 
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700">Độ mở rộng viền Gradient (Mask Radius):</span>
+                <span className="text-xs font-mono font-bold text-amber-600">{data.gradientRadius || 88}%</span>
+              </div>
+              <input
+                type="range"
+                min="50"
+                max="100"
+                step="2"
+                value={data.gradientRadius || 88}
+                onChange={(e) => setData({ ...data, gradientRadius: parseInt(e.target.value, 10) })}
+                className="w-full accent-amber-500 cursor-pointer"
+              />
+              <p className="text-[11px] text-slate-500">
+                Kéo tăng để ảnh to rõ và sắc nét hơn (không bị tối hay mất chi tiết xe). Kéo giảm nếu muốn viền mờ tan sâu hơn vào nền.
+              </p>
+
               <div>
                 <span className="text-xs font-bold text-slate-700 block mb-1">Căn vị trí ảnh nền:</span>
                 <div className="flex items-center gap-2">

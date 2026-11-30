@@ -169,8 +169,8 @@ const OFFICIAL_SERVICE_DETAILS: Record<
   },
 };
 
-const getCachedServicesList = unstable_cache(
-  async () => {
+export async function getServices() {
+  try {
     const services = await prisma.service.findMany({
       orderBy: { sortOrder: "asc" },
     });
@@ -215,14 +215,6 @@ const getCachedServicesList = unstable_cache(
         updatedAt: match?.updatedAt || new Date(),
       };
     });
-  },
-  ["services-list"],
-  { revalidate: 300, tags: ["services"] }
-);
-
-export async function getServices() {
-  try {
-    return await getCachedServicesList();
   } catch (error) {
     console.error("Lỗi lấy danh sách dịch vụ:", error);
     return [];

@@ -1,13 +1,14 @@
 import React from "react";
-import { QuoteCtaSection } from "@/components/home/QuoteCtaSection";
 import { getSiteSettings } from "@/modules/settings/actions";
+import { QuoteView } from "@/components/quote/QuoteView";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata = {
-  title: "Yêu Cầu Báo Giá Cước Trực Tuyến | GT Logistics",
+  title: "Yêu Cầu Báo Giá Cước Trực Tuyến",
   description:
-    "Nhận báo giá cước vận tải đường bộ liên vận Móng Cái, thủ tục hải quan xuất nhập khẩu, C/O Form E và sang tải kho bãi tối ưu chi phí nhất.",
+    "Nhận báo giá cước vận tải đường bộ liên vận Móng Cái, thủ tục hải quan xuất nhập khẩu, C/O Form E và tàu sà lan Cô Tô tối ưu chi phí.",
 };
 
 export default async function QuotePage({
@@ -21,12 +22,10 @@ export default async function QuotePage({
   ]);
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <QuoteCtaSection
-        hotline={settings.hotline}
-        isStandalonePage={true}
-        defaultService={resolvedParams?.service}
-      />
-    </div>
+    <QuoteView
+      defaultService={resolvedParams?.service}
+      hotline={settings.hotline}
+      taxCode={settings.taxCode}
+    />
   );
 }

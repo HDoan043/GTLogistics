@@ -4,27 +4,19 @@ import { prisma } from "@/lib/db";
 import { DEFAULT_COMPANY_INFO } from "@/lib/constants";
 import { revalidatePath, unstable_cache, revalidateTag } from "next/cache";
 
-const getCachedSiteSettings = unstable_cache(
-  async (): Promise<Record<string, string>> => {
-    try {
-      const settings = await prisma.siteSetting.findMany();
-      const result: Record<string, string> = { ...DEFAULT_COMPANY_INFO };
-
-      for (const s of settings) {
-        result[s.key] = s.value;
-      }
-      return result;
-    } catch (err) {
-      console.error("Lỗi khi tải SiteSettings:", err);
-      return { ...DEFAULT_COMPANY_INFO };
-    }
-  },
-  ["site-settings"],
-  { revalidate: 300, tags: ["settings"] }
-);
-
 export async function getSiteSettings(): Promise<Record<string, string>> {
-  return getCachedSiteSettings();
+  try {
+    const settings = await prisma.siteSetting.findMany();
+    const result: Record<string, string> = { ...DEFAULT_COMPANY_INFO };
+
+    for (const s of settings) {
+      result[s.key] = s.value;
+    }
+    return result;
+  } catch (err) {
+    console.error("Lỗi khi tải SiteSettings:", err);
+    return { ...DEFAULT_COMPANY_INFO };
+  }
 }
 
 export async function updateSiteSettings(
@@ -64,6 +56,49 @@ export async function updateSiteSettings(
           });
         }
       }
+    }
+
+    // Đồng bộ 2 chiều: Tự động cập nhật vào khối content_contact của Trang Liên Hệ
+    try {
+      const contactSetting = await prisma.siteSetting.findUnique({
+        where: { key: "content_contact" },
+      });
+      let contactObj = contactSetting?.value ? JSON.parse(contactSetting.value) : {};
+
+      const companyName = formData.get("companyName");
+      const taxCode = formData.get("taxCode");
+      const legalRep = formData.get("legalRep");
+      const hotline = formData.get("hotline");
+      const email = formData.get("email");
+      const headquarters = formData.get("headquarters");
+
+      if (companyName) contactObj.companyName = String(companyName);
+      if (taxCode) contactObj.taxCode = String(taxCode);
+      if (legalRep) contactObj.legalRep = String(legalRep);
+      if (hotline) contactObj.hotline = String(hotline);
+      if (email) contactObj.email = String(email);
+      if (headquarters) {
+        if (typeof contactObj.headquarters === "object" && contactObj.headquarters !== null) {
+          contactObj.headquarters.address = String(headquarters);
+        } else {
+          contactObj.headquarters = {
+            title: "Trụ Sở Chính (Móng Cái)",
+            address: String(headquarters),
+          };
+        }
+      }
+
+      await prisma.siteSetting.upsert({
+        where: { key: "content_contact" },
+        update: { value: JSON.stringify(contactObj) },
+        create: {
+          key: "content_contact",
+          value: JSON.stringify(contactObj),
+          description: "Nội dung Thông tin liên hệ & Điểm trực",
+        },
+      });
+    } catch (syncErr) {
+      console.warn("Lỗi đồng bộ sang content_contact:", syncErr);
     }
 
     revalidateTag("settings");

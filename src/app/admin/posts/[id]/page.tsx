@@ -38,9 +38,15 @@ export default async function EditPostPage({
         initialData={{
           id: post.id,
           title: post.title,
+          titleEn: post.titleEn || "",
+          titleZh: post.titleZh || "",
           category: post.category,
           excerpt: post.excerpt,
+          excerptEn: post.excerptEn || "",
+          excerptZh: post.excerptZh || "",
           content: post.content,
+          contentEn: post.contentEn || "",
+          contentZh: post.contentZh || "",
           coverImage: post.coverImage,
           isPublished: post.isPublished,
         }}

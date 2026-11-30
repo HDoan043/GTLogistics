@@ -46,12 +46,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // 4 dịch vụ chiến lược cố định
+  // 4 dịch vụ chiến lược chính thức
   const defaultServices = [
-    "customs-clearance",
-    "cross-border-trucking",
-    "multimodal-transport",
-    "warehousing",
+    "khai-bao-hai-quan-thong-quan",
+    "van-tai-duong-bo-viet-trung",
+    "van-chuyen-hang-dac-thu",
+    "van-tai-bien-dao-co-to",
   ];
 
   const serviceRoutes: MetadataRoute.Sitemap = defaultServices.map((slug) => ({

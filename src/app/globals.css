@@ -1,157 +1,486 @@
-/* Hallmark · shape: modern · genre: modern-minimal · theme: wayfind · redesign: full
- * paper: var(--color-paper) · accent: var(--color-gold) · display: system-ui · body: system-ui · hero: Split Studio · nav: edge-aligned · footer: mast · signature: border logistics transit corridor and live status dispatch
- * axes: light/grotesk-sans/transit-signals · posture: committed · contrast: pass · fold: pass · v2.1.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: S, refined spacing and visual hierarchy across all viewports */
-@import "./tokens.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  overflow-x: clip;
+:root {
+  --canvas-mineral: #f4f6f8;
+  --surface-paper: #ffffff;
+  --ink-navy: #0b1f3a;
+  --ink-slate: #44556b;
+  --cobalt-gt: #005b9e;
+  --gantry-amber: #b34a00;
+  --rule-grid: #cbd5e1;
+
+  /* Emil Design Eng easing tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-body {
-  color: var(--color-ink);
-  background: var(--color-paper);
-  font-family: var(--font-body);
-  caret-color: var(--color-accent);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+    background-color: var(--canvas-mineral);
+    color: var(--ink-navy);
+    scrollbar-color: #94a3b8 var(--canvas-mineral);
+    scrollbar-width: thin;
+    -webkit-tap-highlight-color: rgba(0, 91, 158, 0.14);
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+
+  [id] {
+    scroll-margin-top: 6.5rem;
+  }
+
+  body {
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    background-color: var(--canvas-mineral);
+    color: var(--ink-navy);
+    text-rendering: optimizeLegibility;
+    caret-color: var(--gantry-amber);
+  }
+
+  ::selection {
+    background-color: var(--cobalt-gt);
+    color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1.5px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cobalt-gt);
+    outline-offset: 2px;
+  }
 }
 
-::selection {
-  background: color-mix(in oklab, var(--color-accent) 25%, transparent);
-  color: var(--color-ink);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* Custom slim scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-paper-3);
+  background: var(--canvas-mineral);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-scrollbar-thumb);
-  border-radius: 999px;
+  background: #94a3b8;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-scrollbar-hover);
+  background: var(--ink-slate);
 }
 
-/* Impeccable interactive touch & button micro-press */
+/* Tactile press response for interactive controls */
+.pressable,
 .tap-press {
-  transition: transform 0.12s var(--ease-out), box-shadow 0.12s var(--ease-out), background-color 0.12s var(--ease-out), border-color 0.12s var(--ease-out);
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
+
+.pressable:active,
 .tap-press:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
-/* Focus styles for inputs with focus glow */
-input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: none;
-  border-color: var(--color-focus);
-  box-shadow: 0 0 0 3px var(--color-focus-glow);
+.pressable-card {
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease;
 }
 
-/* Wayfind live departure status ping */
-@keyframes transit-ping {
+.pressable-card:active {
+  transform: scale(0.988);
+}
+
+/* Gated hover transitions (desktop fine pointer only) */
+.hover-media-zoom {
+  transition: transform 280ms var(--ease-out);
+}
+
+.hover-arrow-nudge {
+  transition: transform 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .hover-media-zoom {
+    transform: scale(1.035);
+  }
+
+  .group:hover .hover-arrow-nudge {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Staggered hero entrance (non-uniform delays, GPU transform + opacity) */
+@keyframes heroItemEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentleFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero-stagger-1 {
+  animation: heroItemEnter 260ms var(--ease-out) 0ms both;
+}
+
+.hero-stagger-2 {
+  animation: heroItemEnter 260ms var(--ease-out) 45ms both;
+}
+
+.hero-stagger-3 {
+  animation: heroItemEnter 260ms var(--ease-out) 85ms both;
+}
+
+.hero-stagger-4 {
+  animation: heroItemEnter 280ms var(--ease-out) 125ms both;
+}
+
+.hero-media-enter {
+  animation: heroItemEnter 290ms var(--ease-out) 60ms both;
+}
+
+/* Origin-aware popover menu (asymmetric enter/exit) */
+.nav-popover {
+  transform-origin: top left;
+  transition:
+    opacity 130ms var(--ease-out),
+    transform 130ms var(--ease-out),
+    visibility 130ms;
+}
+
+.nav-popover[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+  transition:
+    opacity 190ms var(--ease-out),
+    transform 190ms var(--ease-out),
+    visibility 0ms;
+}
+
+.nav-popover[data-open="false"] {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Mobile drawer curve */
+.mobile-drawer {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 260ms var(--ease-drawer);
+}
+
+@starting-style {
+  .mobile-drawer {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Dossier / panel swap with subtle blur bridge */
+@keyframes panelCrossfade {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.992);
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.panel-swap {
+  animation: panelCrossfade 220ms var(--ease-out) both;
+}
+
+/* Alert banner entrance via @starting-style */
+.status-banner {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+@starting-style {
+  .status-banner {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+/* Scroll-triggered clip-path shutter reveal */
+.shutter-reveal {
+  transition:
+    clip-path 480ms var(--ease-in-out),
+    opacity 320ms var(--ease-out);
+}
+
+.shutter-reveal[data-visible="false"] {
+  opacity: 0;
+  clip-path: inset(0 0 18% 0);
+}
+
+.shutter-reveal[data-visible="true"] {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Snappy spinner for perceived speed */
+@keyframes fastSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner-fast {
+  animation: fastSpin 550ms linear infinite;
+}
+
+/* Lively ambient beacon & phone ring micro-motion for circular floating actions */
+@keyframes beaconPulse {
   0% {
     transform: scale(1);
-    opacity: 0.8;
+    opacity: 0.45;
   }
   70% {
-    transform: scale(2);
+    transform: scale(1.42);
     opacity: 0;
   }
   100% {
-    transform: scale(2);
+    transform: scale(1.42);
     opacity: 0;
   }
 }
 
-.animate-transit-ping {
-  animation: transit-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-/* Animation pulsing ripple cho nút Zalo & Hotline */
-@keyframes halo {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 var(--color-zalo-glow);
-  }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 15px transparent;
-  }
+@keyframes phoneRing {
+  0%,
   100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 transparent;
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-12deg);
+  }
+  40% {
+    transform: rotate(12deg);
+  }
+  60% {
+    transform: rotate(-8deg);
+  }
+  80% {
+    transform: rotate(6deg);
   }
 }
 
-.zalo-pulse {
-  animation: halo 2s infinite;
+.floating-beacon-ring {
+  animation: beaconPulse 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
 }
 
-/* Rich HTML Content Typography (Services, Posts, Articles) */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .floating-phone-wiggle {
+    animation: phoneRing 560ms ease-in-out;
+  }
+}
+
+/* Button label blur bridge during submit state swap */
+.btn-label-bridge {
+  transition:
+    opacity 160ms ease,
+    filter 160ms ease;
+}
+
+.btn-label-bridge[data-busy="true"] {
+  opacity: 0.92;
+}
+
+/* Rich HTML typography for Admin PostEditor / RichTextEditor & public news articles */
 .rich-content {
-  @apply text-slate-700 leading-relaxed text-base;
-}
-.rich-content h1 {
-  @apply text-2xl sm:text-3xl font-black text-slate-950 mt-8 mb-4 tracking-tight [text-wrap:balance];
-}
-.rich-content h2 {
-  @apply text-xl sm:text-2xl font-black text-slate-950 mt-7 mb-3 tracking-tight [text-wrap:balance];
-}
-.rich-content h3 {
-  @apply text-lg sm:text-xl font-extrabold text-slate-950 mt-6 mb-2.5 tracking-tight;
-}
-.rich-content h4 {
-  @apply text-base sm:text-lg font-bold text-slate-900 mt-5 mb-2;
-}
-.rich-content p {
-  @apply mb-4 text-slate-600 leading-relaxed;
-}
-.rich-content ul {
-  @apply list-none pl-0 my-4 space-y-2.5;
-}
-.rich-content ul li {
-  @apply relative pl-5 text-slate-700 leading-relaxed;
-}
-.rich-content ul li::before {
-  content: "";
-  @apply absolute left-1 top-2.5 w-1.5 h-1.5 rounded-full bg-azure-600;
-}
-.rich-content ol {
-  @apply list-decimal pl-6 my-4 space-y-2 text-slate-700 leading-relaxed;
-}
-.rich-content blockquote {
-  @apply border-l-4 border-azure-500 pl-4 py-2 my-5 italic text-slate-700 bg-azure-50/50 rounded-r-xl;
-}
-.rich-content figure {
-  @apply my-6 text-center max-w-full;
-}
-.rich-content figure img {
-  @apply rounded-2xl max-w-full h-auto mx-auto shadow-sm border border-slate-200/80;
-}
-.rich-content figcaption {
-  @apply mt-2 text-xs sm:text-sm text-slate-500 italic text-center;
+  color: var(--ink-slate);
+  line-height: 1.7;
+  font-size: 1rem;
 }
 
+.rich-content h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ink-navy);
+  margin-top: 1.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.rich-content h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--ink-navy);
+  margin-top: 1.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.rich-content h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink-navy);
+  margin-top: 1.25rem;
+  margin-bottom: 0.55rem;
+}
+
+.rich-content h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-navy);
+  margin-top: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.rich-content p {
+  margin-bottom: 1rem;
+  color: var(--ink-slate);
+}
+
+.rich-content ul {
+  list-style: disc;
+  padding-left: 1.35rem;
+  margin: 0.9rem 0;
+}
+
+.rich-content ul li {
+  margin-bottom: 0.4rem;
+  color: var(--ink-slate);
+}
+
+.rich-content ol {
+  list-style: decimal;
+  padding-left: 1.35rem;
+  margin: 0.9rem 0;
+  color: var(--ink-slate);
+}
+
+.rich-content blockquote {
+  border-left: 2px solid var(--cobalt-gt);
+  padding: 0.5rem 0 0.5rem 1rem;
+  margin: 1.25rem 0;
+  font-style: italic;
+  color: var(--ink-navy);
+  background-color: var(--canvas-mineral);
+}
+
+.rich-content figure {
+  margin: 1.5rem 0;
+  max-width: 100%;
+}
+
+.rich-content figure img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-grid);
+  border-radius: 0.75rem;
+}
+
+.rich-content figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ink-slate);
+  text-align: center;
+}
+
+.rich-content a {
+  color: var(--cobalt-gt);
+  text-decoration: underline;
+}
+
+/* Accessibility: reduced motion removes spatial movement, preserves gentle opacity */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
+  .hero-media-enter,
+  .panel-swap {
+    animation: gentleFade 180ms ease both;
+  }
+
+  .pressable:active,
+  .tap-press:active,
+  .pressable-card:active {
+    transform: none;
+  }
+
+  .shutter-reveal[data-visible="false"] {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+
+  .nav-popover[data-open="false"],
+  .mobile-drawer,
+  .status-banner {
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .hover-media-zoom,
+  .hover-arrow-nudge,
+  .pressable-card:hover,
+  .floating-beacon-ring,
+  .group:hover .floating-phone-wiggle {
+    animation: none !important;
+    transform: none !important;
   }
 }

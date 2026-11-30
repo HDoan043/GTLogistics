@@ -113,9 +113,9 @@ export function ContactPageEditor({ initialData }: { initialData?: any }) {
                 <label className="text-xs font-bold text-slate-700 block mb-1">Mã Số Thuế (MST):</label>
                 <input
                   type="text"
-                  value={data.taxCode || "5702157588"}
+                  value={data.taxCode || "5701750095"}
                   onChange={(e) => setData({ ...data, taxCode: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-bold focus:border-azure-500 focus:bg-white focus:outline-none"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-bold font-mono focus:border-azure-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -123,31 +123,41 @@ export function ContactPageEditor({ initialData }: { initialData?: any }) {
                 <label className="text-xs font-bold text-slate-700 block mb-1">Đại Diện Pháp Luật:</label>
                 <input
                   type="text"
-                  value={data.legalRep || "Ông Ngô Thế Hải"}
+                  value={data.legalRep || "Lê Thanh Tâm"}
                   onChange={(e) => setData({ ...data, legalRep: e.target.value })}
                   className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-bold focus:border-azure-500 focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Hotline:</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Hotline (Gọi 24/7):</label>
                 <input
                   type="text"
-                  value={data.phone || "0904.382.268"}
-                  onChange={(e) => setData({ ...data, phone: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-gold-600 text-sm font-bold focus:border-azure-500 focus:bg-white focus:outline-none"
+                  value={data.hotline || data.phone || "0904.382.777"}
+                  onChange={(e) => setData({ ...data, hotline: e.target.value, phone: e.target.value })}
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-azure-700 text-sm font-bold font-mono focus:border-azure-500 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Email:</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Số Zalo (Nút Chat Zalo):</label>
+                <input
+                  type="text"
+                  value={data.zaloPhone || "0904382777"}
+                  onChange={(e) => setData({ ...data, zaloPhone: e.target.value })}
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-blue-600 text-sm font-bold font-mono focus:border-azure-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Email Chính Thức:</label>
                 <input
                   type="text"
                   value={data.email || "contact@logisticsgt.vn"}
                   onChange={(e) => setData({ ...data, email: e.target.value })}
-                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium focus:border-azure-500 focus:bg-white focus:outline-none"
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium font-mono focus:border-azure-500 focus:bg-white focus:outline-none"
                 />
               </div>
             </div>

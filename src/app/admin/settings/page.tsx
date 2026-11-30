@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
   const settings = await getSiteSettings();
 
   return (
-    <div className="p-6 sm:p-10 max-w-4xl mx-auto space-y-6 bg-slate-50 text-slate-900">
+    <div className="p-6 sm:p-10 max-w-5xl mx-auto space-y-6 bg-slate-50 text-slate-900">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 mb-1">

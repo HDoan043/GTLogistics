@@ -62,8 +62,6 @@ export default async function AdminPostsPage() {
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-semibold">
                 <tr>
                   <th className="py-4 px-6">Bài viết</th>
-                  <th className="py-4 px-6">Chuyên mục</th>
-                  <th className="py-4 px-6">Trạng thái</th>
                   <th className="py-4 px-6">Lượt xem</th>
                   <th className="py-4 px-6">Ngày tạo</th>
                   <th className="py-4 px-6 text-right">Thao tác</th>
@@ -91,20 +89,6 @@ export default async function AdminPostsPage() {
                           </div>
                         </div>
                       </div>
-                    </td>
-                    <td className="py-4 px-6 text-azure-700 font-bold">
-                      {post.category}
-                    </td>
-                    <td className="py-4 px-6">
-                      <span
-                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
-                          post.isPublished
-                            ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                            : "bg-slate-100 text-slate-600 border border-slate-300"
-                        }`}
-                      >
-                        {post.isPublished ? "Đã xuất bản" : "Bản nháp"}
-                      </span>
                     </td>
                     <td className="py-4 px-6 font-mono font-bold text-slate-900 tabular-nums">
                       {post.viewCount}

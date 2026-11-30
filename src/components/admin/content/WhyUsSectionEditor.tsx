@@ -173,6 +173,50 @@ export function WhyUsSectionEditor({ initialData }: { initialData?: WhyUsData })
             className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:border-azure-500 focus:bg-white focus:outline-none"
           />
         </div>
+
+        {/* Cấu hình Hình ảnh & Gradient Radius viền ảnh Vì Sao Chọn GT */}
+        <div className="pt-4 border-t border-slate-100 space-y-4">
+          <h4 className="font-bold text-xs text-slate-800 uppercase tracking-wider">Hình Ảnh Nền & Viền Gradient</h4>
+          
+          <div className="flex flex-col sm:flex-row items-center gap-4">
+            <div className="relative w-36 h-28 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group shrink-0">
+              <Image
+                src={data.image || "/images/about/fleet_vertical.jpg"}
+                alt="Why Us Preview"
+                fill
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="px-2.5 py-1 rounded bg-azure-600 text-white font-bold text-[10px] shadow"
+                >
+                  Thay Ảnh
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 w-full space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-700">Độ mở rộng viền Gradient (Mask Radius):</span>
+                <span className="text-xs font-mono font-bold text-amber-600">{(data as any).gradientRadius || 85}%</span>
+              </div>
+              <input
+                type="range"
+                min="50"
+                max="100"
+                step="2"
+                value={(data as any).gradientRadius || 85}
+                onChange={(e) => setData({ ...data, gradientRadius: parseInt(e.target.value, 10) } as any)}
+                className="w-full accent-amber-500 cursor-pointer"
+              />
+              <p className="text-[11px] text-slate-500">
+                Kéo tăng để ảnh to rõ và sắc nét hơn (không bị tối hoặc mất nội dung xe và nhân sự). Kéo giảm nếu muốn viền mờ tan sâu hơn vào nền.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Danh sách 4 thẻ lợi thế */}
@@ -209,6 +253,17 @@ export function WhyUsSectionEditor({ initialData }: { initialData?: WhyUsData })
           })}
         </div>
       </div>
+
+      {pickerOpen && (
+        <MediaPickerModal
+          isOpen={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          onSelect={(url) => {
+            setData((prev) => ({ ...prev, image: url }));
+            setPickerOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

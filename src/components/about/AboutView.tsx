@@ -191,7 +191,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
             </div>
 
             <div className="lg:col-span-6">
-              <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
+              <div className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
                 <div className="relative aspect-[16/10] w-full bg-slate-200">
                   <SafeMediaImage
                     src={storyImage}
@@ -202,19 +202,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                     sizes="(max-width: 1024px) 100vw, 50vw"
                   />
                 </div>
-                <figcaption className="px-4 py-3 bg-maritime text-slate-200 text-xs flex flex-wrap items-center justify-between gap-2">
-                  <span>
-                    {locale === "zh"
-                      ? "芒街北仑二桥口岸 GT 物流运营办公室实景"
-                      : locale === "en"
-                      ? "GT Logistics operations floor at Vinhomes Golden Avenue, Mong Cai"
-                      : "Phòng điều hành tác nghiệp chứng từ & điều vận tại Móng Cái"}
-                  </span>
-                  <span translate="no" className="text-amber-300 font-semibold tabular-nums bg-white/10 px-2.5 py-0.5 rounded-full">
-                    MST {displayTaxCode}
-                  </span>
-                </figcaption>
-              </figure>
+              </div>
             </div>
           </div>
         </div>
@@ -260,7 +248,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
 
             <div className="lg:col-span-6">
               <RevealFigure>
-                <figure className="bg-mineral border border-rule rounded-xl overflow-hidden shadow-sm">
+                <div className="bg-mineral border border-rule rounded-xl overflow-hidden shadow-sm">
                   <div className="relative aspect-[3/2] w-full">
                     <Image
                       src="/images/about/gala_team_leadership.webp"
@@ -271,14 +259,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                       sizes="(max-width: 1024px) 100vw, 50vw"
                     />
                   </div>
-                  <figcaption className="px-4 py-3 bg-paper border-t border-rule text-xs text-slateink">
-                    {locale === "zh"
-                      ? "公司管理层与全体业务、调度及车队骨干成员"
-                      : locale === "en"
-                      ? "Leadership team alongside customs, dispatch, and fleet staff"
-                      : "Ban lãnh đạo cùng đội ngũ điều vận, lái xe và chuyên viên hiện trường"}
-                  </figcaption>
-                </figure>
+                </div>
               </RevealFigure>
             </div>
           </div>
@@ -374,7 +355,6 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                   src="/images/vietphuc/boardroom_conference.webp"
                   alt="Phòng họp chiến lược điều hành Công ty TNHH Logistics GT"
                   fill
-                  loading="lazy"
                   className="object-cover object-center"
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />
@@ -396,7 +376,6 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                   src="/images/vietphuc/gt_brand_wall_illuminated.webp"
                   alt="Biển hiệu thương hiệu GT Logistics tại trụ sở Móng Cái"
                   fill
-                  loading="lazy"
                   className="object-cover object-center"
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />

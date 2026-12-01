@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Phone, ShieldCheck, Truck, FileCheck, Ship, Check, Pause, Play } from "lucide-react";
+import { ArrowUpRight, Phone, ShieldCheck, Truck, FileCheck, Ship, Check } from "lucide-react";
 import { useLanguage, formatDisplayDate } from "@/lib/i18n/context";
 import {
   COMPANY_INFO,
@@ -72,33 +72,13 @@ export function HomeView({
 }: HomeViewProps) {
   const { locale } = useLanguage();
   const heroVideoRef = useRef<HTMLVideoElement>(null);
-  const [videoPaused, setVideoPaused] = useState(false);
 
   useEffect(() => {
     const vid = heroVideoRef.current;
     if (!vid) return;
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      vid.pause();
-      setVideoPaused(true);
-    } else {
-      vid.play().catch(() => {});
-    }
+    vid.muted = true;
+    vid.play().catch(() => {});
   }, []);
-
-  const toggleHeroVideo = () => {
-    const vid = heroVideoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      setVideoPaused(false);
-    } else {
-      vid.pause();
-      setVideoPaused(true);
-    }
-  };
 
   const displayHotline = settings.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
@@ -266,49 +246,7 @@ export function HomeView({
         <div aria-hidden="true" className="hero-scrim-overlay pointer-events-none absolute inset-0" />
 
         {/* Foreground Content Container */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pt-14 sm:pb-12 min-h-0 lg:min-h-[630px] flex flex-col justify-between gap-6 sm:gap-10">
-          {/* Top-right Video Motion Control (accessibility pause/play) */}
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={toggleHeroVideo}
-              aria-pressed={videoPaused}
-              aria-label={
-                videoPaused
-                  ? locale === "zh"
-                    ? "播放背景视频"
-                    : locale === "en"
-                    ? "Play background video"
-                    : "Phát video nền"
-                  : locale === "zh"
-                  ? "暂停背景视频"
-                  : locale === "en"
-                  ? "Pause background video"
-                  : "Tạm dừng video nền"
-              }
-              className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061428]/70 hover:bg-[#0c2342]/90 backdrop-blur-md border border-white/20 text-xs font-medium text-slate-200 shadow-sm"
-            >
-              {videoPaused ? (
-                <Play className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-              ) : (
-                <Pause className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-              )}
-              <span>
-                {videoPaused
-                  ? locale === "zh"
-                    ? "播放画面"
-                    : locale === "en"
-                    ? "Play motion"
-                    : "Phát nền"
-                  : locale === "zh"
-                  ? "暂停画面"
-                  : locale === "en"
-                  ? "Pause motion"
-                  : "Tạm dừng"}
-              </span>
-            </button>
-          </div>
-
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-20 sm:pb-14 min-h-0 lg:min-h-[600px] flex flex-col justify-between gap-8 sm:gap-10">
           {/* Left Editorial Headline & Primary Actions */}
           <div className="max-w-2xl space-y-6 my-auto">
             <div className="space-y-4">
@@ -387,150 +325,41 @@ export function HomeView({
         <div aria-hidden="true" className="hero-horizon-rule w-full relative z-10" />
       </section>
 
-      {/* 2. CORE SERVICES: Clean 2x2 Architectural Grid on Paper Surface */}
-      <section className="bg-paper py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-rule">
-            <div className="space-y-2.5 max-w-2xl">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-maritime">
-                {locale === "zh"
-                  ? "四大核心物流与关务解决方案"
-                  : locale === "en"
-                  ? "Four integrated freight and customs capabilities"
-                  : "Giải pháp tiếp vận đường bộ, hải quan và biển đảo"}
-              </h2>
-              <p className="text-slateink text-base leading-relaxed max-w-[60ch]">
-                {locale === "zh"
-                  ? "从标准集装箱正贸通关到超限工程机械与海岛驳船，全程直营履约。"
-                  : locale === "en"
-                  ? "From routine container clearance to oversized project cargo and offshore island barge runs."
-                  : "Từ lô hàng container tiêu chuẩn tới thiết bị siêu trường siêu trọng và sà lan ra đảo Cô\u00A0Tô."}
-              </p>
-            </div>
+      {/* 2. HIGHLIGHTS & FLEET BANNER (Positioned immediately below Hero & extended down as 3D stage for Core Services) */}
+      <section className="bg-maritime text-white pt-14 sm:pt-16 pb-40 sm:pb-48 lg:pb-52">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="space-y-2.5">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                  {locale === "zh"
+                    ? "自有车队与生态联运实力"
+                    : locale === "en"
+                    ? "Owned trucks, owned barges, single accountability"
+                    : "Chủ động đội 50 xe đầu kéo và tàu sà lan biển đảo"}
+                </h2>
+                <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-[54ch]">
+                  {locale === "zh"
+                    ? whyUsData?.descriptionZh ||
+                      "GT 物流、越福物流与姑苏海运构成陆海闭环运营体，直接把控时效、运价与货物安全。"
+                    : locale === "en"
+                    ? whyUsData?.descriptionEn ||
+                      "GT Logistics, Viet Phuc Logistics, and Van Tai Co To operate as one closed-loop network across land borders and offshore islands."
+                    : whyUsData?.description ||
+                      "Sự kết hợp giữa Logistics GT, Việt Phúc Logistics và Vận Tải Cô Tô giúp kiểm soát toàn trình từ bãi cửa khẩu tới nhà máy hoặc bến đảo."}
+                </p>
+              </div>
 
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:text-gantry transition-colors shrink-0"
-            >
-              <span>
-                {locale === "zh"
-                  ? "查看全部服务详情"
-                  : locale === "en"
-                  ? "Explore all services"
-                  : "Xem chi tiết toàn bộ dịch vụ"}
-              </span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 border-x border-b border-rule divide-y md:divide-y-0 md:grid-rows-2">
-            {SERVICES.map((svc, idx) => {
-              const Icon = ICON_MAP[svc.iconName];
-              const dbSvc = dbServices.find((s) => s.slug === svc.slug);
-              const svcTitle =
-                locale === "zh"
-                  ? dbSvc?.titleZh || svc.title.zh
-                  : locale === "en"
-                  ? dbSvc?.titleEn || svc.title.en
-                  : dbSvc?.title || svc.title.vi;
-              const svcDesc =
-                locale === "zh"
-                  ? dbSvc?.shortDescZh || svc.shortDesc.zh
-                  : locale === "en"
-                  ? dbSvc?.shortDescEn || svc.shortDesc.en
-                  : dbSvc?.shortDesc || svc.shortDesc.vi;
-
-              const borderClasses =
-                idx === 0
-                  ? "md:border-r md:border-b border-rule"
-                  : idx === 1
-                  ? "md:border-b border-rule"
-                  : idx === 2
-                  ? "md:border-r border-rule"
-                  : "";
-
-              return (
-                <Link
-                  key={svc.slug}
-                  href={`/services#${svc.anchor}`}
-                  className={`pressable-card group p-6 sm:p-8 flex flex-col justify-between gap-6 hover:bg-mineral/70 ${borderClasses}`}
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                    <div className="sm:col-span-5">
-                      <div className="relative aspect-[4/3] w-full rounded-lg overflow-hidden border border-rule bg-slate-200">
-                        <Image
-                          src={svc.image}
-                          alt={svcTitle}
-                          fill
-                          loading="lazy"
-                          className={`object-cover hover-media-zoom ${
-                            svc.slug === "van-chuyen-hang-dac-thu"
-                              ? "object-[50%_62%]"
-                              : "object-center"
-                          }`}
-                          sizes="(max-width: 768px) 100vw, 240px"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="sm:col-span-7 space-y-2.5">
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
-                        <Icon className="w-4 h-4 text-gantry" aria-hidden="true" />
-                        <span>{tLoc(svc.shortTitle, locale)}</span>
-                      </div>
-                      <h3 className="text-lg sm:text-xl font-bold text-maritime group-hover:text-cobalt transition-colors leading-snug">
-                        {svcTitle}
-                      </h3>
-                      <p className="text-sm text-slateink leading-relaxed">{svcDesc}</p>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm font-semibold text-maritime group-hover:text-cobalt">
-                    <span>{tLoc(svc.highlights[0], locale)}</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0 text-gantry hover-arrow-nudge" aria-hidden="true" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. INTERACTIVE BORDER GATE CORRIDOR SELECTOR */}
-      <CorridorSelector borderGatesData={borderGatesData} />
-
-      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND */}
-      <section className="bg-maritime text-white py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
-                {locale === "zh"
-                  ? "自有车队与生态联运实力"
-                  : locale === "en"
-                  ? "Owned trucks, owned barges, single accountability"
-                  : "Chủ động đội 50 xe đầu kéo và tàu sà lan biển đảo"}
-              </h2>
-              <p className="text-slate-300 text-base leading-relaxed">
-                {locale === "zh"
-                  ? whyUsData?.descriptionZh ||
-                    "GT 物流、越福物流与姑苏海运构成陆海闭环运营体，直接把控时效、运价与货物安全。"
-                  : locale === "en"
-                  ? whyUsData?.descriptionEn ||
-                    "GT Logistics, Viet Phuc Logistics, and Van Tai Co To operate as one closed-loop network across land borders and offshore islands."
-                  : whyUsData?.description ||
-                    "Sự kết hợp giữa Logistics GT, Việt Phúc Logistics và Vận Tải Cô Tô giúp kiểm soát toàn trình từ bãi cửa khẩu tới nhà máy hoặc bến đảo."}
-              </p>
-
-              <ul className="space-y-3.5 pt-2">
+              {/* Compact 4-feature summary grid */}
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4 pt-1">
                 {proofPoints.map((pt, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="w-5 h-5 rounded-full bg-gantry text-white flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="w-4 h-4 rounded-full bg-gantry text-white flex items-center justify-center shrink-0 mt-0.5">
+                      <Check className="w-2.5 h-2.5" aria-hidden="true" />
                     </span>
-                    <div>
-                      <div className="text-sm font-bold text-white">{pt.title}</div>
-                      <div className="text-xs sm:text-sm text-slate-300 leading-relaxed mt-0.5">
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-bold text-white leading-snug">{pt.title}</div>
+                      <div className="text-xs text-slate-300 leading-relaxed mt-0.5">
                         {pt.desc}
                       </div>
                     </div>
@@ -539,20 +368,20 @@ export function HomeView({
               </ul>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6">
               <RevealFigure>
                 <figure className="border border-white/20 rounded-xl overflow-hidden bg-slate-900 shadow-lg">
-                  <div className="relative aspect-[16/10] w-full">
+                  <div className="relative aspect-[16/9] w-full">
                     <Image
                       src="/images/about/fleet_showcase_wide.webp"
                       alt="Toàn cảnh đội xe đầu kéo container và đội ngũ lái xe Việt Phúc Logistics"
                       fill
                       loading="lazy"
                       className="object-cover object-center"
-                      sizes="(max-width: 1024px) 100vw, 58vw"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
                     />
                   </div>
-                  <figcaption className="px-5 py-3 bg-[#07162b] border-t border-white/15 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                  <figcaption className="px-4 py-2.5 bg-[#07162b] border-t border-white/15 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
                     <span>
                       {locale === "zh"
                         ? "越福物流自营集装箱车队与驾驶员团队集结实景"
@@ -575,34 +404,129 @@ export function HomeView({
             </div>
           </div>
 
-          {/* 3-Entity Ecosystem Open Architectural Ledger */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-white/20">
+          {/* Compact 3-Entity Ecosystem Strip */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-6 border-y border-white/15">
             {ECOSYSTEM_UNITS.map((unit) => (
-              <div key={unit.name} className="space-y-3 md:pr-4">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
-                  <span className="text-xs font-semibold text-amber-300">
-                    {tLoc(unit.tag, locale)}
+              <div key={unit.name} className="space-y-1.5 md:pr-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span translate="no" className="text-sm font-bold text-white">
+                    {unit.name}
                   </span>
-                  <span className="font-display text-xl font-extrabold text-white tabular-nums">
+                  <span className="font-display text-lg font-extrabold text-amber-300 tabular-nums">
                     {unit.metric}
                   </span>
                 </div>
-                <div>
-                  <h3 translate="no" className="text-base font-bold text-white">
-                    {unit.name}
-                  </h3>
-                  <p className="text-xs text-sky-300 font-medium mt-0.5">
-                    {tLoc(unit.role, locale)}
-                  </p>
-                </div>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="text-xs text-sky-300 font-medium">{tLoc(unit.role, locale)}</p>
+                <p className="text-xs text-slate-300 leading-relaxed">
                   {tLoc(unit.desc, locale)}
                 </p>
               </div>
             ))}
           </div>
+
+          {/* Core Services Intro Header inside extended navy apron */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pt-2">
+            <div className="space-y-2 max-w-2xl">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
+                {locale === "zh"
+                  ? "四大核心物流与关务解决方案"
+                  : locale === "en"
+                  ? "Four integrated freight and customs capabilities"
+                  : "Giải pháp tiếp vận đường bộ, hải quan và biển đảo"}
+              </h2>
+              <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-[60ch]">
+                {locale === "zh"
+                  ? "从标准集装箱正贸通关到超限工程机械与海岛驳船，全程直营履约。"
+                  : locale === "en"
+                  ? "From routine container clearance to oversized project cargo and offshore island barge runs."
+                  : "Từ lô hàng container tiêu chuẩn tới thiết bị siêu trường siêu trọng và sà lan ra đảo Cô\u00A0Tô."}
+              </p>
+            </div>
+
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors shrink-0"
+            >
+              <span>
+                {locale === "zh"
+                  ? "查看全部服务详情"
+                  : locale === "en"
+                  ? "Explore all services"
+                  : "Xem chi tiết toàn bộ dịch vụ"}
+              </span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
+
+      {/* 3. CORE SERVICES: 4 Elevated 3D Showcase Cards straddling the navy-to-white seam */}
+      <section className="bg-paper pb-16 sm:pb-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="-mt-28 sm:-mt-36 lg:-mt-40 relative z-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            {SERVICES.map((svc) => {
+              const Icon = ICON_MAP[svc.iconName];
+              const dbSvc = dbServices.find((s) => s.slug === svc.slug);
+              const svcTitle =
+                locale === "zh"
+                  ? dbSvc?.titleZh || svc.title.zh
+                  : locale === "en"
+                  ? dbSvc?.titleEn || svc.title.en
+                  : dbSvc?.title || svc.title.vi;
+              const svcDesc =
+                locale === "zh"
+                  ? dbSvc?.shortDescZh || svc.shortDesc.zh
+                  : locale === "en"
+                  ? dbSvc?.shortDescEn || svc.shortDesc.en
+                  : dbSvc?.shortDesc || svc.shortDesc.vi;
+
+              return (
+                <Link
+                  key={svc.slug}
+                  href={`/services#${svc.anchor}`}
+                  className="service-float-card group relative flex flex-col bg-paper rounded-2xl overflow-hidden border border-slate-200/95"
+                >
+                  <div aria-hidden="true" className="hero-horizon-rule w-full shrink-0" />
+                  <div className="relative aspect-[4/3] w-full bg-slate-900 overflow-hidden shrink-0">
+                    <Image
+                      src={svc.image}
+                      alt={svcTitle}
+                      fill
+                      className={`object-cover hover-media-zoom ${
+                        svc.slug === "van-chuyen-hang-dac-thu"
+                          ? "object-[50%_62%]"
+                          : "object-center"
+                      }`}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 310px"
+                    />
+                  </div>
+
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 bg-paper">
+                    <div className="space-y-2.5">
+                      <div className="inline-flex items-center gap-2 text-xs font-bold text-cobalt">
+                        <Icon className="w-4 h-4 text-gantry shrink-0" aria-hidden="true" />
+                        <span>{tLoc(svc.shortTitle, locale)}</span>
+                      </div>
+                      <h3 className="text-[17px] sm:text-lg font-extrabold text-maritime group-hover:text-cobalt transition-colors leading-snug">
+                        {svcTitle}
+                      </h3>
+                      <p className="text-[13px] sm:text-sm text-slateink leading-relaxed">{svcDesc}</p>
+                    </div>
+
+                    <div className="pt-3.5 border-t border-slate-200 flex items-center justify-between gap-2 text-xs font-semibold text-maritime group-hover:text-cobalt">
+                      <span>{tLoc(svc.highlights[0], locale)}</span>
+                      <ArrowUpRight className="w-4 h-4 shrink-0 text-gantry hover-arrow-nudge" aria-hidden="true" />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. INTERACTIVE BORDER GATE CORRIDOR SELECTOR */}
+      <CorridorSelector borderGatesData={borderGatesData} />
 
       {/* 5. LATEST OPERATIONAL UPDATES (Real PostgreSQL Posts) */}
       <section className="bg-paper py-16 sm:py-20 border-b border-rule">

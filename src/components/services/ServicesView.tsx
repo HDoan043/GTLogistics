@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, CheckCircle2, FileCheck, Truck, ShieldCheck, Ship } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { RevealFigure } from "@/components/motion/RevealFigure";
@@ -92,9 +93,9 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
 
   return (
     <div className="flex flex-col">
-      {/* Header & Anchor Tabs */}
+      {/* Header */}
       <section className="bg-mineral py-12 sm:py-16 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="space-y-4 max-w-3xl">
             <nav aria-label="Breadcrumb" className="text-xs text-slateink flex items-center gap-2">
               <Link href="/" className="hover:text-cobalt">
@@ -122,36 +123,12 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                 : "Triển khai trực tiếp bằng nhân sự và phương tiện của hệ sinh thái GT Logistics, không qua đơn vị trung gian."}
             </p>
           </div>
-
-          {/* Service Jump Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-rule rounded-xl overflow-hidden bg-paper divide-y sm:divide-y-0 sm:divide-x divide-rule">
-            {SERVICES.map((svc) => {
-              const Icon = ICON_MAP[svc.iconName];
-              return (
-                <a
-                  key={svc.slug}
-                  href={`#${svc.anchor}`}
-                  className="pressable p-4 flex items-start gap-3 hover:bg-mineral/70 group"
-                >
-                  <Icon className="w-5 h-5 text-gantry shrink-0 mt-0.5" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold text-maritime group-hover:text-cobalt">
-                      {tLoc(svc.shortTitle, locale)}
-                    </div>
-                    <div className="text-xs text-slateink line-clamp-1 mt-0.5">
-                      {tLoc(svc.shortDesc, locale)}
-                    </div>
-                  </div>
-                </a>
-              );
-            })}
-          </div>
         </div>
       </section>
 
-      {/* Sequential 4-Step Clearance Workflow */}
-      <section className="bg-maritime text-white py-10 sm:py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Sequential 4-Step Clearance Workflow Banner (extended downwards as 3D stage for the 4 Service Cards) */}
+      <section className="bg-maritime text-white pt-12 sm:pt-14 pb-40 sm:pb-48 lg:pb-52">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0 lg:divide-x lg:divide-white/15">
             {processSteps.map((s, idx) => (
               <div key={s.step} className={idx === 0 ? "lg:pr-6" : "lg:px-6"}>
@@ -164,6 +141,90 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                 <p className="text-xs text-slate-300 leading-relaxed">{s.desc}</p>
               </div>
             ))}
+          </div>
+
+          <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                {locale === "zh"
+                  ? "四大核心物流与关务服务"
+                  : locale === "en"
+                  ? "Four integrated freight and customs services"
+                  : "Hệ thống 4 dịch vụ tiếp vận & hải quan cốt lõi"}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300">
+                {locale === "zh"
+                  ? "点击下方卡片快速定位对应业务的详细能力说明与报价入口。"
+                  : locale === "en"
+                  ? "Select a vertical service card below to jump directly to scope specifications and pricing."
+                  : "Chọn từng nhóm dịch vụ bên dưới để xem chi tiết năng lực triển khai và yêu cầu báo giá."}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Elevated 3D Vertical Service Cards overlapping the bottom border of the Workflow Banner onto White Paper */}
+      <section className="bg-paper pb-14 sm:pb-20 border-b border-rule">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="-mt-28 sm:-mt-36 lg:-mt-40 relative z-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+            {SERVICES.map((svc) => {
+              const Icon = ICON_MAP[svc.iconName];
+              const dbSvc = dbServices.find((s) => s.slug === svc.slug);
+              const svcTitle =
+                locale === "zh"
+                  ? dbSvc?.titleZh || svc.title.zh
+                  : locale === "en"
+                  ? dbSvc?.titleEn || svc.title.en
+                  : dbSvc?.title || svc.title.vi;
+              const svcDesc =
+                locale === "zh"
+                  ? dbSvc?.shortDescZh || svc.shortDesc.zh
+                  : locale === "en"
+                  ? dbSvc?.shortDescEn || svc.shortDesc.en
+                  : dbSvc?.shortDesc || svc.shortDesc.vi;
+
+              return (
+                <a
+                  key={svc.slug}
+                  href={`#${svc.anchor}`}
+                  className="service-float-card group relative flex flex-col bg-paper rounded-2xl overflow-hidden border border-slate-200/95"
+                >
+                  <div aria-hidden="true" className="hero-horizon-rule w-full shrink-0" />
+                  <div className="relative aspect-[4/3] w-full bg-slate-900 overflow-hidden shrink-0">
+                    <Image
+                      src={svc.image}
+                      alt={svcTitle}
+                      fill
+                      className={`object-cover hover-media-zoom ${
+                        svc.slug === "van-chuyen-hang-dac-thu"
+                          ? "object-[50%_62%]"
+                          : "object-center"
+                      }`}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 310px"
+                    />
+                  </div>
+
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 bg-paper">
+                    <div className="space-y-2.5">
+                      <div className="inline-flex items-center gap-2 text-xs font-bold text-cobalt">
+                        <Icon className="w-4 h-4 text-gantry shrink-0" aria-hidden="true" />
+                        <span>{tLoc(svc.shortTitle, locale)}</span>
+                      </div>
+                      <h3 className="text-[17px] sm:text-lg font-extrabold text-maritime group-hover:text-cobalt transition-colors leading-snug">
+                        {svcTitle}
+                      </h3>
+                      <p className="text-[13px] sm:text-sm text-slateink leading-relaxed">{svcDesc}</p>
+                    </div>
+
+                    <div className="pt-3.5 border-t border-slate-200 flex items-center justify-between gap-2 text-xs font-semibold text-maritime group-hover:text-cobalt">
+                      <span>{tLoc(svc.highlights[0], locale)}</span>
+                      <ArrowUpRight className="w-4 h-4 shrink-0 text-gantry hover-arrow-nudge" aria-hidden="true" />
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -192,7 +253,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
               key={svc.slug}
               id={svc.anchor}
               className={`scroll-mt-24 py-16 sm:py-20 border-b border-rule relative ${
-                isEven ? "bg-paper" : "bg-mineral"
+                isEven ? "bg-mineral" : "bg-paper"
               }`}
             >
               {/* Anchor compatibility for short keys */}
@@ -302,7 +363,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
       </div>
 
       {/* Bottom Direct Dispatch Callout */}
-      <section className="bg-paper py-12 sm:py-16">
+      <section className="bg-mineral py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-maritime text-white p-6 sm:p-10 rounded-xl shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">

@@ -46,6 +46,11 @@ jobs:
             echo "📦 Cài đặt thư viện..."
             npm install --production=false
 
+            # 4b. Đảm bảo Chromium khả dụng cho Playwright xuất PDF Hồ sơ năng lực
+            echo "🌐 Kiểm tra Chromium cho chức năng xuất PDF..."
+            npx playwright install chromium || true
+            sudo npx playwright install-deps chromium 2>/dev/null || true
+
             # 5. Đồng bộ cấu trúc Database Prisma
             echo "🗄️ Cập nhật Prisma Schema..."
             npx prisma generate

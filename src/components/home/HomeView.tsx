@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Phone, ShieldCheck, Truck, FileCheck, Ship, Check } from "lucide-react";
+import { ArrowUpRight, FileDown, Phone, ShieldCheck, Truck, FileCheck, Ship, Check } from "lucide-react";
 import { useLanguage, formatDisplayDate } from "@/lib/i18n/context";
 import {
   COMPANY_INFO,
@@ -248,8 +248,8 @@ export function HomeView({
         {/* Foreground Content Container */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-20 sm:pb-14 min-h-0 lg:min-h-[600px] flex flex-col justify-between gap-8 sm:gap-10">
           {/* Left Editorial Headline & Primary Actions */}
-          <div className="max-w-2xl space-y-6 my-auto">
-            <div className="space-y-4">
+          <div className="max-w-3xl space-y-6 my-auto">
+            <div className="max-w-2xl space-y-4">
               <h1 className="hero-stagger-1 text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-[0_2px_20px_rgba(6,19,38,0.75)]">
                 {locale === "zh"
                   ? "中越跨境公路运输、正规清关与姑苏海岛船运"
@@ -271,7 +271,7 @@ export function HomeView({
             </div>
 
             {/* Direct CTA Actions */}
-            <div className="hero-stagger-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+            <div className="hero-stagger-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
               <Link
                 href="/quote"
                 className="pressable group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D95B00] hover:bg-[#EA6A12] text-white text-sm font-semibold shadow-lg shadow-amber-950/40"
@@ -301,6 +301,21 @@ export function HomeView({
                   </span>
                 </a>
               </div>
+
+              <a
+                href="/api/company-profile/pdf?download=1"
+                download="Hồ sơ năng lực Logistics GT.pdf"
+                className="pressable inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-sm font-semibold shadow-lg shadow-slate-950/25"
+              >
+                <FileDown className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
+                <span>
+                  {locale === "zh"
+                    ? "下载企业能力手册 (PDF)"
+                    : locale === "en"
+                    ? "Logistics GT Profile (PDF)"
+                    : "Hồ sơ năng lực Logistics GT"}
+                </span>
+              </a>
             </div>
           </div>
 

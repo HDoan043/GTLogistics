@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["playwright", "playwright-core", "qrcode"],
   images: {
     remotePatterns: [
       {

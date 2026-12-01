@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Phone, Building2, CheckCircle2, Compass, Target } from "lucide-react";
+import { ArrowUpRight, Phone, Building2, CheckCircle2, Compass, Target, FileDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { RevealFigure } from "@/components/motion/RevealFigure";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
@@ -186,6 +186,20 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                 >
                   <Phone className="w-4 h-4 text-gantry" aria-hidden="true" />
                   <span>{displayHotline}</span>
+                </a>
+                <a
+                  href="/api/company-profile/pdf?download=1"
+                  download="Hồ sơ năng lực Logistics GT.pdf"
+                  className="pressable inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-cobalt bg-paper text-cobalt hover:bg-cobalt hover:text-white text-sm font-semibold"
+                >
+                  <FileDown className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    {locale === "zh"
+                      ? "下载企业能力手册 (PDF)"
+                      : locale === "en"
+                      ? "Logistics GT Profile (PDF)"
+                      : "Hồ sơ năng lực Logistics GT"}
+                  </span>
                 </a>
               </div>
             </div>

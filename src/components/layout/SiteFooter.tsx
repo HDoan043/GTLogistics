@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Mail, MapPin, PhoneCall, ArrowUpRight } from "lucide-react";
+import { Mail, MapPin, PhoneCall, ArrowUpRight, FileDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { COMPANY_INFO, OFFICE_STATIONS, SERVICES, tLoc, cleanTel } from "@/data/site-content";
 
@@ -202,6 +202,20 @@ export function SiteFooter({
             >
               {locale === "zh" ? "立即获取报价" : locale === "en" ? "Request Quote" : "Nhận báo giá cước"}
             </Link>
+            <a
+              href="/api/company-profile/pdf?download=1"
+              download="Hồ sơ năng lực Logistics GT.pdf"
+              className="pressable w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-slate-100 text-xs font-semibold text-center"
+            >
+              <FileDown className="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" />
+              <span>
+                {locale === "zh"
+                  ? "下载企业能力手册"
+                  : locale === "en"
+                  ? "Logistics GT Profile"
+                  : "Hồ sơ năng lực Logistics GT"}
+              </span>
+            </a>
           </div>
         </div>
 

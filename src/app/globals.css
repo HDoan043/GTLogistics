@@ -6,9 +6,11 @@
   --canvas-mineral: #f4f6f8;
   --surface-paper: #ffffff;
   --ink-navy: #0b1f3a;
+  --hero-abyss: #061326;
   --ink-slate: #44556b;
   --cobalt-gt: #005b9e;
   --gantry-amber: #b34a00;
+  --hero-gantry: #d95b00;
   --rule-grid: #cbd5e1;
 
   /* Emil Design Eng easing tokens */
@@ -21,6 +23,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6.5rem;
+    overflow-x: clip;
     background-color: var(--canvas-mineral);
     color: var(--ink-navy);
     scrollbar-color: #94a3b8 var(--canvas-mineral);
@@ -51,6 +54,7 @@
 
   body {
     font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
     background-color: var(--canvas-mineral);
     color: var(--ink-navy);
     text-rendering: optimizeLegibility;
@@ -440,6 +444,88 @@
 .rich-content a {
   color: var(--cobalt-gt);
   text-decoration: underline;
+}
+
+/* Full-bleed Hero video feathering, contrast scrim & luminous maritime borders */
+.hero-video-blend {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.94) 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.94) 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .hero-video-blend {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.22) 14%,
+      rgba(0, 0, 0, 0.72) 32%,
+      #000 54%
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.22) 14%,
+      rgba(0, 0, 0, 0.72) 32%,
+      #000 54%
+    );
+  }
+}
+
+.hero-scrim-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 19, 38, 0.84) 0%,
+    rgba(6, 19, 38, 0.62) 48%,
+    rgba(6, 19, 38, 0.92) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .hero-scrim-overlay {
+    background:
+      linear-gradient(
+        90deg,
+        var(--hero-abyss) 0%,
+        rgba(6, 19, 38, 0.92) 22%,
+        rgba(6, 19, 38, 0.66) 43%,
+        rgba(6, 19, 38, 0.2) 68%,
+        rgba(6, 19, 38, 0.14) 100%
+      ),
+      linear-gradient(0deg, var(--hero-abyss) 0%, rgba(6, 19, 38, 0.45) 22%, transparent 50%);
+  }
+}
+
+.hero-gradient-border {
+  background: linear-gradient(
+    120deg,
+    rgba(56, 189, 248, 0.62) 0%,
+    rgba(0, 91, 158, 0.36) 44%,
+    rgba(234, 106, 18, 0.72) 100%
+  );
+}
+
+.hero-cta-gradient-border {
+  background: linear-gradient(
+    115deg,
+    rgba(56, 189, 248, 0.58) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(234, 106, 18, 0.68) 100%
+  );
+}
+
+.hero-horizon-rule {
+  height: 2px;
+  background: linear-gradient(90deg, var(--cobalt-gt) 0%, #38bdf8 48%, var(--hero-gantry) 100%);
 }
 
 /* Accessibility: reduced motion removes spatial movement, preserves gentle opacity */

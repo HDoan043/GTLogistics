@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Phone, ShieldCheck, Truck, FileCheck, Ship, Check } from "lucide-react";
+import { ArrowUpRight, Phone, ShieldCheck, Truck, FileCheck, Ship, Check, Pause, Play } from "lucide-react";
 import { useLanguage, formatDisplayDate } from "@/lib/i18n/context";
 import {
   COMPANY_INFO,
@@ -71,13 +71,37 @@ export function HomeView({
   latestPosts,
 }: HomeViewProps) {
   const { locale } = useLanguage();
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [videoPaused, setVideoPaused] = useState(false);
+
+  useEffect(() => {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      vid.pause();
+      setVideoPaused(true);
+    } else {
+      vid.play().catch(() => {});
+    }
+  }, []);
+
+  const toggleHeroVideo = () => {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      setVideoPaused(false);
+    } else {
+      vid.pause();
+      setVideoPaused(true);
+    }
+  };
 
   const displayHotline = settings.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
-  const displayCompany =
-    locale === "vi" && settings.companyName
-      ? settings.companyName
-      : tLoc(COMPANY_INFO.companyName, locale);
 
   const defaultMetrics = [
     {
@@ -214,63 +238,122 @@ export function HomeView({
     };
   });
 
-  const heroImageSrc =
-    heroData?.bgImage && typeof heroData.bgImage === "string" && heroData.bgImage.trim()
-      ? heroData.bgImage
-      : "/images/about/sitrak_crossborder_truck.webp";
-
   return (
     <div className="flex flex-col">
-      {/* 1. HERO: Architectural Split grounded in SITRAK gantry photo & operational ledger */}
-      <section className="bg-mineral pt-10 pb-14 sm:pt-14 sm:pb-20 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Left Dispatch Typography */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-4">
-                <p translate="no" className="hero-stagger-1 text-sm font-semibold text-cobalt">
-                  {displayCompany}
-                </p>
-                <h1 className="hero-stagger-2 text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-maritime leading-[1.09] max-w-2xl">
-                  {locale === "zh"
-                    ? "中越跨境公路运输、正规清关与姑苏海岛船运"
-                    : locale === "en"
-                    ? "Vietnam–China Cross-Border Freight & Co\u00A0To Island Shipping"
-                    : "Vận tải liên vận Việt – Trung, hải quan chính ngạch & tàu sà lan Cô\u00A0Tô"}
-                </h1>
-                <p className="hero-stagger-3 text-base sm:text-lg text-slateink leading-relaxed max-w-[60ch]">
-                  {locale === "zh"
-                    ? heroData?.subHeadlineZh ||
-                      "在芒街、友谊关、新清、峙马四大口岸提供正贸清关与自营 50 辆集装箱车队直达运输，并运营陆地直达姑苏群岛的重型驳船航线。"
-                    : locale === "en"
-                    ? heroData?.subHeadlineEn ||
-                      "Official customs clearance across Mong Cai, Huu Nghi, Tan Thanh, and Chi Ma paired with our 50-tractor container fleet and dedicated barges to Co To Island."
-                    : heroData?.subHeadline ||
-                      "Giải pháp thông quan trọn gói tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma cùng đội xe 50 đầu kéo container chính chủ và tuyến tàu sà lan ra toàn bộ quần đảo Cô Tô."}
-                </p>
-              </div>
+      {/* 1. HERO: Full-bleed Twilight Port Video Stage dissolving softly behind editorial typography */}
+      <section className="relative overflow-hidden bg-[#061326] text-white">
+        {/* Background Live Video Stage (anchored right & blended smoothly under text) */}
+        <div
+          aria-hidden="true"
+          className="hero-media-enter pointer-events-none absolute inset-0 lg:left-[18%] overflow-hidden hero-video-blend"
+        >
+          <video
+            ref={heroVideoRef}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            poster="/images/hero/hero-port-poster.webp"
+            className="h-full w-full object-cover object-[70%_46%] scale-[1.03] saturate-[1.08] contrast-[1.04]"
+          >
+            <source src="/videos/hero-logistics.webm" type="video/webm" />
+            <source src="/videos/hero-logistics.mp4" type="video/mp4" />
+          </video>
+        </div>
 
-              {/* Direct CTA Actions */}
-              <div className="hero-stagger-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
-                <Link
-                  href="/quote"
-                  className="pressable group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-gantry hover:bg-[#943c00] text-white text-sm font-semibold"
-                >
-                  <span>
-                    {locale === "zh"
-                      ? heroData?.btnQuoteZh || "15分钟内获取运费报价"
-                      : locale === "en"
-                      ? heroData?.btnQuoteEn || "Get route quote in 15 mins"
-                      : heroData?.btnQuote || "Nhận báo giá trong 15 phút"}
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" aria-hidden="true" />
-                </Link>
+        {/* Multi-stop directional contrast scrim ensuring crisp legibility over motion */}
+        <div aria-hidden="true" className="hero-scrim-overlay pointer-events-none absolute inset-0" />
 
+        {/* Foreground Content Container */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pt-14 sm:pb-12 min-h-0 lg:min-h-[630px] flex flex-col justify-between gap-6 sm:gap-10">
+          {/* Top-right Video Motion Control (accessibility pause/play) */}
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={toggleHeroVideo}
+              aria-pressed={videoPaused}
+              aria-label={
+                videoPaused
+                  ? locale === "zh"
+                    ? "播放背景视频"
+                    : locale === "en"
+                    ? "Play background video"
+                    : "Phát video nền"
+                  : locale === "zh"
+                  ? "暂停背景视频"
+                  : locale === "en"
+                  ? "Pause background video"
+                  : "Tạm dừng video nền"
+              }
+              className="pressable inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061428]/70 hover:bg-[#0c2342]/90 backdrop-blur-md border border-white/20 text-xs font-medium text-slate-200 shadow-sm"
+            >
+              {videoPaused ? (
+                <Play className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+              ) : (
+                <Pause className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+              )}
+              <span>
+                {videoPaused
+                  ? locale === "zh"
+                    ? "播放画面"
+                    : locale === "en"
+                    ? "Play motion"
+                    : "Phát nền"
+                  : locale === "zh"
+                  ? "暂停画面"
+                  : locale === "en"
+                  ? "Pause motion"
+                  : "Tạm dừng"}
+              </span>
+            </button>
+          </div>
+
+          {/* Left Editorial Headline & Primary Actions */}
+          <div className="max-w-2xl space-y-6 my-auto">
+            <div className="space-y-4">
+              <h1 className="hero-stagger-1 text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-[0_2px_20px_rgba(6,19,38,0.75)]">
+                {locale === "zh"
+                  ? "中越跨境公路运输、正规清关与姑苏海岛船运"
+                  : locale === "en"
+                  ? "Vietnam–China Cross-Border Freight & Co\u00A0To Island Shipping"
+                  : "Vận tải liên vận Việt – Trung, hải quan chính ngạch & tàu sà lan Cô\u00A0Tô"}
+              </h1>
+
+              <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 leading-relaxed max-w-[56ch] drop-shadow-[0_1px_12px_rgba(6,19,38,0.65)]">
+                {locale === "zh"
+                  ? heroData?.subHeadlineZh ||
+                    "在芒街、友谊关、新清、峙马四大口岸提供正贸清关与自营 50 辆集装箱车队直达运输，并运营陆地直达姑苏群岛的重型驳船航线。"
+                  : locale === "en"
+                  ? heroData?.subHeadlineEn ||
+                    "Official customs clearance across Mong Cai, Huu Nghi, Tan Thanh, and Chi Ma paired with our 50-tractor container fleet and dedicated barges to Co To Island."
+                  : heroData?.subHeadline ||
+                    "Giải pháp thông quan trọn gói tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma cùng đội xe 50 đầu kéo container chính chủ và tuyến tàu sà lan ra toàn bộ quần đảo Cô Tô."}
+              </p>
+            </div>
+
+            {/* Direct CTA Actions */}
+            <div className="hero-stagger-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+              <Link
+                href="/quote"
+                className="pressable group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D95B00] hover:bg-[#EA6A12] text-white text-sm font-semibold shadow-lg shadow-amber-950/40"
+              >
+                <span>
+                  {locale === "zh"
+                    ? heroData?.btnQuoteZh || "15分钟内获取运费报价"
+                    : locale === "en"
+                    ? heroData?.btnQuoteEn || "Get route quote in 15 mins"
+                    : heroData?.btnQuote || "Nhận báo giá trong 15 phút"}
+                </span>
+                <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" aria-hidden="true" />
+              </Link>
+
+              <div className="hero-cta-gradient-border p-[1px] rounded-lg shadow-lg shadow-slate-950/35">
                 <a
                   href={`tel:${telHref}`}
-                  className="pressable inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg border border-maritime bg-paper hover:bg-maritime hover:text-white text-maritime text-sm font-semibold tabular-nums"
+                  className="pressable w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[7px] bg-[#07182f]/85 hover:bg-[#0d2647]/95 backdrop-blur-md text-white text-sm font-semibold tabular-nums"
                 >
-                  <Phone className="w-4 h-4 text-gantry" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-amber-400" aria-hidden="true" />
                   <span>
                     {locale === "zh"
                       ? `调度热线 ${displayHotline}`
@@ -280,49 +363,28 @@ export function HomeView({
                   </span>
                 </a>
               </div>
-
-              {/* Grounded Operational Ledger Strip */}
-              <div className="hero-stagger-4 pt-6 border-t border-rule grid grid-cols-2 sm:grid-cols-4 gap-y-5 sm:gap-y-0 sm:divide-x sm:divide-rule">
-                {heroMetrics.map((m, i) => (
-                  <div key={i} className={i === 0 ? "pr-4" : "sm:px-4 pr-4"}>
-                    <div className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tabular-nums">
-                      {m.value}
-                    </div>
-                    <div className="text-xs text-slateink mt-1 leading-snug">{m.label}</div>
-                  </div>
-                ))}
-              </div>
             </div>
+          </div>
 
-            {/* Right Real Freight Photography */}
-            <div className="lg:col-span-5 hero-media-enter">
-              <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
-                <div className="relative aspect-[3/4] w-full bg-slate-200">
-                  <SafeMediaImage
-                    src={heroImageSrc}
-                    alt="Đầu kéo SITRAK thuộc đội xe Việt Phúc Logistics tại bãi cẩu 30 tấn"
-                    fill
-                    priority
-                    className="object-cover object-center"
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                  />
+          {/* Floating Luminous Gradient-Bordered Operational Telemetry Dock */}
+          <div className="hero-stagger-4 hero-gradient-border p-[1px] rounded-2xl shadow-2xl shadow-slate-950/50">
+            <div className="bg-[#061428]/80 backdrop-blur-md rounded-[15px] px-4 py-4 pr-12 sm:px-8 sm:py-5 grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-4 sm:gap-x-6 lg:gap-0 lg:divide-x lg:divide-white/15">
+              {heroMetrics.map((m, i) => (
+                <div key={i} className={i === 0 ? "lg:pr-6" : "lg:px-6"}>
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight">
+                    {m.value}
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-200/90 mt-1 leading-snug">
+                    {m.label}
+                  </div>
                 </div>
-                <figcaption className="px-4 py-3 bg-maritime text-slate-200 text-xs flex items-center justify-between gap-3">
-                  <span className="font-medium">
-                    {locale === "zh"
-                      ? "越福自营车队: 30吨龙门吊换装作业现场"
-                      : locale === "en"
-                      ? "Viet Phuc Fleet: SITRAK rig under 30T Vinalift gantry"
-                      : "Đội xe Việt Phúc: Đầu kéo SITRAK dưới giàn cẩu 30 tấn"}
-                  </span>
-                  <span translate="no" className="text-amber-300 font-semibold shrink-0 bg-white/10 px-2.5 py-0.5 rounded-full">
-                    Bắc Luân 2
-                  </span>
-                </figcaption>
-              </figure>
+              ))}
             </div>
           </div>
         </div>
+
+        {/* Bottom Architectural Gradient Horizon Border */}
+        <div aria-hidden="true" className="hero-horizon-rule w-full relative z-10" />
       </section>
 
       {/* 2. CORE SERVICES: Clean 2x2 Architectural Grid on Paper Surface */}

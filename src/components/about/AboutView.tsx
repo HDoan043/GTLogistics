@@ -31,6 +31,16 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
       ? aboutData.storyImage
       : "/images/vietphuc/hero_office_panoramic.webp";
 
+  const heritageBaseImage = storyImage.includes("gala_team_leadership")
+    ? "/images/vietphuc/hero_office_panoramic.webp"
+    : "/images/about/gala_team_leadership.webp";
+  const heritageBaseAlt = storyImage.includes("gala_team_leadership")
+    ? "Không gian văn phòng điều hành Công ty TNHH Logistics GT tại Móng Cái"
+    : "Ban lãnh đạo và tập thể cán bộ nhân viên Logistics GT";
+  const heritageBasePos = storyImage.includes("gala_team_leadership")
+    ? "object-center"
+    : "object-[50%_25%]";
+
   const capabilityPillars = [
     {
       title:
@@ -223,11 +233,39 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
         </div>
       </section>
 
-      {/* Company Story & Gala Photo */}
+      {/* 2. Về Công ty TNHH Logistics GT (Photos Left 4:3 + 1:1 overlapping + Narrative Right — matches Root layout) */}
       <section className="bg-paper py-16 sm:py-20 border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6 lg:order-1">
+              <RevealFigure>
+                <div className="relative pb-6 pr-6 sm:pb-8 sm:pr-8">
+                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-rule bg-mineral shadow-md">
+                    <Image
+                      src={heritageBaseImage}
+                      alt={heritageBaseAlt}
+                      fill
+                      loading="lazy"
+                      className={`object-cover ${heritageBasePos}`}
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                    />
+                  </div>
+
+                  <div className="relative sm:absolute sm:-bottom-6 sm:-right-6 mt-4 sm:mt-0 w-40 sm:w-48 lg:w-52 aspect-square rounded-xl border-[6px] border-white shadow-[0_24px_60px_rgba(6,19,38,0.26)] overflow-hidden bg-maritime z-10 ml-auto">
+                    <Image
+                      src="/images/vietphuc/customs_document_review.webp"
+                      alt="Đội ngũ chuyên viên kiểm tra hồ sơ chứng từ xuất nhập khẩu"
+                      fill
+                      loading="lazy"
+                      className="object-cover object-[50%_40%]"
+                      sizes="208px"
+                    />
+                  </div>
+                </div>
+              </RevealFigure>
+            </div>
+
+            <div className="lg:col-span-6 lg:order-2 space-y-5">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
                 {locale === "zh"
                   ? "关于 GT 物流有限责任公司"
@@ -260,22 +298,97 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div className="lg:col-span-6">
-              <RevealFigure>
-                <div className="bg-mineral border border-rule rounded-xl overflow-hidden shadow-sm">
-                  <div className="relative aspect-[3/2] w-full">
-                    <Image
-                      src="/images/about/gala_team_leadership.webp"
-                      alt="Ban lãnh đạo và tập thể cán bộ nhân viên Logistics HTC - Logistics GT"
-                      fill
-                      loading="lazy"
-                      className="object-cover object-[50%_20%]"
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                    />
-                  </div>
+      {/* 3. DEDICATED SECTION: TẦM NHÌN & SỨ MỆNH (Template layout: diagonal corner-overlapping dark landscape cards + opposite copy) */}
+      <section className="bg-mineral py-16 sm:py-20 border-b border-rule">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
+              {locale === "zh"
+                ? "企业愿景与使命"
+                : locale === "en"
+                ? "Vision & Mission"
+                : "Tầm nhìn & Sứ mệnh"}
+            </h2>
+            <p className="text-sm sm:text-base text-slateink">
+              {locale === "zh"
+                ? "凝聚中越口岸通关专长与海陆自有运力，持续提升跨境供应链效率。"
+                : locale === "en"
+                ? "Guided by long-term investment in owned transport capacity and transparent border compliance."
+                : "Định hướng phát triển dài hạn gắn liền với năng lực vận tải sở hữu trực tiếp và tuân thủ chính ngạch."}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-y-0 items-center">
+            {/* Top-Left: Landscape Card with Photo Background + Dark Scrim + Title "Tầm nhìn" */}
+            <div className="lg:col-span-6 order-1 lg:order-1 relative z-0">
+              <div className="relative h-[200px] sm:h-[235px] w-full rounded-xl overflow-hidden border border-slate-700/30 shadow-lg bg-maritime">
+                <Image
+                  src="/images/vietphuc/boardroom_conference.webp"
+                  alt="Tầm nhìn Công ty TNHH Logistics GT"
+                  fill
+                  className="object-cover object-center"
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/70" />
+                <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between text-white">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-amber-300">
+                    <Compass className="w-4 h-4" aria-hidden="true" />
+                    <span>01</span>
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    {locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}
+                  </h3>
                 </div>
-              </RevealFigure>
+              </div>
+            </div>
+
+            {/* Top-Right: Nội dung 1 (explicitly titled "Tầm nhìn") */}
+            <div className="lg:col-span-6 order-2 lg:order-2 lg:pl-12 lg:pb-8 flex flex-col justify-center space-y-2.5">
+              <div className="inline-flex items-center gap-2 text-sm font-extrabold text-cobalt">
+                <Compass className="w-4 h-4 text-gantry" aria-hidden="true" />
+                <span>{locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}</span>
+              </div>
+              <p className="text-base text-maritime font-medium leading-relaxed border-l-4 border-gantry pl-4 max-w-[54ch]">
+                {visionText}
+              </p>
+            </div>
+
+            {/* Bottom-Left: Nội dung 2 (explicitly titled "Sứ mệnh") */}
+            <div className="lg:col-span-6 order-4 lg:order-3 lg:pr-12 lg:pt-8 flex flex-col justify-center space-y-2.5">
+              <div className="inline-flex items-center gap-2 text-sm font-extrabold text-cobalt">
+                <Target className="w-4 h-4 text-gantry" aria-hidden="true" />
+                <span>{locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}</span>
+              </div>
+              <p className="text-base text-maritime font-medium leading-relaxed border-l-4 border-cobalt pl-4 max-w-[54ch]">
+                {missionText}
+              </p>
+            </div>
+
+            {/* Bottom-Right: Landscape Card overlapping bottom-right corner of Top-Left Card + Dark Scrim + Title "Sứ mệnh" */}
+            <div className="lg:col-span-6 order-3 lg:order-4 relative z-10 lg:-mt-10 lg:-ml-10">
+              <div className="relative h-[200px] sm:h-[235px] w-full rounded-xl overflow-hidden border-[5px] border-white shadow-[0_22px_50px_rgba(6,19,38,0.26)] bg-maritime">
+                <Image
+                  src="/images/vietphuc/gt_brand_wall_illuminated.webp"
+                  alt="Sứ mệnh Công ty TNHH Logistics GT"
+                  fill
+                  className="object-cover object-[50%_52%]"
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/70" />
+                <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between text-white">
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-sky-300">
+                    <Target className="w-4 h-4" aria-hidden="true" />
+                    <span>02</span>
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                    {locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}
+                  </h3>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -356,55 +469,6 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                 </ul>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Vision & Mission */}
-      <section className="bg-paper py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-            <div className="space-y-4">
-              <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-rule">
-                <Image
-                  src="/images/vietphuc/boardroom_conference.webp"
-                  alt="Phòng họp chiến lược điều hành Công ty TNHH Logistics GT"
-                  fill
-                  className="object-cover object-center"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                />
-              </div>
-              <div className="pt-2 space-y-2">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
-                  <Compass className="w-4 h-4 text-gantry" aria-hidden="true" />
-                  <span>{locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}</span>
-                </div>
-                <p className="text-base text-maritime font-medium leading-relaxed max-w-[60ch]">
-                  {visionText}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-rule">
-                <Image
-                  src="/images/vietphuc/gt_brand_wall_illuminated.webp"
-                  alt="Biển hiệu thương hiệu GT Logistics tại trụ sở Móng Cái"
-                  fill
-                  className="object-cover object-center"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                />
-              </div>
-              <div className="pt-2 space-y-2">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
-                  <Target className="w-4 h-4 text-gantry" aria-hidden="true" />
-                  <span>{locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}</span>
-                </div>
-                <p className="text-base text-maritime font-medium leading-relaxed max-w-[60ch]">
-                  {missionText}
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </section>

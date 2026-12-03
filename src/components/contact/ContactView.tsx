@@ -213,46 +213,31 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
       <section className="bg-mineral py-16 sm:py-20 border-b border-rule">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
-              <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
-                <div className="relative aspect-[16/10] w-full">
+            {/* 2 Office & Station Photos Overlapping Corner-to-Corner */}
+            <div className="lg:col-span-5">
+              <div className="relative pb-6 pr-4 sm:pb-12 sm:pr-6">
+                <div className="relative w-[88%] aspect-[4/3] rounded-xl overflow-hidden border border-rule bg-paper shadow-md z-0">
                   <Image
                     src="/images/vietphuc/gt_brand_wall_illuminated.webp"
                     alt="Biển hiệu văn phòng Công ty TNHH Logistics GT tại Móng Cái"
                     fill
                     loading="lazy"
-                    className="object-cover object-center"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover object-[50%_50%]"
+                    sizes="(max-width: 1024px) 88vw, 38vw"
                   />
                 </div>
-                <figcaption className="px-4 py-2.5 text-xs text-slateink bg-paper border-t border-rule">
-                  {locale === "zh"
-                    ? "芒街北仑二桥口岸 GT 物流总部大厅"
-                    : locale === "en"
-                    ? "GT Logistics HQ reception at Bac Luan 2 Gate, Mong Cai"
-                    : "Khu vực tiếp nhận chứng từ tại Trụ sở chính Móng Cái"}
-                </figcaption>
-              </figure>
 
-              <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
-                <div className="relative aspect-[16/10] w-full">
+                <div className="relative sm:absolute sm:bottom-0 sm:right-0 -mt-10 sm:mt-0 ml-auto w-[64%] sm:w-[66%] aspect-[4/3] rounded-xl border-[5px] border-white bg-paper shadow-[0_22px_50px_rgba(6,19,38,0.28)] overflow-hidden z-10">
                   <Image
                     src="/images/vietphuc/boardroom_conference.webp"
                     alt="Phòng họp điều hành nghiệp vụ xuất nhập khẩu Logistics GT"
                     fill
                     loading="lazy"
                     className="object-cover object-center"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    sizes="(max-width: 1024px) 64vw, 28vw"
                   />
                 </div>
-                <figcaption className="px-4 py-2.5 text-xs text-slateink bg-paper border-t border-rule">
-                  {locale === "zh"
-                    ? "日常跨境报关与车队调度早会"
-                    : locale === "en"
-                    ? "Daily customs and fleet dispatch briefing room"
-                    : "Phòng họp giao ban nghiệp vụ thông quan và điều vận"}
-                </figcaption>
-              </figure>
+              </div>
             </div>
 
             {/* Interactive 4-Station Directory */}

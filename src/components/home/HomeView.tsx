@@ -220,12 +220,12 @@ export function HomeView({
 
   return (
     <div className="flex flex-col">
-      {/* 1. HERO: Full-bleed Twilight Port Video Stage dissolving softly behind editorial typography */}
-      <section className="relative overflow-hidden bg-[#061326] text-white">
-        {/* Background Live Video Stage (anchored right & blended smoothly under text) */}
+      {/* 1. HERO: Full-bleed Live Port Video Stage across full width with thin uniform blue tint */}
+      <section className="relative overflow-hidden bg-[#061C3B] text-white">
+        {/* Background Live Video Stage (Full Width without left edge masking) */}
         <div
           aria-hidden="true"
-          className="hero-media-enter pointer-events-none absolute inset-0 lg:left-[18%] overflow-hidden hero-video-blend"
+          className="hero-media-enter pointer-events-none absolute inset-0 overflow-hidden"
         >
           <video
             ref={heroVideoRef}
@@ -235,14 +235,14 @@ export function HomeView({
             playsInline
             preload="auto"
             poster="/images/hero/hero-port-poster.webp"
-            className="h-full w-full object-cover object-[70%_46%] scale-[1.03] saturate-[1.08] contrast-[1.04]"
+            className="h-full w-full object-cover object-center scale-[1.02] saturate-[1.08] contrast-[1.04]"
           >
             <source src="/videos/hero-logistics.webm" type="video/webm" />
             <source src="/videos/hero-logistics.mp4" type="video/mp4" />
           </video>
         </div>
 
-        {/* Multi-stop directional contrast scrim ensuring crisp legibility over motion */}
+        {/* Thin uniform translucent blue overlay preserving full video motion */}
         <div aria-hidden="true" className="hero-scrim-overlay pointer-events-none absolute inset-0" />
 
         {/* Foreground Content Container */}

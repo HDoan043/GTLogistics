@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, CheckCircle2, FileCheck, Truck, ShieldCheck, Ship } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { RevealFigure } from "@/components/motion/RevealFigure";
-import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { SERVICES, COMPANY_INFO, tLoc, cleanTel } from "@/data/site-content";
 import type { SerializedService } from "@/components/home/HomeView";
 
@@ -17,6 +16,50 @@ const ICON_MAP = {
   Ship,
 };
 
+const SERVICE_CARD_MEDIA: Record<string, { src: string; pos: string }> = {
+  "khai-bao-hai-quan-thong-quan": {
+    src: "/images/services/customs-1.webp",
+    pos: "object-[38%_46%]",
+  },
+  "van-tai-duong-bo-viet-trung": {
+    src: "/images/about/fleet_showcase_wide.webp",
+    pos: "object-[32%_55%]",
+  },
+  "van-chuyen-hang-dac-thu": {
+    src: "/images/services/oog-1.webp",
+    pos: "object-[50%_52%]",
+  },
+  "van-tai-bien-dao-co-to": {
+    src: "/images/about/coto_sea_barge.webp",
+    pos: "object-[50%_70%]",
+  },
+};
+
+const SERVICE_STACK_PHOTOS: Record<string, Array<{ src: string; alt: string; pos?: string }>> = {
+  // Service 1: 3 overlapping photos (100 : 80 : 50 area proportions) using Customs photos
+  "khai-bao-hai-quan-thong-quan": [
+    { src: "/images/services/customs-1.webp", alt: "Khai báo hải quan điện tử tại cửa khẩu" },
+    { src: "/images/services/customs-2.webp", alt: "Chuyên viên tiếp nhận chứng từ thông quan" },
+    { src: "/images/services/customs-3.webp", alt: "Quầy xử lý hồ sơ và cấp C/O Form E" },
+  ],
+  // Service 2: 2 overlapping photos (10 : ~8.3 area ratio, staggered corners)
+  "van-tai-duong-bo-viet-trung": [
+    { src: "/images/about/fleet_horizontal.jpg", alt: "Đội xe đầu kéo container chính chủ GT Logistics" },
+    { src: "/images/about/team_determination.webp", alt: "Đội ngũ lái xe và điều vận tuyến cửa khẩu phía Bắc" },
+  ],
+  // Service 3: 3 overlapping photos (100 : 80 : 50 area proportions) using OOG oversized cargo photos
+  "van-chuyen-hang-dac-thu": [
+    { src: "/images/services/oog-1.webp", alt: "Vận chuyển hàng quá khổ bằng moóc sàn chuyên dụng" },
+    { src: "/images/services/oog-4.webp", alt: "Moóc lùn chở cấu kiện công trình qua Lạng Sơn" },
+    { src: "/images/services/oog-3.webp", alt: "Kiện hàng máy móc quá khổ bọc bạt an toàn" },
+  ],
+  // Service 4: 2 overlapping photos (10 : ~8.3 area ratio, staggered corners)
+  "van-tai-bien-dao-co-to": [
+    { src: "/images/about/coto_sea_barge.webp", alt: "Sà lan chở vật tư vượt biển ra đảo Cô Tô", pos: "object-[50%_68%]" },
+    { src: "/images/about/coto_island_freight.webp", alt: "Tàu vận tải hàng hóa tại cầu cảng đảo Cô Tô" },
+  ],
+};
+
 interface ServicesViewProps {
   settings: Record<string, string>;
   dbServices: SerializedService[];
@@ -25,7 +68,6 @@ interface ServicesViewProps {
 
 export function ServicesView({ settings, dbServices, servicesDetails }: ServicesViewProps) {
   const { locale } = useLanguage();
-  const [galleryIndices, setGalleryIndices] = useState<Record<string, number>>({});
   const displayHotline = settings.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
 
@@ -185,24 +227,35 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                   ? dbSvc?.shortDescEn || svc.shortDesc.en
                   : dbSvc?.shortDesc || svc.shortDesc.vi;
 
+              const cardMedia = SERVICE_CARD_MEDIA[svc.slug] || {
+                src: svc.image,
+                pos: "object-center",
+              };
+
               return (
                 <a
                   key={svc.slug}
                   href={`#${svc.anchor}`}
-                  className="service-float-card group relative flex flex-col bg-paper rounded-2xl overflow-hidden border border-slate-200/95"
+                  className="service-float-card group relative flex flex-col justify-end h-[430px] sm:h-[460px] bg-paper rounded-2xl overflow-hidden border border-slate-200/95"
                 >
-                  <div aria-hidden="true" className="hero-horizon-rule w-full shrink-0" />
-                  <div className="relative aspect-[4/3] w-full bg-slate-900 overflow-hidden shrink-0">
+                  {/* Upper Photo with Smooth Gradient Dissolve Downward Into Solid White Base */}
+                  <div className="absolute top-0 inset-x-0 h-[72%] bg-slate-900 overflow-hidden">
+                    <div aria-hidden="true" className="hero-horizon-rule relative z-20 w-full" />
                     <Image
-                      src={svc.image}
+                      src={cardMedia.src}
                       alt={svcTitle}
                       fill
-                      className="object-cover hover-media-zoom object-center"
+                      className={`object-cover hover-media-zoom ${cardMedia.pos}`}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 310px"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 z-10 bg-gradient-to-t from-white from-5% via-white/85 via-35% to-transparent"
                     />
                   </div>
 
-                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 bg-paper">
+                  {/* Copy Positioned Across the Gradient-to-White Transition Zone */}
+                  <div className="relative z-10 p-5 sm:p-6 pt-12 flex flex-col justify-between gap-4">
                     <div className="space-y-2.5">
                       <div className="inline-flex items-center gap-2 text-xs font-bold text-cobalt">
                         <Icon className="w-4 h-4 text-gantry shrink-0" aria-hidden="true" />
@@ -211,11 +264,13 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                       <h3 className="text-[17px] sm:text-lg font-extrabold text-maritime group-hover:text-cobalt transition-colors leading-snug">
                         {svcTitle}
                       </h3>
-                      <p className="text-[13px] sm:text-sm text-slateink leading-relaxed">{svcDesc}</p>
+                      <p className="text-[13px] sm:text-sm text-slateink leading-relaxed line-clamp-3">
+                        {svcDesc}
+                      </p>
                     </div>
 
                     <div className="pt-3.5 border-t border-slate-200 flex items-center justify-between gap-2 text-xs font-semibold text-maritime group-hover:text-cobalt">
-                      <span>{tLoc(svc.highlights[0], locale)}</span>
+                      <span className="line-clamp-1">{tLoc(svc.highlights[0], locale)}</span>
                       <ArrowUpRight className="w-4 h-4 shrink-0 text-gantry hover-arrow-nudge" aria-hidden="true" />
                     </div>
                   </div>
@@ -257,81 +312,84 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
               <span id={svc.quoteKey} className="sr-only" aria-hidden="true" />
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                  {/* Photo Column */}
+                  {/* Photo Column: Alternating 2 vs 3 Overlapping Captions-Free Photos */}
                   <div className={`lg:col-span-5 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
                     <RevealFigure>
                       {(() => {
-                        const gallery = svc.gallery && svc.gallery.length > 0 ? svc.gallery : null;
-                        const activeIdx = gallery ? galleryIndices[svc.slug] ?? 0 : 0;
-                        const activeItem = gallery ? gallery[activeIdx] || gallery[0] : null;
-                        const displayedSrc = activeItem ? activeItem.src : svc.image;
-                        const displayedCaption = activeItem
-                          ? tLoc(activeItem.caption, locale)
-                          : tLoc(svc.imageCaption, locale);
+                        const photos = SERVICE_STACK_PHOTOS[svc.slug] || [
+                          { src: svc.image, alt: svcTitle },
+                          { src: "/images/about/fleet_scale_wide.webp", alt: svcTitle },
+                        ];
+                        const isThree = photos.length >= 3;
 
+                        if (isThree) {
+                          // Area ratio ~ 100 : 80 : 50 -> linear widths: Base w-[86%], Mid w-[77%], Top w-[61%]
+                          return (
+                            <div className="relative pb-24 sm:pb-28 pr-2">
+                              {/* Bottom (100% largest) */}
+                              <div className="relative w-[86%] aspect-[4/3] rounded-xl overflow-hidden border border-rule bg-slate-200 shadow-lg z-0">
+                                <Image
+                                  src={photos[0].src}
+                                  alt={photos[0].alt}
+                                  fill
+                                  loading={idx === 0 ? "eager" : "lazy"}
+                                  className={`object-cover ${photos[0].pos || "object-center"}`}
+                                  sizes="(max-width: 1024px) 86vw, 38vw"
+                                />
+                              </div>
+
+                              {/* Middle (~80% area, offset right) */}
+                              <div className="absolute top-10 sm:top-12 right-0 w-[77%] aspect-[4/3] rounded-xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_18px_42px_rgba(6,19,38,0.24)] z-10">
+                                <Image
+                                  src={photos[1].src}
+                                  alt={photos[1].alt}
+                                  fill
+                                  loading="lazy"
+                                  className={`object-cover ${photos[1].pos || "object-center"}`}
+                                  sizes="(max-width: 1024px) 77vw, 34vw"
+                                />
+                              </div>
+
+                              {/* Top (~50% area, staggered lower-left) */}
+                              <div className="absolute bottom-0 left-4 sm:left-6 w-[61%] aspect-[4/3] rounded-xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_22px_50px_rgba(6,19,38,0.32)] z-20">
+                                <Image
+                                  src={photos[2].src}
+                                  alt={photos[2].alt}
+                                  fill
+                                  loading="lazy"
+                                  className={`object-cover ${photos[2].pos || "object-center"}`}
+                                  sizes="(max-width: 1024px) 61vw, 28vw"
+                                />
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        // 2-Photo Stack: Area ratio 10 : ~8.3 -> Base w-[88%], Top w-[80%] offset to lower-right corner
                         return (
-                          <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
-                            <div
-                              className={`relative w-full bg-slate-200 ${
-                                svc.imageAspect === "portrait" ? "aspect-[3/4]" : "aspect-[4/3]"
-                              }`}
-                            >
-                              <SafeMediaImage
-                                src={displayedSrc}
-                                alt={svcTitle}
+                          <div className="relative pb-14 sm:pb-16">
+                            <div className="relative w-[88%] aspect-[4/3] rounded-xl overflow-hidden border border-rule bg-slate-200 shadow-lg z-0">
+                              <Image
+                                src={photos[0].src}
+                                alt={photos[0].alt}
                                 fill
                                 loading={idx === 0 ? "eager" : "lazy"}
-                                className="object-cover object-center"
-                                sizes="(max-width: 1024px) 100vw, 42vw"
+                                className={`object-cover ${photos[0].pos || "object-center"}`}
+                                sizes="(max-width: 1024px) 88vw, 38vw"
                               />
                             </div>
-                            <figcaption className="px-4 py-3 bg-maritime text-slate-200 text-xs">
-                              {displayedCaption}
-                            </figcaption>
-                            {gallery && gallery.length > 1 && (
-                              <div
-                                className={`grid gap-2 p-2.5 bg-mineral border-t border-rule ${
-                                  gallery.length >= 5
-                                    ? "grid-cols-5"
-                                    : gallery.length === 3
-                                    ? "grid-cols-3"
-                                    : "grid-cols-4"
-                                }`}
-                              >
-                                {gallery.map((gItem, gIdx) => {
-                                  const isSelected = gIdx === activeIdx;
-                                  return (
-                                    <button
-                                      key={gItem.src}
-                                      type="button"
-                                      onClick={() =>
-                                        setGalleryIndices((prev) => ({
-                                          ...prev,
-                                          [svc.slug]: gIdx,
-                                        }))
-                                      }
-                                      aria-label={`${svcTitle} ${gIdx + 1}`}
-                                      aria-pressed={isSelected}
-                                      className={`relative aspect-[4/3] rounded-lg overflow-hidden border-2 transition-all ${
-                                        isSelected
-                                          ? "border-gantry ring-2 ring-gantry/25"
-                                          : "border-transparent opacity-80 hover:opacity-100"
-                                      }`}
-                                    >
-                                      <SafeMediaImage
-                                        src={gItem.src}
-                                        alt={tLoc(gItem.caption, locale)}
-                                        fill
-                                        loading="lazy"
-                                        className="object-cover object-center"
-                                        sizes="120px"
-                                      />
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </figure>
+
+                            <div className="relative sm:absolute sm:top-14 lg:top-16 sm:right-0 -mt-10 sm:mt-0 ml-auto w-[80%] aspect-[4/3] rounded-xl overflow-hidden border-[5px] border-white bg-slate-200 shadow-[0_22px_50px_rgba(6,19,38,0.28)] z-10">
+                              <Image
+                                src={photos[1].src}
+                                alt={photos[1].alt}
+                                fill
+                                loading="lazy"
+                                className={`object-cover ${photos[1].pos || "object-center"}`}
+                                sizes="(max-width: 1024px) 80vw, 35vw"
+                              />
+                            </div>
+                          </div>
                         );
                       })()}
                     </RevealFigure>

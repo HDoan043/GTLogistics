@@ -62,7 +62,7 @@ const OFFICIAL_SERVICE_DETAILS: Record<
   "van-tai-duong-bo-viet-trung": {
     fullContent: `
       <h3>Năng lực vận tải đường bộ vượt trội với đội xe trực tiếp 50 đầu kéo container</h3>
-      <p>Thông qua sự liên kết chặt chẽ với đơn vị thành viên <strong>Việt Phúc Logistics</strong>, Logistics GT tự hào trực tiếp sở hữu và điều hành mạng lưới <strong>50 xe đầu kéo container</strong> hiện đại, chuyên tuyến liên vận hai chiều Việt Nam - Trung Quốc.</p>
+      <p><strong>Logistics GT</strong> trực tiếp sở hữu và điều hành mạng lưới <strong>50 xe đầu kéo container</strong> hiện đại, chuyên tuyến liên vận hai chiều Việt Nam - Trung Quốc.</p>
       
       <h4>Ưu thế vận tải đường bộ:</h4>
       <ul>
@@ -74,7 +74,7 @@ const OFFICIAL_SERVICE_DETAILS: Record<
     `,
     fullContentEn: `
       <h3>Cross-Border Road Transport with 50 Direct Container Trucks</h3>
-      <p>Through our affiliate <strong>Viet Phuc Logistics</strong>, GT Logistics directly owns and operates a modern fleet of <strong>50 container trucks</strong> serving two-way Vietnam - China trade routes.</p>
+      <p><strong>GT Logistics</strong> directly owns and operates a modern fleet of <strong>50 container trucks</strong> serving two-way Vietnam - China trade routes.</p>
       <h4>Key Road Freight Advantages:</h4>
       <ul>
         <li>Robust fleet: 50 heavy-duty tractor units pulling 20ft, 40ft, 45ft boxes, flatbeds, lowboys, and stake trailers.</li>
@@ -85,7 +85,7 @@ const OFFICIAL_SERVICE_DETAILS: Record<
     `,
     fullContentZh: `
       <h3>自营50辆集装箱甩挂车队的中越跨境公路运力</h3>
-      <p>依托成员企业<strong>越福物流（Viet Phuc Logistics）</strong>，GT 物流直接掌控并运营 <strong>50 辆现代化集装箱牵引车</strong>，深耕中越双向跨境陆运通道。</p>
+      <p><strong>GT 物流</strong>直接掌控并运营 <strong>50 辆现代化集装箱牵引车</strong>，深耕中越双向跨境陆运通道。</p>
       <h4>核心运力优势：</h4>
       <ul>
         <li>拥有 50 辆大功率牵引车，配备 20尺、40尺、45尺集装箱底盘、平板半挂及低平板车。</li>

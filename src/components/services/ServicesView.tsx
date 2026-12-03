@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, CheckCircle2, FileCheck, Truck, ShieldCheck, Ship } from "lucide-react";
@@ -25,6 +25,7 @@ interface ServicesViewProps {
 
 export function ServicesView({ settings, dbServices, servicesDetails }: ServicesViewProps) {
   const { locale } = useLanguage();
+  const [galleryIndices, setGalleryIndices] = useState<Record<string, number>>({});
   const displayHotline = settings.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
 
@@ -69,10 +70,10 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
           : "Điều 50 đầu kéo hoặc sà lan",
       desc:
         locale === "zh"
-          ? "由越福自营集装箱拖车或姑苏工程驳船直接装运出发。"
+          ? "由 GT 物流自营集装箱拖车或姑苏工程驳船直接装运出发。"
           : locale === "en"
-          ? "Direct dispatch on Viet Phuc container tractors or Van Tai Co To deck barges."
-          : "Đội xe Việt Phúc hoặc tàu sà lan Cô Tô tiếp nhận hàng ngay không qua trung gian.",
+          ? "Direct dispatch on GT Logistics container tractors or Van Tai Co To deck barges."
+          : "Đội xe 50 đầu kéo GT Logistics hoặc tàu sà lan Cô Tô tiếp nhận hàng ngay không qua trung gian.",
     },
     {
       step: "4",
@@ -117,9 +118,9 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
 
             <p className="text-base sm:text-lg text-slateink leading-relaxed max-w-[62ch]">
               {locale === "zh"
-                ? "由 GT 物流、越福物流与姑苏海运直接执行，消除多级代理加价与交接延误。"
+                ? "由 GT 物流与姑苏海运直接执行，消除多级代理加价与交接延误。"
                 : locale === "en"
-                ? "Executed directly by GT Logistics, Viet Phuc Logistics, and Van Tai Co To without third-party brokerage delays."
+                ? "Executed directly by GT Logistics and Van Tai Co To without third-party brokerage delays."
                 : "Triển khai trực tiếp bằng nhân sự và phương tiện của hệ sinh thái GT Logistics, không qua đơn vị trung gian."}
             </p>
           </div>
@@ -196,11 +197,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                       src={svc.image}
                       alt={svcTitle}
                       fill
-                      className={`object-cover hover-media-zoom ${
-                        svc.slug === "van-chuyen-hang-dac-thu"
-                          ? "object-[50%_62%]"
-                          : "object-center"
-                      }`}
+                      className="object-cover hover-media-zoom object-center"
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 310px"
                     />
                   </div>
@@ -263,25 +260,80 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                   {/* Photo Column */}
                   <div className={`lg:col-span-5 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
                     <RevealFigure>
-                      <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
-                        <div
-                          className={`relative w-full bg-slate-200 ${
-                            svc.imageAspect === "portrait" ? "aspect-[3/4]" : "aspect-[4/3]"
-                          }`}
-                        >
-                          <SafeMediaImage
-                            src={svc.image}
-                            alt={svcTitle}
-                            fill
-                            loading={idx === 0 ? "eager" : "lazy"}
-                            className="object-cover object-center"
-                            sizes="(max-width: 1024px) 100vw, 42vw"
-                          />
-                        </div>
-                        <figcaption className="px-4 py-3 bg-maritime text-slate-200 text-xs">
-                          {tLoc(svc.imageCaption, locale)}
-                        </figcaption>
-                      </figure>
+                      {(() => {
+                        const gallery = svc.gallery && svc.gallery.length > 0 ? svc.gallery : null;
+                        const activeIdx = gallery ? galleryIndices[svc.slug] ?? 0 : 0;
+                        const activeItem = gallery ? gallery[activeIdx] || gallery[0] : null;
+                        const displayedSrc = activeItem ? activeItem.src : svc.image;
+                        const displayedCaption = activeItem
+                          ? tLoc(activeItem.caption, locale)
+                          : tLoc(svc.imageCaption, locale);
+
+                        return (
+                          <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
+                            <div
+                              className={`relative w-full bg-slate-200 ${
+                                svc.imageAspect === "portrait" ? "aspect-[3/4]" : "aspect-[4/3]"
+                              }`}
+                            >
+                              <SafeMediaImage
+                                src={displayedSrc}
+                                alt={svcTitle}
+                                fill
+                                loading={idx === 0 ? "eager" : "lazy"}
+                                className="object-cover object-center"
+                                sizes="(max-width: 1024px) 100vw, 42vw"
+                              />
+                            </div>
+                            <figcaption className="px-4 py-3 bg-maritime text-slate-200 text-xs">
+                              {displayedCaption}
+                            </figcaption>
+                            {gallery && gallery.length > 1 && (
+                              <div
+                                className={`grid gap-2 p-2.5 bg-mineral border-t border-rule ${
+                                  gallery.length >= 5
+                                    ? "grid-cols-5"
+                                    : gallery.length === 3
+                                    ? "grid-cols-3"
+                                    : "grid-cols-4"
+                                }`}
+                              >
+                                {gallery.map((gItem, gIdx) => {
+                                  const isSelected = gIdx === activeIdx;
+                                  return (
+                                    <button
+                                      key={gItem.src}
+                                      type="button"
+                                      onClick={() =>
+                                        setGalleryIndices((prev) => ({
+                                          ...prev,
+                                          [svc.slug]: gIdx,
+                                        }))
+                                      }
+                                      aria-label={`${svcTitle} ${gIdx + 1}`}
+                                      aria-pressed={isSelected}
+                                      className={`relative aspect-[4/3] rounded-lg overflow-hidden border-2 transition-all ${
+                                        isSelected
+                                          ? "border-gantry ring-2 ring-gantry/25"
+                                          : "border-transparent opacity-80 hover:opacity-100"
+                                      }`}
+                                    >
+                                      <SafeMediaImage
+                                        src={gItem.src}
+                                        alt={tLoc(gItem.caption, locale)}
+                                        fill
+                                        loading="lazy"
+                                        className="object-cover object-center"
+                                        sizes="120px"
+                                      />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </figure>
+                        );
+                      })()}
                     </RevealFigure>
                   </div>
 

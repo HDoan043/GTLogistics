@@ -17,7 +17,7 @@ export const DEFAULT_HOME_HERO = {
   btnQuoteEn: "Get Quote in 15 Mins",
   btnQuoteZh: "15分钟内极速报价",
   btnHotline: "Hotline Tư Vấn 24/7: 0904.382.268",
-  bgImage: "/images/about/sitrak_crossborder_truck.webp",
+  bgImage: "/images/about/fleet_horizontal.jpg",
   bgScale: 100,
   bgPosition: "center",
   bgOpacity: 55,
@@ -39,7 +39,7 @@ export const DEFAULT_BORDER_GATES = {
     "24/7 on-site presence across 4 vital gates, ensuring same-day clearance.",
   descriptionZh:
     "芒街与谅山四大口岸常驻 24/7 现场团队，当天报关当天放行。",
-  image: "/images/about/viet_china_border_transfer.webp",
+  image: "/images/about/fleet_horizontal.jpg",
   gradientRadius: 85,
   gates: [
     {
@@ -99,7 +99,7 @@ export const DEFAULT_HOME_SERVICES = {
     "From standard cargo shipments to oversized project machinery or complex island marine transport, GT Logistics provides complete end-to-end execution.",
   descriptionZh:
     "无论标准进出口集装箱、特种超限工程设备还是复杂的海岛船运，GT 物流均具备全闭环一站式履约能力。",
-  illustrationImage: "/images/vietphuc/presentation_multimodal.webp",
+  illustrationImage: "/images/services/customs-1.webp",
 };
 
 // Dữ liệu mặc định cho Why Choose Us (1.5)
@@ -257,7 +257,7 @@ export const DEFAULT_ABOUT_CONTENT = {
   ],
   companyInfo: {
     taxCode: "5701750095",
-    headquarters: "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
+    headquarters: "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
     history:
       "Được thành lập với sứ mệnh trở thành cầu nối giao thương huyết mạch giữa Việt Nam, Trung Quốc và khu vực ASEAN, Công ty TNHH Logistics GT (MST: 5701750095) đã và đang khẳng định vị thế là một trong những đơn vị tiếp vận biên mậu và vận tải biển đảo uy tín hàng đầu tại miền Bắc.\n\nVới trụ sở điều hành đặt ngay tại cửa ngõ Cửa khẩu Bắc Luân 2 (KĐT Vinhomes Golden Avenue, TP. Móng Cái), hiện diện trực tiếp tại các cửa khẩu trọng điểm Lạng Sơn (Hữu Nghị, Tân Thanh, Chi Ma), kết hợp cùng năng lực 50 xe đầu kéo container và đội tàu/sà lan chuyên tuyến Cô Tô, chúng tôi mang đến cho doanh nghiệp giải pháp vận chuyển liền mạch từ biên giới trên bộ ra tới tận hải đảo.",
   },
@@ -342,8 +342,8 @@ export const DEFAULT_ABOUT_CONTENT = {
       desc: "Quản trị chuỗi cung ứng, khai báo hải quan đa cửa khẩu (Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma), xử lý hàng quá khổ quá tải, quá cảnh, hóa chất, vải vóc.",
     },
     {
-      unit: "VIỆT PHÚC LOGISTICS",
-      tag: "Công ty thành viên",
+      unit: "KHỐI VẬN TẢI ĐƯỜNG BỘ GT",
+      tag: "Bộ phận trực thuộc",
       role: "Đơn vị Vận tải Đường bộ Liên vận & Nội địa",
       desc: "Trực tiếp quản lý và điều phối đội xe 50 đầu kéo container, kết nối luồng hàng tốc độ cao từ các cửa khẩu Lạng Sơn – Quảng Ninh – Hải Phòng đi toàn quốc.",
     },
@@ -355,14 +355,30 @@ export const DEFAULT_ABOUT_CONTENT = {
     },
   ],
   partners: [
-    { name: "Cảng Hải Phòng (Đình Vũ & Lạch Huyện)", category: "Hệ Thống Cảng Biển" },
-    { name: "SITC Container Lines", category: "Hãng Tàu Quốc Tế" },
-    { name: "COSCO Shipping Lines", category: "Hãng Tàu Quốc Tế" },
-    { name: "Foxconn Electronics", category: "Linh Kiện & Điện Tử" },
-    { name: "Shenzhou International", category: "Dệt May & Phụ Liệu" },
-    { name: "Texhong Textile Group", category: "Nguyên Phụ Liệu Sợi Dệt" },
-    { name: "Coteccons Construction", category: "Vật Tư & Công Trình Đảo" },
-    { name: "Tập Đoàn Đèo Cả", category: "Hạ Tầng Giao Thông" },
+    { name: "Neo-Neon", category: "Chiếu Sáng & Thiết Bị Điện", logo: "/images/partners/neo-neon.png" },
+    { name: "ABOLUO", category: "Sản Xuất & Gia Công", logo: "/images/partners/aboluo.png" },
+    { name: "JD JINGDIAO", category: "Cơ Khí Chính Xác CNC", logo: "/images/partners/jingdiao.png" },
+    { name: "ENVISION", category: "Năng Lượng & Công Nghệ Xanh", logo: "/images/partners/envision.png" },
+    { name: "SUGA", category: "Điện Tử & Tự Động Hóa", logo: "/images/partners/suga.png" },
+    { name: "Valuetronics", category: "Linh Kiện & Bo Mạch Điện Tử", logo: "/images/partners/valuetronics.png" },
+    { name: "UV", category: "Thiết Bị & Vật Tư Công Nghiệp", logo: "/images/partners/uv.png" },
+    { name: "HONOR", category: "Thiết Bị Thông Minh Toàn Cầu", logo: "/images/partners/honor.png" },
+    { name: "Xiaomi", category: "Công Nghệ & Điện Tử Tiêu Dùng", logo: "/images/partners/xiaomi.png" },
+    { name: "LG", category: "Tập Đoàn Điện Tử & Công Nghệ", logo: "/images/partners/lg.png" },
+    { name: "XINXIANG", category: "Nguyên Liệu & Công Nghiệp Nhẹ", logo: "/images/partners/xinxiang.png" },
+    { name: "GTIG", category: "Thương Mại & Xuất Nhập Khẩu", logo: "/images/partners/gtig.png" },
+    { name: "LXIT (Luxshare)", category: "Linh Kiện & Cáp Kết Nối Chính Xác", logo: "/images/partners/lxit.png" },
+    { name: "Goertek", category: "Âm Thanh & Vi Điện Tử", logo: "/images/partners/goertek.png" },
+    { name: "SUMEC", category: "Tập Đoàn Máy Móc & Thương Mại", logo: "/images/partners/sumec.png" },
+    { name: "OPPO", category: "Thiết Bị Di Động Thông Minh", logo: "/images/partners/oppo.png" },
+    { name: "HUAWEI", category: "Hạ Tầng Viễn Thông & ICT", logo: "/images/partners/huawei.png" },
+    { name: "ANTA", category: "Thời Trang Thể Thao Quốc Tế", logo: "/images/partners/anta.png" },
+    { name: "PUMA", category: "Thương Hiệu Thể Thao Toàn Cầu", logo: "/images/partners/puma.png" },
+    { name: "NIKE", category: "Thương Hiệu Thể Thao Toàn Cầu", logo: "/images/partners/nike.png" },
+    { name: "SKECHERS", category: "Giày Dép & May Mặc Xuất Khẩu", logo: "/images/partners/skechers.png" },
+    { name: "H&T (和而泰)", category: "Điều Khiển Thông Minh & Bo Mạch", logo: "/images/partners/ht.png" },
+    { name: "SOLUX", category: "Thiết Bị Gia Dụng & Vật Tư", logo: "/images/partners/solux.png" },
+    { name: "TIANHONG", category: "Tập Đoàn Dệt Sợi & Vải May Mặc", logo: "/images/partners/tianhong.png" },
   ],
 };
 
@@ -459,12 +475,12 @@ export const DEFAULT_CONTACT_CONTENT = {
     {
       label: "Móng Cái",
       subLabel: "Trụ sở chính",
-      address: "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh.",
+      address: "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh.",
     },
     {
-      label: "Lạng Sơn",
+      label: "Móng Cái & Lạng Sơn",
       subLabel: "Điểm trực cửa khẩu",
-      address: "Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh & Chi Ma, Tỉnh Lạng Sơn.",
+      address: "Cửa khẩu Quốc tế Móng Cái (Quảng Ninh) & Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh, Chi Ma (Tỉnh Lạng Sơn).",
     },
     {
       label: "Hải Phòng",
@@ -480,14 +496,14 @@ export const DEFAULT_CONTACT_CONTENT = {
   headquarters: {
     title: "Trụ sở chính (Móng Cái)",
     address:
-      "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh.",
+      "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh.",
     note: "Túc trực 24/7 kiểm hóa bãi xe và xử lý tờ khai hải quan.",
   },
   branches: [
     {
-      title: "Điểm trực Cửa khẩu Hữu Nghị & Tân Thanh",
+      title: "Điểm trực Cửa khẩu Móng Cái, Hữu Nghị & Tân Thanh",
       address:
-        "Khu vực Cửa khẩu Quốc tế Hữu Nghị & Cửa khẩu Tân Thanh, Tỉnh Lạng Sơn.",
+        "Cửa khẩu Quốc tế Móng Cái (Quảng Ninh) & Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh, Chi Ma (Tỉnh Lạng Sơn).",
       note: "Hỗ trợ thủ tục thông quan xe tải, nông sản, linh kiện điện tử.",
     },
     {

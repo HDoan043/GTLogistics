@@ -93,7 +93,7 @@ export function SiteFooter({
                 ? "自营 50 辆集装箱车队与姑苏海运驳船，专注芒街、友谊关、新清、峙马四大口岸正规报关清关。"
                 : locale === "en"
                 ? "Direct owner of 50 container tractors and Co To Island barges, providing official border customs clearance across Northern Vietnam."
-                : "Đơn vị sở hữu trực tiếp đội 50 đầu kéo container Việt Phúc và đội tàu sà lan Cô Tô, chuyên thông quan chính ngạch tuyến biên mậu Việt – Trung."}
+                : "Đơn vị sở hữu trực tiếp đội 50 đầu kéo container chính chủ và đội tàu sà lan Cô Tô, chuyên thông quan chính ngạch tuyến biên mậu Việt – Trung."}
             </p>
 
             <dl className="pt-2 space-y-2 text-xs text-slate-300">

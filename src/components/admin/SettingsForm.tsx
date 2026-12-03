@@ -327,7 +327,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 defaultValue={
                   initialSettings.branchLangSon ||
                   initialSettings.borderHuuNghiTanThanh ||
-                  "CK Hữu Nghị, CK Tân Thanh & CK Chi Ma"
+                  "CK Quốc tế Móng Cái & Hữu Nghị, Tân Thanh, Chi Ma"
                 }
                 className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
               />

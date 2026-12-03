@@ -152,7 +152,7 @@ export function BorderGatesEditor({ initialData }: { initialData?: any }) {
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <div className="relative w-36 h-28 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group shrink-0">
               <Image
-                src={data.image || "/images/about/viet_china_border_transfer.webp"}
+                src={data.image || "/images/about/fleet_horizontal.jpg"}
                 alt="Border Gate Preview"
                 fill
                 className="object-cover"
@@ -183,7 +183,7 @@ export function BorderGatesEditor({ initialData }: { initialData?: any }) {
                 className="w-full accent-azure-600 cursor-pointer"
               />
               <p className="text-[11px] text-slate-500">
-                Tăng lên để hiển thị hình ảnh cửa khẩu to rõ và sắc nét hơn (không bị tối/mất nội dung cẩu hay xe). Kéo giảm nếu muốn viền tan sâu hơn.
+                Tăng lên để hiển thị hình ảnh cửa khẩu to rõ và sắc nét hơn (không bị tối/mất nội dung phương tiện hay hàng hóa). Kéo giảm nếu muốn viền tan sâu hơn.
               </p>
             </div>
           </div>

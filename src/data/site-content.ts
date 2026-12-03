@@ -34,9 +34,9 @@ export const COMPANY_INFO = {
     zh: "周一至周日 07:30 – 18:30（口岸现场团队 24/7 全天候值守）",
   },
   headquarters: {
-    vi: "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
-    en: "Unit DLTC-41, Vinhomes Golden Avenue, Bac Luan 2 Border Gate, Hai Hoa Ward, Mong Cai City, Quang Ninh",
-    zh: "越南广宁省芒街市海和坊北仑二桥口岸 Vinhomes Golden Avenue 商业区 DLTC-41 号",
+    vi: "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
+    en: "Unit DLTC 39-41, Vinhomes Golden Avenue, Bac Luan 2 Border Gate, Hai Hoa Ward, Mong Cai City, Quang Ninh",
+    zh: "越南广宁省芒街市海和坊北仑二桥口岸 Vinhomes Golden Avenue 商业区 DLTC 39-41 号",
   },
 };
 
@@ -205,6 +205,10 @@ export interface ServiceDetail {
   shortDesc: LocalizedText;
   lead: LocalizedText;
   image: string;
+  gallery?: Array<{
+    src: string;
+    caption: LocalizedText;
+  }>;
   imageCaption: LocalizedText;
   imageAspect: "portrait" | "landscape";
   capabilities: Array<{
@@ -240,11 +244,37 @@ export const SERVICES: ServiceDetail[] = [
       en: "Permanent 24/7 customs specialists stationed at Mong Cai (Bac Luan 2 & Ka Long) and Lang Son (Huu Nghi, Tan Thanh, Chi Ma), managing VNACCS/VCIS declarations, physical inspections, and C/O Form E compliance.",
       zh: "专业单证与现场查验团队 24/7 常驻芒街及谅山四大口岸，统筹 VNACCS 电子申报、现场理货查验与 Form E 原产地证合规办理。",
     },
-    image: "/images/about/viet_china_border_transfer.webp",
+    image: "/images/services/customs-1.webp",
+    gallery: [
+      {
+        src: "/images/services/customs-1.webp",
+        caption: {
+          vi: "Quầy làm thủ tục khai báo hải quan điện tử chính ngạch tại khu vực cửa khẩu",
+          en: "Electronic customs declaration & documentation desk at the border gate",
+          zh: "口岸现场电子海关报关与单证受理窗口",
+        },
+      },
+      {
+        src: "/images/services/customs-2.webp",
+        caption: {
+          vi: "Chuyên viên GT Logistics tiếp nhận chứng từ và đối chiếu mã HS trực tiếp",
+          en: "GT Logistics customs specialist reviewing original dossiers & HS codes",
+          zh: "GT 物流关务专员现场审核正本单据与税则归类",
+        },
+      },
+      {
+        src: "/images/services/customs-3.webp",
+        caption: {
+          vi: "Không gian xử lý tờ khai VNACCS/VCIS và cấp C/O Form E nhanh trong ngày",
+          en: "VNACCS/VCIS clearance counter delivering same-day document release",
+          zh: "VNACCS 报关系统及 Form E 原产地证当天受理放行大厅",
+        },
+      },
+    ],
     imageCaption: {
-      vi: "Kiểm hóa và sang tải container trực tiếp tại bãi cửa khẩu",
-      en: "Live container tally and transshipment at border gate yard",
-      zh: "口岸换装货场实景查验与集装箱吊装",
+      vi: "Thủ tục khai báo hải quan chính ngạch trực tiếp tại sảnh tiếp nhận cửa khẩu",
+      en: "Official electronic customs declaration directly at border clearance hall",
+      zh: "口岸报关大厅现场直办正贸海关通关手续",
     },
     imageAspect: "landscape",
     capabilities: [
@@ -326,22 +356,22 @@ export const SERVICES: ServiceDetail[] = [
       zh: "跨境公路运输",
     },
     shortDesc: {
-      vi: "Sở hữu trực tiếp 50 đầu kéo container cùng Việt Phúc Logistics, giao thẳng Door-to-Door không qua trung gian.",
-      en: "Direct ownership of 50 container tractors with Viet Phuc Logistics for Door-to-Door transit.",
-      zh: "与越福物流协同自营 50 辆集装箱牵引车，门到门直达交付。",
+      vi: "Sở hữu trực tiếp đội 50 đầu kéo container GT Logistics, giao thẳng Door-to-Door không qua trung gian.",
+      en: "Direct ownership of 50 container tractors by GT Logistics for Door-to-Door transit.",
+      zh: "GT 物流自有 50 辆集装箱牵引车，门到门直达交付。",
     },
     lead: {
-      vi: "Thông qua công ty thành viên Việt Phúc Logistics, chúng tôi trực tiếp sở hữu và điều phối 50 đầu kéo container hoạt động liên tục trên trục cửa khẩu phía Bắc – Hải Phòng – Hà Nội – toàn quốc.",
-      en: "Through member unit Viet Phuc Logistics, we directly own and dispatch 50 modern container tractors across Northern border gates, Hai Phong port, Hanoi, and industrial hubs nationwide.",
-      zh: "依托成员企业越福物流，直接掌控并调度 50 辆现代化集装箱牵引车，高频往返北部口岸、海防港与全国工业园区。",
+      vi: "GT Logistics trực tiếp sở hữu và điều phối 50 đầu kéo container hoạt động liên tục trên trục cửa khẩu phía Bắc – Hải Phòng – Hà Nội – toàn quốc.",
+      en: "GT Logistics directly owns and dispatches 50 modern container tractors across Northern border gates, Hai Phong port, Hanoi, and industrial hubs nationwide.",
+      zh: "GT 物流直接掌控并调度 50 辆现代化集装箱牵引车，高频往返北部口岸、海防港与全国工业园区。",
     },
-    image: "/images/about/sitrak_crossborder_truck.webp",
+    image: "/images/about/fleet_horizontal.jpg",
     imageCaption: {
-      vi: "Đầu kéo SITRAK liên vận dưới giàn cẩu 30 tấn Vinalift",
-      en: "SITRAK cross-border tractor beneath 30-ton Vinalift gantry crane",
-      zh: "30吨龙门吊下的跨境重汽汕德卡集装箱牵引车",
+      vi: "Đội xe đầu kéo container chính chủ GT Logistics trực chiến điều phối liên vận Việt – Trung",
+      en: "GT Logistics owned container tractor fleet staged for cross-border dispatch",
+      zh: "GT 物流自有集装箱牵引车队随时待命中越跨境发运",
     },
-    imageAspect: "portrait",
+    imageAspect: "landscape",
     capabilities: [
       {
         title: {
@@ -430,13 +460,55 @@ export const SERVICES: ServiceDetail[] = [
       en: "Proven operational expertise in tightly regulated, high-complexity shipments across Northern land borders and Hai Phong – Quang Ninh deep-water terminals.",
       zh: "具备北部陆路口岸及海防—广宁深水港高难度、严监管特种货物的实战处理能力。",
     },
-    image: "/images/about/cict_port_supervision.webp",
+    image: "/images/services/oog-1.webp",
+    gallery: [
+      {
+        src: "/images/services/oog-1.webp",
+        caption: {
+          vi: "Vận chuyển máy móc và kiện thiết bị công nghiệp quá khổ bằng moóc chuyên dụng",
+          en: "Oversized industrial equipment and machinery hauled on heavy flatbed trailer",
+          zh: "特种大型平板半挂车承运超限工业成套机械设备",
+        },
+      },
+      {
+        src: "/images/services/oog-2.webp",
+        caption: {
+          vi: "Điều vận hàng máy móc dây chuyền siêu trường siêu trọng ban đêm tại Lạng Sơn",
+          en: "Nighttime heavy machinery haulage along Lang Son border corridor",
+          zh: "谅山边境夜间重型机械生产线设备直运现场",
+        },
+      },
+      {
+        src: "/images/services/oog-3.webp",
+        caption: {
+          vi: "Kiện hàng thiết bị quá khổ phủ bạt niêm phong an toàn từ cửa khẩu về nhà máy",
+          en: "Wrapped & lashed out-of-gauge plant machinery leaving factory bay",
+          zh: "严密捆扎防雨封装的超限大型工业部件出厂发运",
+        },
+      },
+      {
+        src: "/images/services/oog-4.webp",
+        caption: {
+          vi: "Moóc lùn chuyên chở cấu kiện công trình quá khổ qua Quốc lộ 1A Đồng Đăng",
+          en: "Specialized lowboy trailer hauling oversized components via Dong Dang, Lang Son",
+          zh: "同登口岸低平板半挂专车承运超宽超高结构件",
+        },
+      },
+      {
+        src: "/images/services/oog-5.webp",
+        caption: {
+          vi: "Bàn giao trọn gói lô hàng quá khổ quá tải đúng tiến độ tại cửa ngõ biên giới",
+          en: "On-schedule milestone delivery of heavy oversized project cargo at border gate",
+          zh: "大件超限项目货物准点抵达口岸交接现场",
+        },
+      },
+    ],
     imageCaption: {
-      vi: "Đội ngũ kỹ thuật giám sát xếp dỡ container và hàng dự án tại cảng CICT",
-      en: "Field engineering team supervising container & project cargo at CICT Port",
-      zh: "现场工程团队在 CICT 深水港监装集装箱与大件货物",
+      vi: "Vận chuyển thiết bị và kiện hàng quá khổ quá tải bằng moóc lùn & moóc sàn chuyên dụng",
+      en: "Oversized & project cargo transported safely on specialized lowboy and flatbed rigs",
+      zh: "低平板及重型平板半挂专车安全承运中越超限大件设备",
     },
-    imageAspect: "portrait",
+    imageAspect: "landscape",
     capabilities: [
       {
         title: {
@@ -527,9 +599,9 @@ export const SERVICES: ServiceDetail[] = [
     },
     image: "/images/about/coto_sea_barge.webp",
     imageCaption: {
-      vi: "Sà lan chở container, xe cẩu và thiết bị cơ giới vượt biển ra đảo Cô Tô",
-      en: "Heavy deck barge carrying containers and mobile cranes across to Co To Island",
-      zh: "装载集装箱、吊车及工程机械的驳船航行前往姑苏岛",
+      vi: "Sà lan chở container, vật tư xây dựng và thiết bị cơ giới vượt biển ra đảo Cô Tô",
+      en: "Heavy deck barge carrying containers and machinery across to Co To Island",
+      zh: "装载集装箱、建材及工程机械的驳船航行前往姑苏岛",
     },
     imageAspect: "portrait",
     capabilities: [
@@ -552,9 +624,9 @@ export const SERVICES: ServiceDetail[] = [
           zh: "大宗工程建材与重型施工机械",
         },
         desc: {
-          vi: "Chuyên chở cát, đá, xi măng, sắt thép, xe cẩu, máy xúc, xe trộn bê tông và thiết bị điện nước hạ tầng đảo.",
-          en: "Transport sand, stone, cement, steel rebar, cranes, excavators, concrete trucks, and island utility hardware.",
-          zh: "承运砂石、水泥、钢筋、吊车、挖掘机、混凝土罐车及海岛水电基建设备。",
+          vi: "Chuyên chở cát, đá, xi măng, sắt thép, máy xúc, xe trộn bê tông và thiết bị điện nước hạ tầng đảo.",
+          en: "Transport sand, stone, cement, steel rebar, excavators, concrete trucks, and island utility hardware.",
+          zh: "承运砂石、水泥、钢筋、挖掘机、混凝土罐车及海岛水电基建设备。",
         },
       },
       {
@@ -571,14 +643,14 @@ export const SERVICES: ServiceDetail[] = [
       },
       {
         title: {
-          vi: "Chủ động phương tiện & thiết bị cẩu",
-          en: "Direct Fleet & Port Crane Handling",
-          zh: "自主调度船期与重型码头吊装",
+          vi: "Chủ động phương tiện & bến bãi tập kết",
+          en: "Direct Fleet & Port Terminal Handling",
+          zh: "自主调度船期与港口装卸泊位",
         },
         desc: {
-          vi: "Kiểm soát lịch chạy tàu linh hoạt theo thủy văn sóng gió, bố trí bến bãi tập kết rộng và cẩu bốc xếp an toàn.",
-          en: "Weather-smart vessel dispatch backed by spacious staging yards and heavy-lift pier cranes at both ends.",
-          zh: "结合东北海域水文精准调度船期，两岸配备宽阔堆场与重型吊装设备。",
+          vi: "Kiểm soát lịch chạy tàu linh hoạt theo thủy văn sóng gió, bố trí bến bãi tập kết rộng và xếp dỡ an toàn.",
+          en: "Weather-smart vessel dispatch backed by spacious staging yards and safe terminal cargo handling at both ends.",
+          zh: "结合东北海域水文精准调度船期，两岸配备宽阔堆场与安全装卸作业区。",
         },
       },
     ],
@@ -624,8 +696,8 @@ export const ECOSYSTEM_UNITS: EcosystemUnit[] = [
     metricLabel: { vi: "Cửa khẩu trực 24/7", en: "Border gates staffed 24/7", zh: "大核心口岸 24/7 值守" },
   },
   {
-    tag: { vi: "Công ty thành viên", en: "Member Entity", zh: "成员企业" },
-    name: "VIỆT PHÚC LOGISTICS",
+    tag: { vi: "Bộ phận trực thuộc", en: "Fleet Division", zh: "直属车队部门" },
+    name: "KHỐI VẬN TẢI ĐƯỜNG BỘ GT",
     role: {
       vi: "Vận tải Đường bộ Liên vận & Nội địa",
       en: "Cross-Border & Domestic Trucking",
@@ -672,9 +744,9 @@ export const OFFICE_STATIONS: OfficeStation[] = [
     city: "Móng Cái",
     role: { vi: "Trụ sở điều hành chính", en: "Headquarters", zh: "总运营指挥部" },
     address: {
-      vi: "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
-      en: "Unit DLTC-41, Vinhomes Golden Avenue, Bac Luan 2 Border Gate, Hai Hoa Ward, Mong Cai City, Quang Ninh",
-      zh: "越南广宁省芒街市海和坊北仑二桥口岸 Vinhomes Golden Avenue DLTC-41 号",
+      vi: "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
+      en: "Unit DLTC 39-41, Vinhomes Golden Avenue, Bac Luan 2 Border Gate, Hai Hoa Ward, Mong Cai City, Quang Ninh",
+      zh: "越南广宁省芒街市海和坊北仑二桥口岸 Vinhomes Golden Avenue DLTC 39-41 号",
     },
     note: {
       vi: "Tiếp nhận chứng từ gốc, khai báo VNACCS và điều phối bãi kiểm hóa Bắc Luân 2 & Ka Long.",
@@ -685,12 +757,12 @@ export const OFFICE_STATIONS: OfficeStation[] = [
   },
   {
     id: "lang-son",
-    city: "Lạng Sơn",
-    role: { vi: "Điểm trực 3 cửa khẩu", en: "3-Gate Field Desk", zh: "三口岸现场驻点" },
+    city: "Lạng Sơn & Cửa khẩu",
+    role: { vi: "Điểm trực cửa khẩu", en: "Border Gate Field Desks", zh: "口岸现场驻点" },
     address: {
-      vi: "Khu vực Cửa khẩu Quốc tế Hữu Nghị, Cửa khẩu Tân Thanh & Cửa khẩu Chi Ma, Tỉnh Lạng Sơn",
-      en: "Huu Nghi International Gate, Tan Thanh Gate & Chi Ma Gate, Lang Son Province",
-      zh: "越南谅山省友谊关国际口岸、新清口岸及峙马口岸现场工作站",
+      vi: "Cửa khẩu Quốc tế Móng Cái (Quảng Ninh) & Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh, Chi Ma (Tỉnh Lạng Sơn)",
+      en: "Mong Cai International Gate (Quang Ninh) & Huu Nghi, Tan Thanh, Chi Ma Border Gates (Lang Son)",
+      zh: "芒街国际口岸（广宁省）及友谊关国际口岸、新清口岸、峙马口岸区域（谅山省）",
     },
     note: {
       vi: "Thường trực hiện trường kiểm dịch nông sản, kiểm định hàng vải và điều xe quá cảnh kẹp chì.",
@@ -723,9 +795,9 @@ export const OFFICE_STATIONS: OfficeStation[] = [
       zh: "越南广宁省云屯/锦普陆地码头及姑苏群岛海运枢纽",
     },
     note: {
-      vi: "Bốc xếp cẩu nặng và điều hành tàu, sà lan chở vật tư công trình đi Cô Tô lớn, Cô Tô con, Thanh Lân.",
-      en: "Heavy crane loading and vessel/barge dispatch to Greater Co To, Minor Co To, and Thanh Lan.",
-      zh: "重型吊装过驳并调度货轮及驳船直达姑苏大岛、小岛与清麟岛。",
+      vi: "Điều hành tàu, sà lan chở vật tư công trình và hàng hóa đi Cô Tô lớn, Cô Tô con, Thanh Lân.",
+      en: "Dispatch vessels and deck barges carrying cargo & equipment to Greater Co To, Minor Co To, and Thanh Lan.",
+      zh: "调度货运轮船及工程驳船直达姑苏大岛、小岛与清麟岛。",
     },
   },
 ];

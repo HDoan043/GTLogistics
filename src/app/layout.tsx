@@ -37,7 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${companyName}`,
     },
     description:
-      "Công ty TNHH Logistics GT (MST: 5701750095) trực tiếp sở hữu đội 50 đầu kéo container Việt Phúc và tàu sà lan Cô Tô, thông quan chính ngạch tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma.",
+      "Công ty TNHH Logistics GT (MST: 5701750095) trực tiếp sở hữu đội 50 đầu kéo container và tàu sà lan Cô Tô, thông quan chính ngạch tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma.",
     keywords: [
       "Logistics GT",
       "GT Logistics",

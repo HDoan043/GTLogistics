@@ -97,7 +97,7 @@ export function CorridorSelector({
   const imageSrc =
     borderGatesData?.image && borderGatesData.image.trim().length > 0
       ? borderGatesData.image
-      : "/images/about/viet_china_border_transfer.webp";
+      : "/images/about/fleet_horizontal.jpg";
 
   return (
     <section className="bg-mineral py-16 sm:py-24 border-y border-rule">
@@ -278,7 +278,7 @@ export function CorridorSelector({
                 <div className="relative aspect-[4/3] w-full bg-slate-200">
                   <SafeMediaImage
                     src={imageSrc}
-                    alt="Sang tải container tại bãi kiểm hóa cửa khẩu biên giới Việt - Trung"
+                    alt="Đội xe đầu kéo container tại cửa khẩu biên giới Việt - Trung"
                     fill
                     loading="lazy"
                     className="object-cover object-center"
@@ -288,10 +288,10 @@ export function CorridorSelector({
                 <figcaption className="px-5 py-3.5 bg-maritime text-slate-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">
                     {locale === "zh"
-                      ? "口岸换装货场实景：45尺集装箱正贸查验与起重吊装"
+                      ? "口岸现场集装箱车队集结：正贸报关查验与当日快速调拨发运"
                       : locale === "en"
-                      ? "Border yard transshipment: 45ft container inspection and gantry lifting"
-                      : "Thực tế bãi kiểm hóa cửa khẩu: sang tải container 45ft dưới sự giám sát trực tiếp"}
+                      ? "Border gate fleet dispatch: official container inspection and direct delivery"
+                      : "Đội xe đầu kéo container chính chủ GT Logistics trực chiến điều phối tại cửa khẩu"}
                   </span>
                   <span className="text-amber-300 font-semibold">24/7</span>
                 </figcaption>

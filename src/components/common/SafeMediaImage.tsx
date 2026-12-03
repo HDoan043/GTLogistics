@@ -29,7 +29,7 @@ export function SafeMediaImage({
   width,
   height,
 }: SafeMediaImageProps) {
-  const cleanSrc = src && src.trim().length > 0 ? src : "/images/about/viet_china_border_transfer.webp";
+  const cleanSrc = src && src.trim().length > 0 ? src : "/images/about/fleet_horizontal.jpg";
 
   if (!ALLOWED_REMOTE.test(cleanSrc)) {
     return (

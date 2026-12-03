@@ -11,7 +11,7 @@ export const revalidate = 0;
 export const metadata = {
   title: "Dịch Vụ Tiếp Vận & Hải Quan",
   description:
-    "Hệ thống 4 dịch vụ cốt lõi của GT Logistics: Khai báo hải quan điện tử đa cửa khẩu, Đội 50 xe container Việt Phúc, Vận chuyển hàng đặc thù OOG và Tàu sà lan đi đảo Cô Tô.",
+    "Hệ thống 4 dịch vụ cốt lõi của GT Logistics: Khai báo hải quan điện tử đa cửa khẩu, Đội 50 xe container chính chủ, Vận chuyển hàng đặc thù OOG và Tàu sà lan đi đảo Cô Tô.",
 };
 
 export default async function ServicesPage() {

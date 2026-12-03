@@ -8,6 +8,7 @@ import { useLanguage } from "@/lib/i18n/context";
 import { RevealFigure } from "@/components/motion/RevealFigure";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { COMPANY_INFO, ECOSYSTEM_UNITS, tLoc, cleanTel } from "@/data/site-content";
+import { DEFAULT_ABOUT_CONTENT } from "@/modules/content/constants";
 
 interface AboutViewProps {
   settings: Record<string, string>;
@@ -163,7 +164,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
 
               <p className="text-base text-slateink leading-relaxed max-w-[60ch]">
                 {locale === "zh"
-                  ? "总部坐落于芒街北仑二桥口岸 Vinhomes Golden Avenue DLTC-41 号，统筹跨境报关、50 辆集装箱车队与姑苏岛海运航线。"
+                  ? "总部坐落于芒街北仑二桥口岸 Vinhomes Golden Avenue DLTC 39-41 号，统筹跨境报关、50 辆集装箱车队与姑苏岛海运航线。"
                   : locale === "en"
                   ? "Headquartered at Bac Luan 2 Gate in Mong Cai, uniting customs brokerage, 50 container tractors, and Co To Island marine vessels under one operational team."
                   : aboutData?.subtitle ||
@@ -407,6 +408,71 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
           </div>
         </div>
       </section>
+
+      {/* Strategic Partners - 24 Real Brand Logos */}
+      {(() => {
+        const partnersList: Array<{ name: string; category?: string; logo?: string }> =
+          Array.isArray(aboutData?.partners) && aboutData.partners.some((p: any) => p?.logo)
+            ? aboutData.partners
+            : DEFAULT_ABOUT_CONTENT.partners;
+
+        return (
+          <section className="bg-mineral py-16 sm:py-20 border-t border-rule">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div className="space-y-2 max-w-2xl">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
+                    {locale === "zh"
+                      ? "战略合作伙伴与标杆客户"
+                      : locale === "en"
+                      ? "Strategic Partners & Enterprise Clients"
+                      : "Đối tác chiến lược & Khách hàng tiêu biểu"}
+                  </h2>
+                  <p className="text-sm sm:text-base text-slateink leading-relaxed">
+                    {locale === "zh"
+                      ? "长期陪伴电子智造、精密机械、新能源及大型服装纺织企业畅通中越供应链。"
+                      : locale === "en"
+                      ? "Trusted long-term cross-border logistics partner for leading global electronics, manufacturing, energy, and textile enterprises."
+                      : "Đồng hành bền vững cùng các tập đoàn sản xuất điện tử, cơ khí chính xác, dệt may và thương mại quốc tế trên trục giao thương Việt – Trung."}
+                  </p>
+                </div>
+                <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-paper border border-rule text-xs font-bold text-maritime shrink-0">
+                  {partnersList.length}{" "}
+                  {locale === "zh" ? "家标杆合作伙伴" : locale === "en" ? "Key Partners" : "Đối tác tiêu biểu"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {partnersList.map((pt, idx) => (
+                  <div
+                    key={`${pt.name}-${idx}`}
+                    title={`${pt.name}${pt.category ? ` — ${pt.category}` : ""}`}
+                    className="bg-paper rounded-xl border border-rule shadow-xs p-4 flex flex-col items-center justify-center gap-2 min-h-[104px]"
+                  >
+                    {pt.logo ? (
+                      <div className="relative w-full h-12 flex items-center justify-center">
+                        <Image
+                          src={pt.logo}
+                          alt={pt.name}
+                          fill
+                          loading="lazy"
+                          className="object-contain p-0.5"
+                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
+                        />
+                      </div>
+                    ) : (
+                      <div className="text-sm font-extrabold text-maritime text-center">{pt.name}</div>
+                    )}
+                    <span className="text-[11px] font-semibold text-slateink text-center line-clamp-1">
+                      {pt.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 }

@@ -467,12 +467,12 @@ export function HomeView({
               <p className="text-slate-300 text-base leading-relaxed">
                 {locale === "zh"
                   ? whyUsData?.descriptionZh ||
-                    "GT 物流、越福物流与姑苏海运构成陆海闭环运营体，直接把控时效、运价与货物安全。"
+                    "GT 物流全面整合口岸通关、集装箱车队直运与姑苏海运专班，实现直接把控时效、运价与货物安全。"
                   : locale === "en"
                   ? whyUsData?.descriptionEn ||
-                    "GT Logistics, Viet Phuc Logistics, and Van Tai Co To operate as one closed-loop network across land borders and offshore islands."
+                    "GT Logistics integrates border customs clearance, owned container trucking, and Co To Island marine barges as one closed-loop network."
                   : whyUsData?.description ||
-                    "Sự kết hợp giữa Logistics GT, Việt Phúc Logistics và Vận Tải Cô Tô giúp kiểm soát toàn trình từ bãi cửa khẩu tới nhà máy hoặc bến đảo."}
+                    "Hệ sinh thái Logistics GT kết nối đồng bộ thông quan cửa khẩu, đội xe đầu kéo container và Vận Tải Cô Tô từ cửa khẩu tới nhà máy hoặc bến đảo."}
               </p>
 
               <ul className="space-y-3.5 pt-2">
@@ -498,7 +498,7 @@ export function HomeView({
                   <div className="relative aspect-[16/10] w-full">
                     <Image
                       src="/images/about/fleet_showcase_wide.webp"
-                      alt="Toàn cảnh đội xe đầu kéo container và đội ngũ lái xe Việt Phúc Logistics"
+                      alt="Toàn cảnh đội xe đầu kéo container và đội ngũ lái xe Logistics GT"
                       fill
                       loading="lazy"
                       className="object-cover object-center"
@@ -508,9 +508,9 @@ export function HomeView({
                   <figcaption className="px-5 py-3 bg-[#07162b] border-t border-white/15 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-between gap-2">
                     <span>
                       {locale === "zh"
-                        ? "越福物流自营集装箱车队与驾驶员团队集结实景"
+                        ? "GT 物流自营集装箱车队与驾驶员团队集结实景"
                         : locale === "en"
-                        ? "Viet Phuc Logistics tractor fleet and driver crew at staging depot"
+                        ? "GT Logistics container tractor fleet and driver crew at staging depot"
                         : "Đội ngũ lái xe và dàn đầu kéo container chính chủ tập kết tại bãi"}
                     </span>
                     <Link

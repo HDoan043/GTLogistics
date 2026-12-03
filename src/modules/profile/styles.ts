@@ -521,10 +521,10 @@ img.logo-img {
 .toc-grid {
   position: relative;
   z-index: 2;
-  margin: 9mm 16mm 0;
+  margin: 7.5mm 16mm 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(8, auto);
+  grid-template-rows: repeat(9, auto);
   grid-auto-flow: column;
   gap: 0 14mm;
 }
@@ -534,7 +534,7 @@ img.logo-img {
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
-  padding: 3.1mm 0 2.4mm;
+  padding: 2.3mm 0 1.8mm;
   border-bottom: 1px solid var(--rule-grid);
 }
 
@@ -2203,8 +2203,8 @@ img.logo-img {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 3px 7px;
-  background: linear-gradient(0deg, rgba(6, 19, 38, 0.85), transparent);
+  padding: 4px 8px;
+  background: rgba(6, 19, 38, 0.92);
   color: #FFFFFF;
   font-size: 6.8pt;
   font-weight: 600;
@@ -2400,10 +2400,20 @@ img.logo-img {
   height: 60mm;
 }
 
-.svc1-yard-photo {
+.svc1-yard-gallery {
   height: 51mm;
+  padding: 0 16mm;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 4mm;
+}
+
+.svc1-yard-card {
+  height: 100%;
+  border-radius: 10px;
   overflow: hidden;
-  border-top: 3px solid var(--cobalt-gt);
+  border: 1.5px solid var(--cobalt-gt);
+  position: relative;
 }
 
 /* =========================================================
@@ -2610,9 +2620,15 @@ img.logo-img {
 }
 
 .svc3-portrait-col {
-  position: relative;
   height: 108mm;
-  border-radius: 14px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 3mm;
+}
+
+.svc3-photo-card {
+  position: relative;
+  border-radius: 12px;
   overflow: hidden;
   border: 2px solid var(--cobalt-gt);
   box-shadow: var(--shadow-soft);
@@ -2623,10 +2639,10 @@ img.logo-img {
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 5px 8px;
-  background: rgba(6, 19, 38, 0.85);
+  padding: 4.5px 8px;
+  background: rgba(6, 19, 38, 0.95);
   color: #FFFFFF;
-  font-size: 7pt;
+  font-size: 6.7pt;
 }
 
 .svc3-bottom-diagonal {
@@ -2813,12 +2829,122 @@ img.logo-img {
 }
 
 /* =========================================================
-   PAGE 17: STRATEGIC PARTNERS & APPRECIATION
+   PAGE 05: LEGAL BASIS & BUSINESS REGISTRATION (DKKD 2 PAGES)
+   ========================================================= */
+.dkkd-header {
+  position: relative;
+  z-index: 3;
+  padding: 20mm 16mm 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+}
+
+.dkkd-header h2 {
+  font-size: 21pt;
+  font-weight: 800;
+  color: var(--cobalt-gt);
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+}
+
+.dkkd-sub {
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: var(--ink-slate);
+  letter-spacing: 0.08em;
+  margin-top: 1.2mm;
+}
+
+.dkkd-brand-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.5mm;
+}
+
+.dkkd-logo-box {
+  width: 34mm;
+  height: 14mm;
+}
+
+.dkkd-mst-pill {
+  padding: 2.5px 9px;
+  border-radius: 9999px;
+  background: var(--ink-navy);
+  color: #FFFFFF;
+  font-family: "Archivo", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.dkkd-bottom-band {
+  position: absolute;
+  bottom: 10mm;
+  left: 0;
+  right: 0;
+  height: 92mm;
+  background: linear-gradient(155deg, var(--hero-abyss) 0%, var(--ink-navy) 58%, var(--cobalt-gt) 100%);
+  z-index: 1;
+}
+
+.dkkd-bottom-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68mm;
+  height: 4px;
+  background: var(--hero-gantry);
+}
+
+.dkkd-stage {
+  position: relative;
+  z-index: 3;
+  height: 218mm;
+  margin: 4mm 13mm 0;
+}
+
+.dkkd-doc-frame {
+  position: absolute;
+  width: 97mm;
+  height: 138mm;
+  background: #FFFFFF;
+  border: 2.5px solid var(--hero-gantry);
+  outline: 3.5px solid #FFFFFF;
+  padding: 2mm;
+  box-shadow: 0 18px 42px rgba(6, 19, 38, 0.24);
+  overflow: hidden;
+}
+
+.dkkd-doc-frame.page-1 {
+  top: 0;
+  left: 0;
+  z-index: 3;
+}
+
+.dkkd-doc-frame.page-2 {
+  bottom: 2mm;
+  right: 0;
+  border-color: var(--cobalt-gt);
+  z-index: 4;
+}
+
+.dkkd-doc-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
+/* =========================================================
+   PAGE 18: STRATEGIC PARTNERS (24 LOGOS) & APPRECIATION
    ========================================================= */
 .p17-top-banner {
   position: relative;
-  margin-top: 20mm;
-  height: 58mm;
+  margin-top: 18.5mm;
+  height: 33mm;
   overflow: hidden;
 }
 
@@ -2832,64 +2958,78 @@ img.logo-img {
   position: absolute;
   top: 0;
   right: 0;
-  width: 34mm;
-  height: 24mm;
-  background: rgba(217, 91, 0, 0.85);
+  width: 30mm;
+  height: 20mm;
+  background: rgba(217, 91, 0, 0.88);
   clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 
 .p17-partners-section {
-  padding: 7mm 16mm 0;
+  padding: 4.5mm 16mm 0;
 }
 
 .p17-title {
-  font-size: 19pt;
+  font-size: 16pt;
   font-weight: 800;
   color: var(--cobalt-gt);
 }
 
 .p17-partners-grid {
-  margin-top: 4.5mm;
+  margin-top: 3mm;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4.5mm;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2.6mm;
 }
 
 .partner-card {
   background: #FFFFFF;
   border: 1px solid var(--rule-grid);
-  border-top: 2.5px solid var(--cobalt-gt);
-  border-radius: 10px;
-  padding: 4mm 3mm;
-  box-shadow: 0 6px 16px rgba(6, 19, 38, 0.08);
+  border-top: 2px solid var(--cobalt-gt);
+  border-radius: 7px;
+  padding: 1.8mm 2mm;
+  box-shadow: 0 3px 10px rgba(6, 19, 38, 0.06);
   text-align: center;
-  min-height: 24.5mm;
+  min-height: 17mm;
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
+  gap: 0.8mm;
 }
 
 .partner-card:nth-child(even) {
   border-top-color: var(--hero-gantry);
 }
 
-.partner-name {
-  font-family: "Archivo", sans-serif;
-  font-size: 8.3pt;
-  font-weight: 800;
-  color: var(--ink-navy);
-  line-height: 1.3;
+.partner-logo-box {
+  width: 100%;
+  height: 9.5mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.partner-cat {
-  font-size: 6.9pt;
-  color: var(--ink-slate);
-  margin-top: 1.2mm;
+.partner-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.partner-name {
+  font-family: "Archivo", sans-serif;
+  font-size: 5.8pt;
+  font-weight: 700;
+  color: var(--ink-navy);
+  line-height: 1.1;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .p17-thanks-box {
-  margin: 8.5mm 16mm 0;
-  padding: 7.5mm 8mm;
+  margin: 5mm 16mm 0;
+  padding: 5.5mm 7mm;
   background: var(--canvas-mineral);
   border: 1px solid var(--rule-grid);
   border-left: 4px solid var(--ink-navy);
@@ -2897,22 +3037,22 @@ img.logo-img {
 }
 
 .p17-thanks-box h3 {
-  font-size: 15pt;
+  font-size: 13.5pt;
   font-weight: 800;
   color: var(--ink-navy);
-  margin-bottom: 3.5mm;
+  margin-bottom: 2.5mm;
 }
 
 .p17-thanks-box p {
-  font-size: 9pt;
+  font-size: 8.3pt;
   color: var(--ink-slate);
-  line-height: 1.62;
-  margin-bottom: 3.4mm;
+  line-height: 1.5;
+  margin-bottom: 2.4mm;
   text-align: justify;
 }
 
 .p17-thankyou-sign {
-  margin-top: 3.5mm;
+  margin-top: 2.5mm;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -2921,7 +3061,7 @@ img.logo-img {
 .p17-thankyou-word {
   font-family: "Archivo", sans-serif;
   font-style: italic;
-  font-size: 23pt;
+  font-size: 21pt;
   font-weight: 800;
   color: var(--hero-gantry);
   letter-spacing: -0.02em;
@@ -2932,7 +3072,7 @@ img.logo-img {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 24mm;
+  height: 20mm;
   overflow: hidden;
 }
 

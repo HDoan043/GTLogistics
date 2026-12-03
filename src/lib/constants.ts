@@ -9,13 +9,13 @@ export const DEFAULT_COMPANY_INFO = {
   email: "contact@logisticsgt.vn",
   taxCode: "5701750095",
   legalRep: "Lê Thanh Tâm",
-  headquarters: "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
-  borderHuuNghiTanThanh: "Khu vực Cửa khẩu Quốc tế Hữu Nghị & Cửa khẩu Tân Thanh, Tỉnh Lạng Sơn",
+  headquarters: "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
+  borderHuuNghiTanThanh: "Cửa khẩu Quốc tế Móng Cái (Quảng Ninh) & Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh, Chi Ma (Lạng Sơn)",
   borderChiMa: "Khu vực Cửa khẩu Chi Ma, Huyện Lộc Bình, Tỉnh Lạng Sơn",
   branchHaiPhong: "Khu vực Cụm Cảng Đình Vũ, Quận Hải An, TP. Hải Phòng",
   portCoTo: "Khu vực cảng bến đất liền Vân Đồn / Cẩm Phả & Huyện đảo Cô Tô, Tỉnh Quảng Ninh",
   workingHours: "Thứ Hai - Chủ Nhật: 07:30 - 18:30 (Trực cửa khẩu & thông quan 24/7)",
-  ecosystemSummary: "Hệ sinh thái gồm Logistics GT (Công ty mẹ), Việt Phúc Logistics (50 đầu kéo container) và Vận Tải Cô Tô (Tàu & sà lan biển đảo)",
+  ecosystemSummary: "Hệ sinh thái gồm Logistics GT (Điều hành & Hải quan chính ngạch), Khối Vận Tải Đường Bộ GT (50 đầu kéo container) và Vận Tải Cô Tô (Tàu & sà lan biển đảo)",
   siteTheme: "light",
 };
 
@@ -26,8 +26,8 @@ export const DEFAULT_ECOSYSTEM = [
     desc: "Quản trị chuỗi cung ứng, khai báo hải quan đa cửa khẩu (Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma), xử lý hàng quá khổ quá tải, quá cảnh, hóa chất, vải vóc.",
   },
   {
-    name: "VIỆT PHÚC LOGISTICS",
-    role: "Công ty thành viên - Đơn vị Vận tải Đường bộ Liên vận & Nội địa",
+    name: "KHỐI VẬN TẢI ĐƯỜNG BỘ GT",
+    role: "Bộ phận trực thuộc - Vận tải Đường bộ Liên vận & Nội địa",
     desc: "Trực tiếp quản lý và điều phối đội xe 50 đầu kéo container, kết nối luồng hàng tốc độ cao từ các cửa khẩu Lạng Sơn – Quảng Ninh – Hải Phòng đi toàn quốc.",
   },
   {
@@ -59,7 +59,7 @@ export const SERVICE_CATEGORIES = [
     shortDescEn: "Official electronic customs broker at Mong Cai, Huu Nghi, Tan Thanh, Chi Ma",
     shortDescZh: "在芒街、友谊关、新清、峙马等口岸提供正贸电子报关与东盟 Form E 原产地证代办",
     iconName: "FileCheck",
-    bannerImage: "/images/vietphuc/customs_document_review.webp",
+    bannerImage: "/images/services/customs-1.webp",
   },
   {
     title: "Vận Tải Đường Bộ Việt – Trung",
@@ -73,7 +73,7 @@ export const SERVICE_CATEGORIES = [
     shortDescEn: "Owned fleet of 50 container trucks delivering direct Door-to-Door without intermediaries",
     shortDescZh: "拥有50辆集装箱牵引车队，点到点极速直达交付，节省仓储与滞期成本",
     iconName: "Truck",
-    bannerImage: "/images/vietphuc/hero_office_panoramic.webp",
+    bannerImage: "/images/about/fleet_horizontal.jpg",
   },
   {
     title: "Vận Chuyển Hàng Hóa Đặc Thù",
@@ -87,7 +87,7 @@ export const SERVICE_CATEGORIES = [
     shortDescEn: "Specialist for OOG cargo, bonded transit seals, chemical permits and textile inspections",
     shortDescZh: "专业处理超限大件工程设备、海关监管过境货物、化学品安全审批及服装面料快速检测",
     iconName: "ShieldCheck",
-    bannerImage: "/images/vietphuc/presentation_multimodal.webp",
+    bannerImage: "/images/services/oog-1.webp",
   },
   {
     title: "Vận Tải Biển Tàu & Sà Lan Đảo Cô Tô",
@@ -101,6 +101,6 @@ export const SERVICE_CATEGORIES = [
     shortDescEn: "Large tonnage vessels and barges transporting building materials and project cargo to Co To",
     shortDescZh: "运力涵盖建材（沙石水泥钢材）、工程机械设备及民生物资直达姑苏大岛、小岛与清麟岛",
     iconName: "Ship",
-    bannerImage: "/images/vietphuc/boardroom_conference.webp",
+    bannerImage: "/images/about/coto_sea_barge.webp",
   },
 ];

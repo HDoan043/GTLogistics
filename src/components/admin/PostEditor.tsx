@@ -40,7 +40,7 @@ import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 // Kho ảnh Logistics gợi ý sẵn chất lượng cao
 const SUGGESTED_IMAGES = [
   {
-    label: "Cảng Biển & Container Cẩu Bờ",
+    label: "Cảng Biển & Container Quốc Tế",
     url: "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80",
   },
   {

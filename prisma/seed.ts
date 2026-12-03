@@ -47,7 +47,7 @@ async function main() {
     { key: "legalRep", value: "Lê Thanh Tâm", description: "Người đại diện theo pháp luật" },
     {
       key: "headquarters",
-      value: "Căn ĐLTC-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
+      value: "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
       description: "Trụ sở điều hành chính Móng Cái",
     },
     {
@@ -126,7 +126,7 @@ async function main() {
         </ul>
       `,
       iconName: "FileCheck",
-      bannerImage: "/images/vietphuc/customs_document_review.webp",
+      bannerImage: "/images/services/customs-1.webp",
       sortOrder: 1,
     },
     {
@@ -139,7 +139,7 @@ async function main() {
       shortDescZh: "拥有50辆集装箱牵引车队，点到点极速直达交付，节省仓储与滞期成本",
       fullContent: `
         <h3>Năng lực vận tải đường bộ vượt trội với đội xe trực tiếp 50 đầu kéo container</h3>
-        <p>Thông qua sự liên kết chặt chẽ với đơn vị thành viên <strong>Việt Phúc Logistics</strong>, Logistics GT tự hào trực tiếp sở hữu và điều hành mạng lưới <strong>50 xe đầu kéo container</strong> hiện đại, chuyên tuyến liên vận hai chiều Việt Nam – Trung Quốc.</p>
+        <p><strong>Logistics GT</strong> tự hào trực tiếp sở hữu và điều hành mạng lưới <strong>50 xe đầu kéo container</strong> hiện đại, chuyên tuyến liên vận hai chiều Việt Nam – Trung Quốc.</p>
         <h4>Ưu thế vận tải đường bộ:</h4>
         <ul>
           <li><strong>Đội ngũ phương tiện hùng hậu:</strong> 50 đầu kéo chuyên dụng kéo các loại vỏ cont 20ft, 40ft, 45ft, mooc sàn, mooc lùn, mooc rào đáp ứng mọi tải trọng và kích thước hàng hóa.</li>
@@ -150,7 +150,7 @@ async function main() {
       `,
       fullContentEn: `
         <h3>Cross-Border Road Transport with 50 Direct Container Trucks</h3>
-        <p>Through our affiliate <strong>Viet Phuc Logistics</strong>, GT Logistics directly owns and operates a modern fleet of <strong>50 container trucks</strong> serving two-way Vietnam - China trade routes.</p>
+        <p><strong>GT Logistics</strong> directly owns and operates a modern fleet of <strong>50 container trucks</strong> serving two-way Vietnam - China trade routes.</p>
         <h4>Key Road Freight Advantages:</h4>
         <ul>
           <li>Robust fleet: 50 heavy-duty tractor units pulling 20ft, 40ft, 45ft boxes, flatbeds, lowboys, and stake trailers.</li>
@@ -161,7 +161,7 @@ async function main() {
       `,
       fullContentZh: `
         <h3>自营50辆集装箱甩挂车队的中越跨境公路运力</h3>
-        <p>依托成员企业<strong>越福物流（Viet Phuc Logistics）</strong>，GT 物流直接掌控并运营 <strong>50 辆现代化集装箱牵引车</strong>，深耕中越双向跨境陆运通道。</p>
+        <p><strong>GT 物流</strong>直接掌控并运营 <strong>50 辆现代化集装箱牵引车</strong>，深耕中越双向跨境陆运通道。</p>
         <h4>核心运力优势：</h4>
         <ul>
           <li>拥有 50 辆大功率牵引车，配备 20尺、40尺、45尺集装箱底盘、平板半挂及低平板车。</li>
@@ -171,7 +171,7 @@ async function main() {
         </ul>
       `,
       iconName: "Truck",
-      bannerImage: "/images/vietphuc/hero_office_panoramic.webp",
+      bannerImage: "/images/about/fleet_horizontal.jpg",
       sortOrder: 2,
     },
     {
@@ -216,7 +216,7 @@ async function main() {
         </ul>
       `,
       iconName: "ShieldCheck",
-      bannerImage: "/images/vietphuc/presentation_multimodal.webp",
+      bannerImage: "/images/services/oog-1.webp",
       sortOrder: 3,
     },
     {
@@ -235,7 +235,7 @@ async function main() {
           <li><strong>Đội phương tiện thủy trọng tải lớn:</strong> Khai thác đội tàu biển chuyên dụng và sà lan boong/sà lan tự hành công suất cao, thích ứng hoàn hảo với điều kiện luồng lạch, sóng gió đặc thù vùng biển Đông Bắc.</li>
           <li><strong>Chuyên chở đa dạng chủng loại hàng:</strong> Vận chuyển vật liệu xây dựng khối lượng lớn (cát, đá, xi măng, sắt thép), máy móc công trình cơ giới (máy xúc, xe lu, xe trộn bê tông), thiết bị dự án hạ tầng điện nước biển đảo.</li>
           <li><strong>Phục vụ dân sinh & du lịch:</strong> Tiếp vận lương thực, thực phẩm, hàng bách hóa tiêu dùng, đồ nội thất và trang thiết bị phục vụ các khu nghỉ dưỡng, khách sạn trên đảo.</li>
-          <li><strong>Bến bãi bốc xếp chuyên nghiệp:</strong> Cung cấp thiết bị cẩu tải trọng nặng tại cảng đất liền và bãi tập kết tại các đảo (Cô Tô Lớn, Cô Tô Con, Thanh Lân), đảm bảo an toàn tuyệt đối cho hàng hóa.</li>
+          <li><strong>Bến bãi bốc xếp chuyên nghiệp:</strong> Bố trí thiết bị xếp dỡ đồng bộ tại cảng đất liền và bãi tập kết tại các đảo (Cô Tô Lớn, Cô Tô Con, Thanh Lân), đảm bảo an toàn tuyệt đối cho hàng hóa.</li>
         </ul>
       `,
       fullContentEn: `
@@ -246,7 +246,7 @@ async function main() {
           <li>Heavy marine fleet: high-tonnage cargo vessels and motorized deck barges engineered for northeastern coastal maritime conditions.</li>
           <li>Bulk cargo handling: bulk construction materials (sand, gravel, cement, rebar), heavy engineering vehicles (excavators, rollers), and island utilities infrastructure gear.</li>
           <li>Commercial & tourist supplies: consumer goods, fresh groceries, furnishings, and equipment for island resorts and hospitality sectors.</li>
-          <li>Professional pier loading & handling: high-capacity crane services at mainland terminals and direct island offloading across Big Co To, Small Co To, and Thanh Lan.</li>
+          <li>Professional pier loading & handling: coordinated stevedoring equipment at mainland terminals and direct island offloading across Big Co To, Small Co To, and Thanh Lan.</li>
         </ul>
       `,
       fullContentZh: `
@@ -257,11 +257,11 @@ async function main() {
           <li>大吨位特种海运船队：高载重货运轮船与自航甲板驳船，适应东北海域潮汐水文与风浪条件。</li>
           <li>全品类大宗物资承运：大宗工程建材（黄沙、碎石、水泥、螺纹钢）、重型施工机械车辆（挖掘机、压路机、水泥罐车）及海岛电水基建设备。</li>
           <li>保障民生与海岛旅游：运送生鲜粮油、商超日用品、酒店工程家电及度假村配套物资。</li>
-          <li>陆岛两端专业码头吊装：陆上枢纽码头重型吊车过驳装船，姑苏大岛、姑苏小岛与清麟岛无缝过驳抵港。</li>
+          <li>陆岛两端专业装卸作业：陆上枢纽码头规范化装船，姑苏大岛、姑苏小岛与清麟岛无缝过驳抵港。</li>
         </ul>
       `,
       iconName: "Ship",
-      bannerImage: "/images/vietphuc/boardroom_conference.webp",
+      bannerImage: "/images/about/coto_sea_barge.webp",
       sortOrder: 4,
     },
   ];
@@ -286,7 +286,7 @@ async function main() {
       excerptEn: "Comprehensive guide to electronic declaration, inspection at Bac Luan 2 Bridge, ACFTA C/O Form E issuance, and two-way cargo logistics tips.",
       excerptZh: "详解越南芒街北仑二桥电子报关、现场查验、东盟 Form E 原产地证办理及中越双向货物过驳通关实务经验。",
       category: "Cẩm nang XNK",
-      coverImage: "/images/vietphuc/customs_document_review.webp",
+      coverImage: "/images/services/customs-1.webp",
       content: `
         <p>Cửa khẩu Quốc tế Móng Cái (Quảng Ninh) là cửa ngõ giao thương đường bộ trọng điểm kết nối Việt Nam và các nước ASEAN với thị trường Trung Quốc rộng lớn.</p>
         <h2>1. Những giấy tờ bắt buộc trong bộ hồ sơ thông quan</h2>
@@ -336,7 +336,7 @@ async function main() {
       excerptEn: "Slashing transit time from Hanoi and Hai Phong seaport cluster to Mong Cai to just 3 hours, empowering perishables and high-tech electronics.",
       excerptZh: "将河内及海防深水港至芒街口岸的货运车程缩短至仅3小时，为中越生鲜果蔬冷链及高附加值电子零配件带来质的飞跃。",
       category: "Tin tức ngành",
-      coverImage: "/images/vietphuc/hero_office_panoramic.webp",
+      coverImage: "/images/about/fleet_horizontal.jpg",
       content: `
         <p>Tuyến cao tốc Vân Đồn - Móng Cái kết nối đồng bộ trục cao tốc Hà Nội - Hải Phòng - Hạ Long - Móng Cái đã tạo điều kiện thuận lợi chưa từng có cho hoạt động logistics biên mậu.</p>
         <p>Logistics GT khai thác lịch trình xe chạy hàng ngày, đảm bảo hàng hóa nhận tại Hải Phòng hoặc Hà Nội vào buổi sáng sẽ có mặt tại Móng Cái ngay trong buổi chiều để kịp làm thủ tục thông quan sang Trung Quốc.</p>
@@ -358,25 +358,25 @@ async function main() {
       titleEn: "GT Logistics Commences Operations at Vinhomes Golden Avenue Mong Cai HQ",
       titleZh: "GT 物流正式启用越南芒街 Vinhomes Golden Avenue 现代化口岸运营中心",
       slug: "khai-truong-tru-so-vinhomes-golden-avenue",
-      excerpt: "Logistics GT đưa vào hoạt động văn phòng điều hành khang trang tại Căn ĐLTC-41 KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2 với hệ sinh thái đối tác Việt Phúc Logistics.",
-      excerptEn: "GT Logistics launches its state-of-the-art office at Unit DLTC-41, Vinhomes Golden Avenue, Bac Luan 2 Gate in partnership with Viet Phuc Logistics.",
-      excerptZh: "GT 物流位于芒街北仑二桥口岸 Vinhomes Golden Avenue DLTC-41 单元的现代化运营大楼正式投用，携手越福物流打造中越一站式服务生态。",
+      excerpt: "Logistics GT đưa vào hoạt động văn phòng điều hành khang trang tại Căn ĐLTC 39-41 KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2 với hệ sinh thái đồng bộ GT Logistics.",
+      excerptEn: "GT Logistics launches its state-of-the-art office at Unit DLTC 39-41, Vinhomes Golden Avenue, Bac Luan 2 Gate with our integrated logistics ecosystem.",
+      excerptZh: "GT 物流位于芒街北仑二桥口岸 Vinhomes Golden Avenue DLTC 39-41 单元的现代化运营大楼正式投用，打造中越一站式综合物流服务生态。",
       category: "Thông báo công ty",
       coverImage: "/images/vietphuc/gt_brand_wall_illuminated.webp",
       content: `
         <p>Nhằm nâng cao năng lực tiếp đón khách hàng và tối ưu hóa thời gian xử lý thủ tục thông quan tại khu vực Cửa khẩu Bắc Luân 2, <strong>Công ty TNHH Logistics GT</strong> trân trọng thông báo chính thức đưa vào hoạt động trụ sở điều hành mới.</p>
-        <p>Văn phòng tọa lạc tại <strong>Căn ĐLTC-41, Khu Đô Thị Vinhomes Golden Avenue, Cửa Khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh</strong>.</p>
-        <p>Tại đây, Logistics GT cùng đơn vị liên kết trong hệ sinh thái là <strong>Công ty TNHH Việt Phúc Logistics</strong> sẵn sàng cung cấp trọn gói các dịch vụ khai báo hải quan, kiểm hóa bãi xe, tư vấn C/O Form E và sang tải xe chuyên nghiệp nhất.</p>
+        <p>Văn phòng tọa lạc tại <strong>Căn ĐLTC 39-41, Khu Đô Thị Vinhomes Golden Avenue, Cửa Khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh</strong>.</p>
+        <p>Tại đây, <strong>Công ty TNHH Logistics GT</strong> cùng hệ sinh thái vận tải đa phương thức khép kín sẵn sàng cung cấp trọn gói các dịch vụ khai báo hải quan, kiểm hóa bãi xe, tư vấn C/O Form E và vận tải liên vận chuyên nghiệp nhất.</p>
       `,
       contentEn: `
         <p>To enhance customer reception and expedite customs clearance turnaround at Bac Luan 2 International Gate, <strong>GT Logistics Co., Ltd</strong> is pleased to announce the inauguration of our new operations headquarters.</p>
-        <p>Located at <strong>Unit DLTC-41, Vinhomes Golden Avenue, Bac Luan 2 International Border Gate, Hai Hoa Ward, Mong Cai City, Quang Ninh Province</strong>.</p>
-        <p>Together with our ecosystem partner <strong>Viet Phuc Logistics Co., Ltd</strong>, we deliver complete solutions in customs brokering, yard tallying, C/O Form E consulting, and heavy freight transshipment.</p>
+        <p>Located at <strong>Unit DLTC 39-41, Vinhomes Golden Avenue, Bac Luan 2 International Border Gate, Hai Hoa Ward, Mong Cai City, Quang Ninh Province</strong>.</p>
+        <p>Together with our integrated closed-loop transport ecosystem, we deliver complete solutions in customs brokering, yard tallying, C/O Form E consulting, and cross-border freight forwarding.</p>
       `,
       contentZh: `
         <p>为进一步提升客户跨境接待体验、缩减北仑二桥口岸报关查验与放行流转时间，<strong>GT 物流有限责任公司</strong>隆重宣布芒街新运营总部正式投入使用。</p>
-        <p>新总部坐落于<strong>越南广宁省芒街市海和坊北仑二桥口岸 Vinhomes Golden Avenue 商业区 DLTC-41 单元</strong>。</p>
-        <p>在此，GT 物流携手生态战略合作伙伴<strong>越福物流有限责任公司（Viet Phuc Logistics）</strong>，为广大中越客商提供进出口报关申报、查验协同、东盟 Form E 原产地证办理及过驳仓储全方位服务。</p>
+        <p>新总部坐落于<strong>越南广宁省芒街市海和坊北仑二桥口岸 Vinhomes Golden Avenue 商业区 DLTC 39-41 单元</strong>。</p>
+        <p>在此，<strong>GT 物流</strong>依托全链条跨境协同网络，为广大中越客商提供进出口报关申报、查验协同、东盟 Form E 原产地证办理及过驳仓储全方位服务。</p>
       `,
       authorId: adminUser.id,
       isPublished: true,

@@ -85,7 +85,7 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
           </nav>
 
           <div className="space-y-3 max-w-3xl">
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
               {locale === "zh"
                 ? "通关指南、口岸新闻与实务动态"
                 : locale === "en"
@@ -185,7 +185,7 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
                       </span>
                     </div>
 
-                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime group-hover:text-cobalt transition-colors leading-tight tracking-tight">
+                    <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime group-hover:text-cobalt transition-colors leading-[1.2] lg:leading-[1.2] tracking-tight">
                       {locale === "zh"
                         ? leadArticle.titleZh || leadArticle.title
                         : locale === "en"
@@ -256,7 +256,7 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
                               {formatDisplayDate(post.publishedAt, locale)}
                             </time>
                           </div>
-                          <h3 className="text-base font-bold text-maritime group-hover:text-cobalt transition-colors leading-snug">
+                          <h3 className="text-base sm:text-[17px] font-bold text-maritime group-hover:text-cobalt transition-colors leading-snug">
                             {postTitle}
                           </h3>
                           <p className="text-xs sm:text-sm text-slateink line-clamp-3 leading-relaxed">

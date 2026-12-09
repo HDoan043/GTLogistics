@@ -97,7 +97,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
           </nav>
 
           <div className="space-y-3 max-w-3xl">
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
               {locale === "zh"
                 ? "企业法人资质与口岸现场驻点"
                 : locale === "en"
@@ -183,14 +183,18 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
 
           {/* Corporate Legal Ledger Cards */}
           <div className="space-y-6">
-            <div className="relative pt-8 sm:pt-10">
+            <div className="relative pt-10 sm:pt-12 space-y-3">
               <span
                 aria-hidden="true"
-                className="pointer-events-none select-none font-display text-[104px] sm:text-[132px] font-extrabold leading-none tracking-tighter text-[#0B254A]/[0.18] absolute -top-2 sm:-top-5 -left-1 z-0 tabular-nums"
+                className="pointer-events-none select-none font-display text-[104px] sm:text-[132px] font-extrabold leading-none tracking-tighter text-[#0B254A]/[0.18] absolute -top-4 sm:-top-7 -left-1 z-0 tabular-nums"
               >
                 01
               </span>
-              <h2 className="relative z-10 font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-tight tracking-tight">
+              <div
+                aria-hidden="true"
+                className="relative z-10 w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+              />
+              <h2 className="relative z-10 font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                 {locale === "zh"
                   ? "工商注册与法人信息"
                   : locale === "en"
@@ -308,14 +312,18 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
 
             {/* Right Interactive 4-Station Pipeline Directly Over Photo Backdrop */}
             <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-              <div className="relative pt-8 sm:pt-10 space-y-2">
+              <div className="relative pt-10 sm:pt-12 space-y-3">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none select-none font-display text-[104px] sm:text-[132px] font-extrabold leading-none tracking-tighter text-[#0B254A]/[0.18] absolute -top-2 sm:-top-5 -left-1 z-0 tabular-nums"
+                  className="pointer-events-none select-none font-display text-[104px] sm:text-[132px] font-extrabold leading-none tracking-tighter text-[#0B254A]/[0.18] absolute -top-4 sm:-top-7 -left-1 z-0 tabular-nums"
                 >
                   02
                 </span>
-                <h2 className="relative z-10 font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-tight tracking-tight">
+                <div
+                  aria-hidden="true"
+                  className="relative z-10 w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+                />
+                <h2 className="relative z-10 font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                   {locale === "zh"
                     ? "办公网点与口岸现场工作站"
                     : locale === "en"
@@ -389,7 +397,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
                         <div className="text-sm font-semibold text-maritime leading-snug">
                           {tLoc(station.address, locale)}
                         </div>
-                        <div className="text-xs sm:text-[13px] text-maritime/80 leading-relaxed">
+                        <div className="text-xs sm:text-sm text-maritime/85 leading-relaxed">
                           {tLoc(station.note, locale)}
                         </div>
                       </div>

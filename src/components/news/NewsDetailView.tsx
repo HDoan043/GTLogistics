@@ -84,7 +84,7 @@ export function NewsDetailView({ post, relatedPosts, hotline }: NewsDetailViewPr
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-[1.18] lg:leading-[1.18] tracking-tight">
               {title}
             </h1>
 

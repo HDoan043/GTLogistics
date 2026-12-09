@@ -206,14 +206,18 @@ export function QuoteFormPanel({
       <div className="lg:col-span-5 space-y-6">
         {!compactHeader && (
           <div className="space-y-3">
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime leading-tight tracking-tight">
+            <div
+              aria-hidden="true"
+              className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+            />
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
               {locale === "zh"
                 ? "提交货物清单，15分钟内回复运费报价"
                 : locale === "en"
                 ? "Submit your cargo manifest for a 15-minute route quote"
                 : "Gửi thông tin lô hàng để nhận báo giá trong 15 phút"}
             </h2>
-            <p className="text-slateink text-base leading-relaxed max-w-[54ch]">
+            <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[54ch]">
               {locale === "zh"
                 ? "请提供起运地、目的地、货物品类及预计方量或柜型，GT 调度与关务团队将测算最优线路及正规报关方案。"
                 : locale === "en"
@@ -283,13 +287,13 @@ export function QuoteFormPanel({
           />
           <div className="pb-4 pt-1 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-maritime">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-maritime tracking-tight">
                 {locale === "zh"
                   ? "货物运价与报关询价单"
                   : locale === "en"
                   ? "Freight & Customs Quotation Request"
                   : "Phiếu yêu cầu báo giá vận tải & thông quan"}
-              </h2>
+              </h3>
               <p className="text-xs text-slateink mt-0.5">
                 {locale === "zh"
                   ? "带 * 号为必填联系信息"

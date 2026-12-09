@@ -133,15 +133,19 @@ export function CorridorSelector({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200/80">
-          <div className="space-y-2.5 max-w-2xl">
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-maritime tracking-tight">
+          <div className="space-y-3 max-w-2xl">
+            <div
+              aria-hidden="true"
+              className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+            />
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
               {locale === "zh"
                 ? "北部四大战略陆路口岸现场调度"
                 : locale === "en"
                 ? "Four Northern border gates staffed 24/7"
                 : "Điều phối thông quan tại 4 cửa khẩu trọng điểm phía Bắc"}
             </h2>
-            <p className="text-slateink text-base leading-relaxed">{sectionDesc}</p>
+            <p className="text-slateink text-sm sm:text-base leading-relaxed">{sectionDesc}</p>
           </div>
 
           <Link
@@ -232,7 +236,7 @@ export function CorridorSelector({
               />
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="text-xs font-semibold text-gantry">
+                  <span className="text-xs font-bold text-[#D95B00]">
                     {tLoc(activeGate.province, locale)}
                   </span>
                   <h3 className="font-display text-xl font-bold text-maritime mt-1">

@@ -350,7 +350,7 @@ export function HomeView({
                     : "Móng Cái · Hữu Nghị · Tân Thanh · Chi Ma · Đảo Cô Tô"}
                 </p>
 
-                <h1 className="hero-stagger-1 font-display text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-[0_2px_20px_rgba(6,19,38,0.72)]">
+                <h1 className="hero-stagger-1 font-display text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-white leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight drop-shadow-[0_2px_20px_rgba(6,19,38,0.72)]">
                   {locale === "zh"
                     ? "中越跨境公路运输、正规清关与姑苏海岛船运"
                     : locale === "en"
@@ -460,15 +460,19 @@ export function HomeView({
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-300/80">
-            <div className="space-y-2.5 max-w-2xl">
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-maritime tracking-tight">
+            <div className="space-y-3 max-w-2xl">
+              <div
+                aria-hidden="true"
+                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+              />
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                 {locale === "zh"
                   ? "四大核心物流与关务解决方案"
                   : locale === "en"
                   ? "Four integrated freight and customs capabilities"
                   : "Giải pháp tiếp vận đường bộ, hải quan và biển đảo"}
               </h2>
-              <p className="text-slateink text-base leading-relaxed max-w-[60ch]">
+              <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[60ch]">
                 {locale === "zh"
                   ? "从标准集装箱正贸通关到超限工程机械与海岛驳船，全程直营履约。"
                   : locale === "en"
@@ -600,7 +604,7 @@ export function HomeView({
                         }`}
                       />
 
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold">
+                      <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wide">
                         <span
                           className={`w-8 h-8 rounded-lg flex items-center justify-center ${
                             isDarkCard ? "bg-white/10 text-amber-300" : "bg-mineral text-[#D95B00]"
@@ -731,14 +735,18 @@ export function HomeView({
             {/* Left Column: Title + Connected Vertical Pipeline Directly on Fleet Background (No Cards) */}
             <div className="lg:col-span-7 space-y-7">
               <div className="space-y-3">
-                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight drop-shadow-[0_2px_12px_rgba(4,12,26,0.75)]">
+                <div
+                  aria-hidden="true"
+                  className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-sky-400"
+                />
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white leading-[1.2] lg:leading-[1.2] tracking-tight drop-shadow-[0_2px_12px_rgba(4,12,26,0.75)]">
                   {locale === "zh"
                     ? "自有车队与生态联运实力"
                     : locale === "en"
                     ? "Owned trucks, owned barges, single accountability"
                     : "Chủ động đội 50 xe đầu kéo và tàu sà lan biển đảo"}
                 </h2>
-                <p className="text-slate-100/95 text-base leading-relaxed max-w-2xl drop-shadow-[0_1px_8px_rgba(4,12,26,0.65)]">
+                <p className="text-slate-100/95 text-sm sm:text-base leading-relaxed max-w-2xl drop-shadow-[0_1px_8px_rgba(4,12,26,0.65)]">
                   {locale === "zh"
                     ? whyUsData?.descriptionZh ||
                       "GT 物流全面整合口岸通关、集装箱车队直运与姑苏海运专班，实现直接把控时效、运价与货物安全。"
@@ -762,7 +770,7 @@ export function HomeView({
                       <Check className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
                     </span>
                     <div className="space-y-1">
-                      <h3 className="text-base sm:text-lg font-bold text-white drop-shadow-[0_1px_10px_rgba(4,12,26,0.85)]">
+                      <h3 className="text-base sm:text-lg font-extrabold text-white leading-snug drop-shadow-[0_1px_10px_rgba(4,12,26,0.85)]">
                         {pt.title}
                       </h3>
                       <p className="text-sm text-slate-100/90 leading-relaxed drop-shadow-[0_1px_8px_rgba(4,12,26,0.75)]">
@@ -779,25 +787,25 @@ export function HomeView({
               {ECOSYSTEM_UNITS.map((unit) => (
                 <div
                   key={unit.name}
-                  className="rounded-2xl bg-[#041124]/75 hover:bg-[#051833]/85 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-2.5 transition-colors shadow-[0_20px_48px_-12px_rgba(2,8,20,0.6)]"
+                  className="rounded-2xl bg-[#020A17]/88 hover:bg-[#041229]/95 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-2.5 transition-colors shadow-[0_24px_56px_-12px_rgba(2,8,20,0.72)]"
                 >
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
                     <span className="text-xs font-semibold text-amber-300">
                       {tLoc(unit.tag, locale)}
                     </span>
-                    <span className="font-display text-xl font-extrabold text-white tabular-nums">
+                    <span className="font-display text-xl sm:text-2xl font-extrabold text-white tabular-nums">
                       {unit.metric}
                     </span>
                   </div>
                   <div>
-                    <h3 translate="no" className="text-base font-bold text-white">
+                    <h3 translate="no" className="text-base sm:text-lg font-bold text-white">
                       {unit.name}
                     </h3>
-                    <p className="text-xs text-sky-300 font-medium mt-0.5">
+                    <p className="text-xs text-sky-300 font-semibold mt-0.5">
                       {tLoc(unit.role, locale)}
                     </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+                  <p className="text-sm text-slate-200/95 leading-relaxed">
                     {tLoc(unit.desc, locale)}
                   </p>
                 </div>
@@ -811,8 +819,12 @@ export function HomeView({
       <section className="bg-paper pt-24 sm:pt-28 pb-16 sm:pb-20 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200/80">
-            <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
+            <div className="space-y-3">
+              <div
+                aria-hidden="true"
+                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+              />
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                 {locale === "zh"
                   ? "通关指南与口岸动态"
                   : locale === "en"
@@ -872,7 +884,7 @@ export function HomeView({
                           {formatDisplayDate(post.publishedAt, locale)}
                         </time>
                       </div>
-                      <h3 className="text-base font-bold text-maritime group-hover:text-cobalt transition-colors leading-snug line-clamp-2">
+                      <h3 className="text-base sm:text-[17px] font-bold text-maritime group-hover:text-cobalt transition-colors leading-snug line-clamp-2">
                         {title}
                       </h3>
                       <p className="text-xs sm:text-sm text-slateink line-clamp-2 leading-relaxed">
@@ -880,7 +892,7 @@ export function HomeView({
                       </p>
                     </div>
                   </div>
-                  <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 text-xs font-semibold text-gantry inline-flex items-center justify-between">
+                  <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 text-xs font-semibold text-[#D95B00] inline-flex items-center justify-between">
                     <span>
                       {locale === "zh" ? "阅读全文" : locale === "en" ? "Read guide" : "Đọc chi tiết"}
                     </span>

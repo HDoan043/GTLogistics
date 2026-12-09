@@ -183,7 +183,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                 </span>
               </nav>
 
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
                 {locale === "zh"
                   ? "GT 物流：陆海一体化的中越跨境供应链体系"
                   : locale === "en"
@@ -191,7 +191,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                   : "Hồ sơ năng lực tiếp vận biên mậu Việt – Trung và biển đảo Cô Tô"}
               </h1>
 
-              <p className="text-base text-slate-200/95 leading-relaxed max-w-[60ch]">
+              <p className="text-base sm:text-lg text-slate-200/95 leading-relaxed max-w-[62ch]">
                 {locale === "zh"
                   ? "总部坐落于芒街北仑二桥口岸 Vinhomes Golden Avenue DLTC 39-41 号，统筹跨境报关、50 辆集装箱车队与姑苏岛海运航线。"
                   : locale === "en"
@@ -293,13 +293,19 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
             </div>
 
             <div className="lg:col-span-6 lg:order-2 space-y-5">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
-                {locale === "zh"
-                  ? "关于 GT 物流有限责任公司"
-                  : locale === "en"
-                  ? "Built at the border gate, backed by owned assets"
-                  : "Về Công ty TNHH Logistics GT"}
-              </h2>
+              <div className="space-y-3">
+                <div
+                  aria-hidden="true"
+                  className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+                />
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
+                  {locale === "zh"
+                    ? "关于 GT 物流有限责任公司"
+                    : locale === "en"
+                    ? "Built at the border gate, backed by owned assets"
+                    : "Về Công ty TNHH Logistics GT"}
+                </h2>
+              </div>
               <p className="text-slateink text-base leading-relaxed">
                 {locale === "zh"
                   ? `GT 物流有限责任公司（税号：${displayTaxCode}）以构建越南、中国与东盟之间的合规贸易通道为使命，已在越南北部确立领先的边贸物流与海岛船运地位。`
@@ -333,15 +339,15 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
 
       {/* UNIFIED FULL-BLEED PHOTOGRAPHIC BACKDROP STAGE: Bottom half of Vision/Mission + Ecosystem + Pillars fading into Partners */}
       <div className="relative bg-mineral overflow-x-clip border-t border-slate-200/80">
-        {/* Continuous Spanning Field-Operations Photography Layer (Gentle Top Bleed on Lower Mission, Bottom Bleed Tapers Out at Pillar Titles) */}
+        {/* Continuous Spanning Field-Operations Photography Layer (Soft Gradual Top Bleed Under Mission, Darkened Veil, Soft Taper at Pillar Titles) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[760px] md:top-[520px] bottom-[790px] md:bottom-[740px] lg:bottom-[310px] z-0 overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 top-[560px] md:top-[320px] lg:top-[310px] bottom-[790px] md:bottom-[740px] lg:bottom-[310px] z-0 overflow-hidden"
           style={{
             maskImage:
-              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.45) 14%, rgba(0,0,0,0.94) 26%, black 70%, rgba(0,0,0,0.42) 86%, transparent 100%)",
+              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.08) 8%, rgba(0,0,0,0.34) 18%, rgba(0,0,0,0.72) 29%, black 41%, black 70%, rgba(0,0,0,0.44) 86%, transparent 100%)",
             WebkitMaskImage:
-              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.45) 14%, rgba(0,0,0,0.94) 26%, black 70%, rgba(0,0,0,0.42) 86%, transparent 100%)",
+              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.08) 8%, rgba(0,0,0,0.34) 18%, rgba(0,0,0,0.72) 29%, black 41%, black 70%, rgba(0,0,0,0.44) 86%, transparent 100%)",
           }}
         >
           <Image
@@ -352,28 +358,32 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
             className="object-cover object-[50%_42%] scale-[1.03]"
             sizes="100vw"
           />
-          {/* Balanced dark navy veil keeping cranes, containers & operations crew crisp while top white headings stay high contrast */}
+          {/* Deepened dark navy veil ensuring foreground white titles and subtitles read effortlessly over port crane photography */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(6,24,51,0.46) 0%, rgba(6,24,51,0.50) 56%, rgba(6,24,51,0.52) 100%)",
+                "linear-gradient(180deg, rgba(3,12,28,0.62) 0%, rgba(3,12,28,0.68) 54%, rgba(3,12,28,0.72) 100%)",
             }}
           />
         </div>
 
-        {/* 3. TẦM NHÌN & SỨ MỆNH (Upper row on clean Mineral, Lower row emerges naturally over top edge of Fleet Photo) */}
+        {/* 3. TẦM NHÌN & SỨ MỆNH (Upper Vision on clean Mineral, Lower Mission gracefully layered over emerging photo gradient) */}
         <section className="relative z-10 pt-16 sm:pt-24 pb-16 sm:pb-20 overflow-x-clip">
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-2xl space-y-2">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
+            <div className="max-w-2xl space-y-3">
+              <div
+                aria-hidden="true"
+                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+              />
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                 {locale === "zh"
                   ? "企业愿景与使命"
                   : locale === "en"
                   ? "Vision & Mission"
                   : "Tầm nhìn & Sứ mệnh"}
               </h2>
-              <p className="text-sm sm:text-base text-slateink">
+              <p className="text-sm sm:text-base text-slateink leading-relaxed">
                 {locale === "zh"
                   ? "凝聚中越口岸通关专长与海陆自有运力，持续提升跨境供应链效率。"
                   : locale === "en"
@@ -486,7 +496,11 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
         <section id="ecosystem" className="relative z-10 text-white py-16 sm:py-24 overflow-x-clip">
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-3xl space-y-3">
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight drop-shadow-[0_2px_14px_rgba(4,12,26,0.75)]">
+              <div
+                aria-hidden="true"
+                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-sky-400"
+              />
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white leading-[1.2] lg:leading-[1.2] tracking-tight drop-shadow-[0_2px_14px_rgba(4,12,26,0.75)]">
                 {locale === "zh"
                   ? "三大核心实体组成的闭环生态"
                   : locale === "en"
@@ -506,18 +520,18 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
               {ECOSYSTEM_UNITS.map((unit) => (
                 <div
                   key={unit.name}
-                  className="rounded-2xl bg-[#041227]/78 hover:bg-[#061833]/88 backdrop-blur-md border border-white/20 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_22px_52px_-12px_rgba(4,12,26,0.62)]"
+                  className="rounded-2xl bg-[#020A17]/90 hover:bg-[#041229]/95 backdrop-blur-md border border-white/20 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_24px_56px_-12px_rgba(2,8,20,0.75)]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
                       <span className="text-xs font-semibold text-amber-300">
                         {tLoc(unit.tag, locale)}
                       </span>
-                      <span className="font-display text-2xl font-extrabold text-white tabular-nums">
+                      <span className="font-display text-xl sm:text-2xl font-extrabold text-white tabular-nums">
                         {unit.metric}
                       </span>
                     </div>
-                    <h3 translate="no" className="text-lg font-bold text-white">
+                    <h3 translate="no" className="text-base sm:text-lg font-bold text-white">
                       {unit.name}
                     </h3>
                     <p className="text-xs font-semibold text-sky-300">{tLoc(unit.role, locale)}</p>
@@ -535,15 +549,19 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
         {/* 5. OPERATIONAL PILLARS WRITTEN DIRECTLY ON LIGHT MINERAL CANVAS (Backdrop Image Fades Softly at Pillar Titles) */}
         <section className="relative z-10 pt-14 sm:pt-20 pb-16 sm:pb-24 overflow-x-clip">
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="max-w-2xl space-y-2">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight drop-shadow-[0_2px_14px_rgba(4,12,26,0.85)]">
+            <div className="max-w-2xl space-y-3">
+              <div
+                aria-hidden="true"
+                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-sky-400"
+              />
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white leading-[1.2] lg:leading-[1.2] tracking-tight drop-shadow-[0_2px_14px_rgba(4,12,26,0.85)]">
                 {locale === "zh"
                   ? "核心运力与合规指标"
                   : locale === "en"
                   ? "Operational scope and asset specifications"
                   : "Năng lực triển khai thực địa"}
               </h2>
-              <p className="text-sm sm:text-base text-slate-100/95 drop-shadow-[0_1px_10px_rgba(4,12,26,0.85)]">
+              <p className="text-sm sm:text-base text-slate-100/95 leading-relaxed drop-shadow-[0_1px_10px_rgba(4,12,26,0.85)]">
                 {locale === "zh"
                   ? "覆盖陆路口岸、自有车队调度及海岛重型工程驳运。"
                   : locale === "en"
@@ -603,8 +621,12 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
       <section className="bg-mineral py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
+            <div className="space-y-3 max-w-2xl">
+              <div
+                aria-hidden="true"
+                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+              />
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                 {locale === "zh"
                   ? "战略合作伙伴与标杆客户"
                   : locale === "en"

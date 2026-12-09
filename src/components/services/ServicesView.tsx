@@ -157,7 +157,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
           </nav>
 
           <div className="max-w-3xl space-y-4">
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
               {locale === "zh"
                 ? "跨境通关、陆运车队与海岛船运服务"
                 : locale === "en"
@@ -192,7 +192,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                   <span className="w-7 h-7 rounded-full bg-[#D95B00] text-white text-xs font-bold flex items-center justify-center tabular-nums shrink-0 ring-2 ring-amber-400/25">
                     {s.step}
                   </span>
-                  <h2 className="text-sm font-bold text-white leading-snug">{s.title}</h2>
+                  <h3 className="text-sm sm:text-[15px] font-bold text-white leading-snug">{s.title}</h3>
                 </div>
                 <p className="text-xs sm:text-[13px] text-slate-200/90 leading-relaxed">{s.desc}</p>
               </div>
@@ -201,15 +201,19 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
 
           <div className="pt-4 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div className="space-y-1.5">
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
+              <div className="space-y-3 max-w-2xl">
+                <div
+                  aria-hidden="true"
+                  className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+                />
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                   {locale === "zh"
                     ? "四大核心物流与关务服务"
                     : locale === "en"
                     ? "Four integrated freight and customs services"
                     : "Hệ thống 4 dịch vụ tiếp vận & hải quan cốt lõi"}
                 </h2>
-                <p className="text-sm text-slateink">
+                <p className="text-sm sm:text-base text-slateink leading-relaxed">
                   {locale === "zh"
                     ? "点击下方卡片快速定位对应业务的详细能力说明与报价入口。"
                     : locale === "en"
@@ -418,10 +422,10 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                         <Icon className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
                         <span>{tLoc(svc.shortTitle, locale)}</span>
                       </div>
-                      <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-tight tracking-tight">
+                      <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
                         {svcTitle}
                       </h2>
-                      <p className="text-slateink text-base leading-relaxed max-w-2xl">
+                      <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-2xl">
                         {tLoc(svc.lead, locale)}
                       </p>
                     </div>
@@ -447,10 +451,10 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                                 isEven ? "bg-cobalt/55" : "bg-[#D95B00]/65"
                               }`}
                             />
-                            <h3 className="text-sm sm:text-[15px] font-bold text-maritime">
+                            <h3 className="text-base sm:text-[17px] font-bold text-maritime leading-snug">
                               {capTitle}
                             </h3>
-                            <p className="text-xs sm:text-sm text-slateink leading-relaxed">
+                            <p className="text-sm text-slateink leading-relaxed">
                               {capDesc}
                             </p>
                           </div>
@@ -501,15 +505,19 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
       <section className="bg-mineral py-14 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-maritime text-white p-6 sm:p-10 rounded-2xl shadow-[0_24px_56px_-16px_rgba(11,31,58,0.32)] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 border border-white/15">
-            <div className="space-y-2 max-w-2xl">
-              <h2 className="font-display text-xl sm:text-2xl font-extrabold">
+            <div className="space-y-3 max-w-2xl">
+              <div
+                aria-hidden="true"
+                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-sky-400"
+              />
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white leading-[1.2] lg:leading-[1.2] tracking-tight">
                 {locale === "zh"
                   ? "需要定制跨省陆运或海岛包船方案？"
                   : locale === "en"
                   ? "Need a tailored cross-border or barge charter plan?"
                   : "Cần phương án vận chuyển riêng cho lô hàng sắp tới?"}
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed max-w-[62ch]">
+              <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-[62ch]">
                 {locale === "zh"
                   ? `直接联系 24/7 调度热线 ${displayHotline}，15分钟内提供清晰报价。`
                   : locale === "en"

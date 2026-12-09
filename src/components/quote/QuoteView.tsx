@@ -88,7 +88,7 @@ export function QuoteView({ defaultService, hotline, taxCode }: QuoteViewProps) 
                 </span>
               </nav>
 
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
                 {locale === "zh"
                   ? "在线货物运价与报关报价申请"
                   : locale === "en"

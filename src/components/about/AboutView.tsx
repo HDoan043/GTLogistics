@@ -331,26 +331,39 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
         </div>
       </section>
 
-      {/* UNIFIED SPANNING GRADIENT STAGE: Bottom half of Tầm nhìn & Sứ mệnh + Hệ sinh thái + Top half of Năng lực triển khai */}
+      {/* UNIFIED FULL-BLEED PHOTOGRAPHIC BACKDROP STAGE: Bottom half of Vision/Mission + Ecosystem + Pillars fading into Partners */}
       <div className="relative bg-mineral overflow-x-clip border-t border-slate-200/80">
-        {/* Continuous Hidden-Behind Spanning Gradient Canvas Bleeding Across Boundaries */}
-        <div aria-hidden="true" className="pointer-events-none">
-          {/* Upper half ramp starting gently underneath bottom row of Vision/Mission */}
-          <div className="hidden lg:block" />
-        </div>
-
-        {/* 3. TẦM NHÌN & SỨ MỆNH (Top sits clean on Mineral, Bottom Mission fades smoothly into Navy Gradient Halo) */}
-        <section className="relative z-10 pt-16 sm:pt-24 pb-16 sm:pb-20 overflow-x-clip">
-          {/* Bottom-half upward-fading gradient originating from Ecosystem band directly below */}
+        {/* Continuous Spanning Field-Operations Photography Layer (Fades In Over Lower Half of Vision/Mission & Out Into Lower Half of Operational Pillars) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[400px] sm:top-[450px] bottom-0 z-0 overflow-hidden"
+          style={{
+            maskImage:
+              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.48) 12%, rgba(0,0,0,0.94) 22%, black 78%, rgba(0,0,0,0.56) 90%, transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.48) 12%, rgba(0,0,0,0.94) 22%, black 78%, rgba(0,0,0,0.56) 90%, transparent 100%)",
+          }}
+        >
+          <Image
+            src="/images/about/cict_port_supervision.webp"
+            alt=""
+            fill
+            loading="lazy"
+            className="object-cover object-[50%_38%] scale-[1.03]"
+            sizes="100vw"
+          />
+          {/* Balanced dark navy veil keeping cranes, containers & operations crew clear while foreground white text remains crisp */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[54%] z-0"
+            className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(11, 31, 58, 0) 0%, rgba(11, 37, 74, 0.22) 38%, rgba(8, 30, 62, 0.72) 76%, #071A36 100%)",
+                "linear-gradient(180deg, rgba(6,24,51,0.46) 0%, rgba(6,24,51,0.50) 50%, rgba(6,24,51,0.56) 100%)",
             }}
           />
+        </div>
 
+        {/* 3. TẦM NHÌN & SỨ MỆNH (Upper row on clean Mineral, Lower row emerges naturally over top edge of Fleet Photo) */}
+        <section className="relative z-10 pt-16 sm:pt-24 pb-16 sm:pb-20 overflow-x-clip">
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-2xl space-y-2">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
@@ -469,43 +482,18 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
           </div>
         </section>
 
-        {/* 4. 3-ENTITY ECOSYSTEM CORE GRADIENT BAND WITH FLEET BACKDROP PHOTOGRAPHY */}
-        <section
-          id="ecosystem"
-          className="relative z-10 text-white py-16 sm:py-24 overflow-x-clip"
-          style={{
-            background: "linear-gradient(180deg, #071A36 0%, #0B254A 48%, #004E8A 100%)",
-          }}
-        >
-          {/* Full-Bleed Fleet Photography Underlay Masked Seamlessly into Upper/Lower Gradient Seam */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-            <Image
-              src="/images/about/fleet_scale_wide.webp"
-              alt=""
-              fill
-              loading="lazy"
-              className="object-cover object-center opacity-30 scale-[1.03]"
-              sizes="100vw"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(180deg, #071A36 0%, rgba(11,37,74,0.68) 26%, rgba(11,37,74,0.62) 72%, #004E8A 100%)",
-              }}
-            />
-          </div>
-
+        {/* 4. 3-ENTITY ECOSYSTEM SITTING DIRECTLY ON SHARED FLEET PHOTOGRAPHIC BACKDROP */}
+        <section id="ecosystem" className="relative z-10 text-white py-16 sm:py-24 overflow-x-clip">
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-3xl space-y-3">
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight drop-shadow-sm">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight drop-shadow-[0_2px_14px_rgba(4,12,26,0.75)]">
                 {locale === "zh"
                   ? "三大核心实体组成的闭环生态"
                   : locale === "en"
                   ? "Three operating units in one closed-loop system"
                   : "Hệ sinh thái tiếp vận khép kín 3 đơn vị"}
               </h2>
-              <p className="text-slate-100/95 text-sm sm:text-base leading-relaxed drop-shadow-sm">
+              <p className="text-slate-100/95 text-sm sm:text-base leading-relaxed drop-shadow-[0_1px_10px_rgba(4,12,26,0.75)]">
                 {locale === "zh"
                   ? "关务统筹、陆运车队与海岛驳船协同调度，杜绝环节脱节。"
                   : locale === "en"
@@ -514,11 +502,11 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/20">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/25">
               {ECOSYSTEM_UNITS.map((unit) => (
                 <div
                   key={unit.name}
-                  className="rounded-2xl bg-[#041227]/72 hover:bg-[#061833]/84 backdrop-blur-md border border-white/20 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_20px_48px_-12px_rgba(4,12,26,0.52)]"
+                  className="rounded-2xl bg-[#041227]/78 hover:bg-[#061833]/88 backdrop-blur-md border border-white/20 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_22px_52px_-12px_rgba(4,12,26,0.62)]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
@@ -544,28 +532,18 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
           </div>
         </section>
 
-        {/* 5. OPERATIONAL PILLARS SPECIFICATION CARDS (Upper half rests on extending Ecosystem gradient tapering smoothly down into White Paper) */}
-        <section className="relative z-10 bg-paper pt-16 sm:pt-20 pb-16 sm:pb-24 border-b border-slate-200/80 overflow-x-clip">
-          {/* Upper half dark-to-light gradient tapering from Ecosystem band down behind Pillar cards */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[58%] z-0"
-            style={{
-              background:
-                "linear-gradient(180deg, #004E8A 0%, #0B3A70 22%, rgba(11, 37, 74, 0.34) 66%, rgba(255, 255, 255, 0) 100%)",
-            }}
-          />
-
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-            <div className="max-w-2xl space-y-2 text-white">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-sm">
+        {/* 5. OPERATIONAL PILLARS WRITTEN DIRECTLY OVER CONTINUOUS FLEET BACKGROUND WITH SUBTLE NUMBER WATERMARKS */}
+        <section className="relative z-10 text-white pt-14 sm:pt-20 pb-36 sm:pb-48 overflow-x-clip">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div className="max-w-2xl space-y-2">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight drop-shadow-[0_2px_14px_rgba(4,12,26,0.75)]">
                 {locale === "zh"
                   ? "核心运力与合规指标"
                   : locale === "en"
                   ? "Operational scope and asset specifications"
                   : "Năng lực triển khai thực địa"}
               </h2>
-              <p className="text-sm sm:text-base text-sky-100/90">
+              <p className="text-sm sm:text-base text-slate-100/90 drop-shadow-[0_1px_10px_rgba(4,12,26,0.75)]">
                 {locale === "zh"
                   ? "覆盖陆路口岸、自有车队调度及海岛重型工程驳运。"
                   : locale === "en"
@@ -574,25 +552,40 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+            {/* 3 Unboxed Columns Written Directly on Fleet Photo Background + Subtle Watermark Numbers */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12 pt-4">
               {capabilityPillars.map((pillar, idx) => (
-                <div
-                  key={pillar.title}
-                  className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 sm:p-7 space-y-4 relative overflow-hidden shadow-[0_24px_56px_-12px_rgba(11,31,58,0.22)]"
-                >
-                  <div
+                <div key={pillar.title} className="relative pt-8 space-y-5">
+                  <span
                     aria-hidden="true"
-                    className={`absolute inset-x-0 top-0 h-1 ${
-                      idx === 1 ? "bg-[#D95B00]" : "bg-cobalt"
-                    }`}
-                  />
-                  <h3 className="font-display text-lg font-bold text-maritime pt-1">{pillar.title}</h3>
-                  <ul className="space-y-3">
+                    className="pointer-events-none select-none font-display text-[68px] sm:text-[82px] font-extrabold leading-none tracking-tighter text-white/[0.16] absolute -top-2 -left-1 z-0 tabular-nums"
+                  >
+                    0{idx + 1}
+                  </span>
+
+                  <div className="relative z-10 space-y-2.5">
+                    <div
+                      aria-hidden="true"
+                      className={`w-8 h-[2px] ${
+                        idx === 1 ? "bg-[#D95B00]" : "bg-sky-300"
+                      }`}
+                    />
+                    <h3 className="font-display text-lg sm:text-xl font-extrabold text-white leading-snug tracking-tight drop-shadow-[0_1px_10px_rgba(4,12,26,0.8)]">
+                      {pillar.title}
+                    </h3>
+                  </div>
+
+                  <ul className="relative z-10 space-y-3.5">
                     {pillar.bullets.map((b, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-slateink leading-relaxed">
+                      <li
+                        key={i}
+                        className="flex items-start gap-2.5 text-sm text-slate-100/95 leading-relaxed drop-shadow-[0_1px_8px_rgba(4,12,26,0.85)]"
+                      >
                         <CheckCircle2
-                          className="w-4 h-4 text-cobalt shrink-0 mt-1"
-                          strokeWidth={1.5}
+                          className={`w-4 h-4 shrink-0 mt-1 ${
+                            idx === 1 ? "text-amber-400" : "text-sky-300"
+                          }`}
+                          strokeWidth={1.75}
                           aria-hidden="true"
                         />
                         <span>{b}</span>

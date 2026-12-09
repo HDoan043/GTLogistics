@@ -520,7 +520,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
               {ECOSYSTEM_UNITS.map((unit) => (
                 <div
                   key={unit.name}
-                  className="rounded-2xl bg-[#020A17]/90 hover:bg-[#041229]/95 backdrop-blur-md border border-white/20 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_24px_56px_-12px_rgba(2,8,20,0.75)]"
+                  className="rounded-2xl bg-[#020A17]/[0.62] hover:bg-[#041229]/[0.76] backdrop-blur-md border border-white/25 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_24px_56px_-12px_rgba(2,8,20,0.68)]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">

@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { MapPin, ArrowUpRight, Truck, Route, Clock } from "lucide-react";
+import { MapPin, ArrowUpRight, Truck, Route, Clock, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
-import { RevealFigure } from "@/components/motion/RevealFigure";
-import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { BORDER_GATES, tLoc } from "@/data/site-content";
 
@@ -23,25 +21,6 @@ interface BorderGateOverride {
     descZh?: string;
   }>;
 }
-
-const GATE_PHOTOS: Record<string, { src: string; alt: string }> = {
-  "mong-cai": {
-    src: "/images/about/viet_china_border_transfer.webp",
-    alt: "Đội xe container GT Logistics điều phối hàng chính ngạch tại Cửa khẩu Quốc tế Móng Cái",
-  },
-  "huu-nghi": {
-    src: "/images/about/fleet_horizontal.jpg",
-    alt: "Đoàn đầu kéo container GT Logistics tại tuyến cửa khẩu Quốc tế Hữu Nghị Lạng Sơn",
-  },
-  "tan-thanh": {
-    src: "/images/about/sitrak_crossborder_truck.webp",
-    alt: "Xe đầu kéo chuyên tuyến nông sản và máy móc tại Cửa khẩu Tân Thanh",
-  },
-  "chi-ma": {
-    src: "/images/services/customs-2.webp",
-    alt: "Nhân sự khai báo hải quan trực tiếp xử lý hồ sơ thông quan tại Cửa khẩu Chi Ma",
-  },
-};
 
 export function CorridorSelector({
   borderGatesData,
@@ -106,7 +85,11 @@ export function CorridorSelector({
     };
   });
 
-  const activeGate = mergedGates.find((g) => g.id === activeId) || mergedGates[0];
+  const activeIdx = Math.max(
+    0,
+    mergedGates.findIndex((g) => g.id === activeId)
+  );
+  const activeGate = mergedGates[activeIdx] || mergedGates[0];
   const sectionDesc =
     locale === "zh"
       ? borderGatesData?.descriptionZh ||
@@ -117,62 +100,46 @@ export function CorridorSelector({
       : borderGatesData?.description ||
         "Nhân sự hiện trường thường trực tại Quảng Ninh và Lạng Sơn linh hoạt điều phối luồng xe để giải phóng hàng ngay trong ngày.";
 
-  const customCmsImage =
-    borderGatesData?.image &&
-    borderGatesData.image.trim().length > 0 &&
-    borderGatesData.image.trim() !== "/images/about/fleet_horizontal.jpg"
-      ? borderGatesData.image.trim()
-      : null;
-
-  const activePhoto = GATE_PHOTOS[activeGate.id] || GATE_PHOTOS["mong-cai"];
-  const imageSrc = customCmsImage || activePhoto.src;
+  const GATE_ICONS = [ShieldCheck, Truck, Route, Clock];
+  const gateShortName = (id: string) =>
+    id === "mong-cai"
+      ? "Móng Cái"
+      : id === "huu-nghi"
+      ? "Hữu Nghị"
+      : id === "tan-thanh"
+      ? "Tân Thanh"
+      : "Chi Ma";
 
   return (
-    <section className="relative bg-paper pt-16 pb-24 sm:pt-24 sm:pb-32 border-t border-slate-200/80 overflow-x-clip">
+    <section className="relative bg-paper py-20 sm:py-28 overflow-x-clip">
       <SilkRibbonBackdrop flip />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200/80">
-          <div className="space-y-3 max-w-2xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 lg:items-end">
+          {/* LEFT COLUMN: 4 Staggered Asymmetric Interactive Border Gate Cards (No Separate Photo) */}
+          <div className="lg:col-span-6 relative pb-4 sm:pb-8">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none font-display text-[130px] sm:text-[180px] font-extrabold leading-none tracking-tighter text-[#0F172A]/[0.035] absolute -top-8 -left-2 z-0 tabular-nums"
+            >
+              04
+            </span>
             <div
               aria-hidden="true"
-              className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
+              className="hidden sm:block absolute top-6 bottom-2 left-6 right-2 rounded-2xl bg-blueprint-dots border border-slate-200/75 bg-[#F8FAFC]/60 -z-10"
             />
-            <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
-              {locale === "zh"
-                ? "北部四大战略陆路口岸现场调度"
-                : locale === "en"
-                ? "Four Northern border gates staffed 24/7"
-                : "Điều phối thông quan tại 4 cửa khẩu trọng điểm phía Bắc"}
-            </h2>
-            <p className="text-slateink text-sm sm:text-base leading-relaxed">{sectionDesc}</p>
-          </div>
 
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:text-gantry transition-colors shrink-0"
-          >
-            <span>
-              {locale === "zh"
-                ? "查看各口岸办事处"
-                : locale === "en"
-                ? "View field stations"
-                : "Xem địa chỉ các điểm trực"}
-            </span>
-            <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-10 items-center">
-          {/* Gate Selector Table + Active Dossier */}
-          <div className="lg:col-span-6 space-y-5">
             <div
               role="tablist"
               aria-label="Northern border gates"
-              className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-mineral p-1.5 border border-slate-200/90 rounded-xl shadow-sm"
+              className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5"
             >
               {mergedGates.map((gate, idx) => {
                 const selected = gate.id === activeGate.id;
+                const GateIcon = GATE_ICONS[idx] || MapPin;
+                const isSecondCol = idx % 2 === 1;
+                const staggerClass = isSecondCol ? "sm:translate-y-7" : "sm:-translate-y-1";
+
                 return (
                   <button
                     key={gate.id}
@@ -187,154 +154,206 @@ export function CorridorSelector({
                     aria-controls={`gate-panel-${gate.id}`}
                     onClick={() => selectGate(gate.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`pressable text-left px-3 py-2.5 rounded-lg transition-all ${
+                    className={`pressable group relative text-left rounded-xl p-5 sm:p-6 transition-all duration-300 flex flex-col justify-between min-h-[188px] overflow-hidden ${staggerClass} ${
                       selected
-                        ? "bg-maritime text-white shadow-sm"
-                        : "bg-paper text-maritime hover:bg-white/90"
+                        ? "bg-maritime text-white border border-white/15 shadow-[0_26px_60px_-14px_rgba(6,19,38,0.44)] scale-[1.01]"
+                        : "bg-[#F8FAFC] hover:bg-white text-maritime border border-slate-200/90 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.10)] hover:shadow-[0_22px_48px_-12px_rgba(15,23,42,0.18)]"
                     }`}
                   >
-                    <div
-                      translate="no"
-                      className={`text-[11px] font-semibold tabular-nums ${
-                        selected ? "text-amber-300" : "text-cobalt"
-                      }`}
-                    >
-                      {gate.code}
+                    {selected && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 top-0 h-[3px] bg-[#D95B00]"
+                      />
+                    )}
+
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                          selected
+                            ? "bg-white/10 text-amber-300"
+                            : "bg-white border border-slate-200/90 text-[#B34A00] group-hover:border-[#D95B00]/40"
+                        }`}
+                      >
+                        <GateIcon className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                      </span>
+
+                      <span
+                        translate="no"
+                        className={`text-[11px] font-bold tabular-nums tracking-wider uppercase ${
+                          selected ? "text-amber-300" : "text-slate-400"
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
                     </div>
-                    <div translate="no" className="text-sm font-bold mt-0.5 truncate">
-                      {gate.id === "mong-cai"
-                        ? "Móng Cái"
-                        : gate.id === "huu-nghi"
-                        ? "Hữu Nghị"
-                        : gate.id === "tan-thanh"
-                        ? "Tân Thanh"
-                        : "Chi Ma"}
-                    </div>
-                    <div
-                      className={`text-[11px] mt-0.5 truncate ${
-                        selected ? "text-slate-300" : "text-slateink"
-                      }`}
-                    >
-                      {tLoc(gate.province, locale)}
+
+                    <div className="space-y-1.5 mt-4">
+                      <div
+                        translate="no"
+                        className={`text-[11px] font-semibold uppercase tracking-wide ${
+                          selected ? "text-amber-300" : "text-[#B34A00]"
+                        }`}
+                      >
+                        {gate.code}
+                      </div>
+                      <div translate="no" className="font-display text-xl font-extrabold leading-tight">
+                        {gateShortName(gate.id)}
+                      </div>
+                      <p
+                        className={`text-xs leading-relaxed line-clamp-2 ${
+                          selected ? "text-slate-200/90" : "text-slateink"
+                        }`}
+                      >
+                        {tLoc(gate.clearanceTime, locale)} · {tLoc(gate.province, locale)}
+                      </p>
                     </div>
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            {/* Active Gate Dossier Card */}
+          {/* RIGHT COLUMN: Oversized UPPERCASE Title + Selected Border Gate Details Directly on Background (Bottom-Aligned) */}
+          <div className="lg:col-span-6 relative z-10 space-y-6">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none select-none font-display text-[120px] sm:text-[170px] font-extrabold leading-none tracking-tighter text-[#0F172A]/[0.035] absolute -top-10 right-0 z-0 tabular-nums"
+            >
+              0{activeIdx + 1}
+            </span>
+
+            <div className="relative z-10 space-y-4">
+              <div
+                aria-hidden="true"
+                className="w-12 h-[3px] rounded-full bg-[#D95B00]"
+              />
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold uppercase text-maritime leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight">
+                {locale === "zh" ? (
+                  <>
+                    北部四大 <span className="text-[#D95B00]">战略口岸</span>
+                  </>
+                ) : locale === "en" ? (
+                  <>
+                    FOUR NORTHERN <span className="text-[#D95B00]">BORDER GATES</span>
+                  </>
+                ) : (
+                  <>
+                    ĐIỀU PHỐI TẠI <span className="text-[#D95B00]">4 CỬA KHẨU</span>
+                  </>
+                )}
+              </h2>
+              <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[56ch]">
+                {sectionDesc}
+              </p>
+            </div>
+
+            {/* Active Border Gate Unboxed Details */}
             <div
               key={activeGate.id}
               id={`gate-panel-${activeGate.id}`}
               role="tabpanel"
               aria-labelledby={`gate-tab-${activeGate.id}`}
-              className="surface-3d-card bg-paper border border-slate-200/90 rounded-2xl p-6 sm:p-7 space-y-5 relative overflow-hidden"
+              className="relative z-10 pt-5 border-t border-slate-200 space-y-5"
             >
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cobalt via-sky-500 to-[#D95B00]"
-              />
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-xs font-bold text-[#D95B00]">
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#B34A00]">
                     {tLoc(activeGate.province, locale)}
                   </span>
-                  <h3 className="font-display text-xl font-bold text-maritime mt-1">
-                    {tLoc(activeGate.name, locale)}
-                  </h3>
+                  <span
+                    translate="no"
+                    className="text-xs font-bold text-slateink tabular-nums"
+                  >
+                    {activeGate.code}
+                  </span>
                 </div>
-                <span
-                  translate="no"
-                  className="px-3 py-1 rounded-lg bg-mineral border border-slate-200 text-xs font-semibold text-maritime tabular-nums shrink-0"
-                >
-                  {activeGate.code}
-                </span>
+                <h3 className="font-display text-xl sm:text-2xl font-extrabold text-maritime leading-snug">
+                  {tLoc(activeGate.name, locale)}
+                </h3>
+                <p className="text-sm sm:text-[15px] text-slateink leading-relaxed">
+                  {tLoc(activeGate.summary, locale)}
+                </p>
               </div>
 
-              <p className="text-sm sm:text-base text-slateink leading-relaxed">
-                {tLoc(activeGate.summary, locale)}
-              </p>
-
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80 text-sm">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 pt-4 border-t border-slate-200/80 text-sm">
                 <div className="space-y-1">
-                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <Route className="w-3.5 h-3.5 text-cobalt" strokeWidth={1.5} aria-hidden="true" />
+                  <dt className="flex items-center gap-1.5 text-xs font-bold text-[#B34A00]">
+                    <Route className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "跨境通道" : locale === "en" ? "Cross-border link" : "Tuyến kết nối"}
                     </span>
                   </dt>
-                  <dd className="font-semibold text-maritime">
+                  <dd className="font-semibold text-maritime leading-snug">
                     {tLoc(activeGate.corridor, locale)}
                   </dd>
                 </div>
 
                 <div className="space-y-1">
-                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <Clock className="w-3.5 h-3.5 text-gantry" strokeWidth={1.5} aria-hidden="true" />
+                  <dt className="flex items-center gap-1.5 text-xs font-bold text-[#B34A00]">
+                    <Clock className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "通关时效" : locale === "en" ? "Clearance rhythm" : "Nhịp thông quan"}
                     </span>
                   </dt>
-                  <dd className="font-semibold text-maritime">
+                  <dd className="font-semibold text-maritime leading-snug">
                     {tLoc(activeGate.clearanceTime, locale)}
                   </dd>
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <Truck className="w-3.5 h-3.5 text-cobalt" strokeWidth={1.5} aria-hidden="true" />
+                  <dt className="flex items-center gap-1.5 text-xs font-bold text-[#B34A00]">
+                    <Truck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "主力货物" : locale === "en" ? "Primary cargo" : "Mặt hàng thế mạnh"}
                     </span>
                   </dt>
-                  <dd className="text-maritime font-medium">
+                  <dd className="text-maritime font-medium leading-relaxed">
                     {tLoc(activeGate.cargoFocus, locale)}
                   </dd>
                 </div>
 
                 <div className="sm:col-span-2 space-y-1">
-                  <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <MapPin className="w-3.5 h-3.5 text-gantry" strokeWidth={1.5} aria-hidden="true" />
+                  <dt className="flex items-center gap-1.5 text-xs font-bold text-[#B34A00]">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "衔接干线" : locale === "en" ? "Expressway corridor" : "Hạ tầng nối tuyến"}
                     </span>
                   </dt>
-                  <dd className="text-slateink">{tLoc(activeGate.highwayLink, locale)}</dd>
+                  <dd className="text-slateink leading-relaxed">{tLoc(activeGate.highwayLink, locale)}</dd>
                 </div>
               </dl>
-            </div>
-          </div>
 
-          {/* Layered 3D Border Gate Stage Photo */}
-          <div className="lg:col-span-6 relative lg:py-4">
-            <div
-              aria-hidden="true"
-              className="hidden lg:block absolute -top-3 -right-4 left-8 bottom-4 rounded-2xl bg-blueprint-dots border border-cobalt/20 bg-cobalt/[0.03]"
-            />
-            <RevealFigure>
-              <figure className="relative z-10 frame-3d-tilt-right bg-paper border-[5px] border-paper rounded-2xl overflow-hidden shadow-[0_24px_60px_-16px_rgba(11,31,58,0.22)]">
-                <div className="relative aspect-[4/3] w-full bg-slate-200">
-                  <SafeMediaImage
-                    src={imageSrc}
-                    alt={activePhoto.alt}
-                    fill
-                    loading="lazy"
-                    className="object-cover object-center"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                  />
-                </div>
-                <figcaption className="px-5 py-3.5 bg-maritime text-slate-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium">
+              <div className="pt-2 flex flex-wrap items-center gap-4">
+                <Link
+                  href={`/quote?gate=${activeGate.id}`}
+                  className="pressable group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-md shadow-amber-950/15 transition-colors"
+                >
+                  <span>
                     {locale === "zh"
-                      ? "口岸现场集装箱车队集结：正贸报关查验与当日快速调拨发运"
+                      ? "按此口岸询价"
                       : locale === "en"
-                      ? "Border gate fleet dispatch: official container inspection and direct delivery"
-                      : "Đội xe đầu kéo container chính chủ GT Logistics trực chiến điều phối tại cửa khẩu"}
+                      ? "Quote through this gate"
+                      : "Báo giá tuyến cửa khẩu này"}
                   </span>
-                  <span className="text-amber-300 font-semibold tabular-nums">24/7</span>
-                </figcaption>
-              </figure>
-            </RevealFigure>
+                  <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-maritime hover:text-[#B34A00] transition-colors shrink-0"
+                >
+                  <span>
+                    {locale === "zh"
+                      ? "查看各口岸办事处"
+                      : locale === "en"
+                      ? "View field stations"
+                      : "Xem địa chỉ các điểm trực"}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>

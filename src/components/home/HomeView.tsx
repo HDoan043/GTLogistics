@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, FileDown, Phone, ShieldCheck, Truck, FileCheck, Ship, Check } from "lucide-react";
@@ -16,7 +16,6 @@ import {
 import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { CorridorSelector } from "@/components/home/CorridorSelector";
 import { QuoteFormPanel } from "@/components/quote/QuoteFormPanel";
-import { RevealFigure } from "@/components/motion/RevealFigure";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 
 const ICON_MAP = {
@@ -94,6 +93,7 @@ export function HomeView({
 }: HomeViewProps) {
   const { locale } = useLanguage();
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [activeSvcIdx, setActiveSvcIdx] = useState(0);
 
   useEffect(() => {
     const vid = heroVideoRef.current;
@@ -454,245 +454,236 @@ export function HomeView({
         <OceanWaveDivider targetFill="#f4f6f8" tone="hero-to-light" />
       </section>
 
-      {/* 2. CORE SERVICES: Soft Multi-Layered Alternating 3D Editorial Stage on Mineral */}
-      <section className="relative bg-mineral pt-16 sm:pt-20 pb-20 sm:pb-28 overflow-x-clip">
+      {/* 2. CORE SERVICES: Condensed Breaking 3D Layered Showcase overlapping Hero Gradient Wave */}
+      <section className="relative z-30 bg-mineral pt-4 sm:pt-8 pb-20 sm:pb-28 overflow-x-clip">
         <SilkRibbonBackdrop />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-300/80">
-            <div className="space-y-3 max-w-2xl">
-              <div
-                aria-hidden="true"
-                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
-              />
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
-                {locale === "zh"
-                  ? "四大核心物流与关务解决方案"
-                  : locale === "en"
-                  ? "Four integrated freight and customs capabilities"
-                  : "Giải pháp tiếp vận đường bộ, hải quan và biển đảo"}
-              </h2>
-              <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[60ch]">
-                {locale === "zh"
-                  ? "从标准集装箱正贸通关到超限工程机械与海岛驳船，全程直营履约。"
-                  : locale === "en"
-                  ? "From routine container clearance to oversized project cargo and offshore island barge runs."
-                  : "Từ lô hàng container tiêu chuẩn tới thiết bị siêu trường siêu trọng và sà lan ra đảo Cô\u00A0Tô."}
-              </p>
-            </div>
+        <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none select-none font-display text-[110px] sm:text-[170px] lg:text-[210px] font-extrabold leading-none tracking-tighter text-[#0F172A]/[0.035] absolute -top-2 left-2 sm:left-4 z-0"
+          >
+            01
+          </span>
 
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:text-gantry transition-colors shrink-0"
-            >
-              <span>
-                {locale === "zh"
-                  ? "查看全部服务详情"
-                  : locale === "en"
-                  ? "Explore all services"
-                  : "Xem chi tiết toàn bộ dịch vụ"}
-              </span>
-              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-            </Link>
-          </div>
+          {(() => {
+            const activeSvc = SERVICES[activeSvcIdx] || SERVICES[0];
+            const activeDbSvc = dbServices.find((s) => s.slug === activeSvc.slug);
+            const activeSvcTitle =
+              locale === "zh"
+                ? activeDbSvc?.titleZh || activeSvc.title.zh
+                : locale === "en"
+                ? activeDbSvc?.titleEn || activeSvc.title.en
+                : activeDbSvc?.title || activeSvc.title.vi;
+            const rearSecondary =
+              activeSvc.slug === "khai-bao-hai-quan-thong-quan"
+                ? {
+                    src: "/images/about/sitrak_crossborder_truck.webp",
+                    alt: "Đoàn đầu kéo container GT Logistics trực chiến tại cửa khẩu",
+                    position: "object-[50%_55%]",
+                  }
+                : SERVICE_SECONDARY_IMAGES[activeSvc.slug] ||
+                  SERVICE_SECONDARY_IMAGES["khai-bao-hai-quan-thong-quan"];
+            const cornerPhoto =
+              activeSvc.slug === "van-tai-bien-dao-co-to"
+                ? {
+                    src: "/images/about/sitrak_crossborder_truck.webp",
+                    alt: "Đội xe đầu kéo container GT Logistics tại cửa khẩu",
+                    pos: "object-[50%_58%]",
+                  }
+                : {
+                    src: "/images/about/coto_island_freight.webp",
+                    alt: "Vận tải tàu biển và sà lan tuyến Cô Tô",
+                    pos: "object-center",
+                  };
 
-          <div className="space-y-16 lg:space-y-24 pt-12 sm:pt-14">
-            {SERVICES.map((svc, idx) => {
-              const Icon = ICON_MAP[svc.iconName];
-              const dbSvc = dbServices.find((s) => s.slug === svc.slug);
-              const svcTitle =
-                locale === "zh"
-                  ? dbSvc?.titleZh || svc.title.zh
-                  : locale === "en"
-                  ? dbSvc?.titleEn || svc.title.en
-                  : dbSvc?.title || svc.title.vi;
-              const svcDesc =
-                locale === "zh"
-                  ? dbSvc?.shortDescZh || svc.shortDesc.zh
-                  : locale === "en"
-                  ? dbSvc?.shortDescEn || svc.shortDesc.en
-                  : dbSvc?.shortDesc || svc.shortDesc.vi;
-
-              const isEven = idx % 2 === 0;
-              const isDarkNavy = idx === 1;
-              const isCobalt = idx === 3;
-              const isDarkCard = isDarkNavy || isCobalt;
-              const secondaryPhoto = SERVICE_SECONDARY_IMAGES[svc.slug];
-
-              const cardSurfaceClass = isDarkNavy
-                ? "bg-maritime border border-white/15 text-white"
-                : isCobalt
-                ? "bg-[#04477C] border border-white/15 text-white"
-                : "bg-paper border border-slate-200/90 text-maritime";
-
-              return (
-                <article
-                  key={svc.slug}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center"
-                >
-                  <div
-                    className={`lg:col-span-7 relative ${
-                      isEven ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"
-                    }`}
-                  >
+            return (
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 lg:items-end">
+                {/* Left Column: Oversized UPPERCASE Title + Condensed Capabilities Directly on Canvas, Bottom-Aligned */}
+                <div className="lg:col-span-6 space-y-6 lg:pb-1">
+                  <div className="space-y-4">
                     <div
                       aria-hidden="true"
-                      className={`hidden lg:block absolute -top-4 bottom-8 rounded-2xl bg-blueprint-dots border border-cobalt/15 bg-cobalt/[0.03] ${
-                        isEven ? "-left-4 right-12" : "-right-4 left-12"
-                      }`}
+                      className="w-12 h-[3px] rounded-full bg-[#D95B00]"
                     />
-
-                    <RevealFigure>
-                      <div
-                        className={`relative z-10 overflow-hidden rounded-2xl border-[5px] border-paper shadow-[0_24px_60px_-16px_rgba(11,31,58,0.20)] bg-slate-200 ${
-                          isEven ? "frame-3d-tilt-left" : "frame-3d-tilt-right"
-                        }`}
-                      >
-                        <div className="relative aspect-[4/3] w-full">
-                          <Image
-                            src={svc.image}
-                            alt={svcTitle}
-                            fill
-                            loading="lazy"
-                            className={`object-cover ${
-                              svc.slug === "van-chuyen-hang-dac-thu"
-                                ? "object-[50%_58%]"
-                                : svc.slug === "van-tai-bien-dao-co-to"
-                                ? "object-[50%_68%]"
-                                : "object-center"
-                            }`}
-                            sizes="(max-width: 1024px) 100vw, 56vw"
-                          />
-                        </div>
-                      </div>
-                    </RevealFigure>
-
-                    {secondaryPhoto && (
-                      <div
-                        className={`hidden sm:block relative z-20 -mt-16 w-44 md:w-52 rounded-xl border-4 border-paper shadow-[0_18px_40px_-10px_rgba(11,31,58,0.28)] overflow-hidden bg-slate-200 ${
-                          isEven ? "ml-6 lg:ml-8" : "mr-6 lg:mr-8 ml-auto"
-                        }`}
-                      >
-                        <div className="relative aspect-[4/3] w-full">
-                          <Image
-                            src={secondaryPhoto.src}
-                            alt={secondaryPhoto.alt}
-                            fill
-                            loading="lazy"
-                            className={`object-cover ${secondaryPhoto.position || "object-center"}`}
-                            sizes="210px"
-                          />
-                        </div>
-                      </div>
-                    )}
+                    <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold uppercase text-maritime leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight">
+                      {locale === "zh" ? (
+                        <>
+                          四大核心物流 <span className="text-[#D95B00]">一站式方案</span>
+                        </>
+                      ) : locale === "en" ? (
+                        <>
+                          INTEGRATED FREIGHT <span className="text-[#D95B00]">&amp; CUSTOMS</span>
+                        </>
+                      ) : (
+                        <>
+                          GIẢI PHÁP{" "}
+                          <br />
+                          TIẾP VẬN <span className="text-[#D95B00]">TRỌN GÓI</span>
+                        </>
+                      )}
+                    </h2>
+                    <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[54ch]">
+                      {locale === "zh"
+                        ? "从标准集装箱正贸通关到超限工程机械与姑苏海岛驳船，全程直营履约。"
+                        : locale === "en"
+                        ? "Direct execution from border customs filings to 50 owned container trucks and Co\u00A0To island barges."
+                        : "Từ thông quan chính ngạch tại cửa khẩu tới 50 đầu kéo container và tàu sà lan ra đảo Cô\u00A0Tô — điều hành trực tiếp không qua trung gian."}
+                    </p>
                   </div>
 
-                  <div
-                    className={`lg:col-span-5 relative z-30 ${
-                      isEven ? "lg:order-2 lg:-ml-10" : "lg:order-1 lg:-mr-10"
-                    }`}
-                  >
-                    <div
-                      className={`surface-3d-card rounded-2xl p-6 sm:p-8 space-y-5 relative overflow-hidden ${cardSurfaceClass}`}
-                    >
-                      <div
-                        aria-hidden="true"
-                        className={`h-1 inset-x-0 top-0 absolute ${
-                          isDarkCard
-                            ? "bg-gradient-to-r from-amber-400 via-[#D95B00] to-sky-400"
-                            : "bg-gradient-to-r from-cobalt via-sky-500 to-[#D95B00]"
-                        }`}
-                      />
+                  {/* Condensed 4-Service Index Directly on Canvas (No Cards) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 pt-2">
+                    {SERVICES.map((svc, idx) => {
+                      const Icon = ICON_MAP[svc.iconName];
+                      const dbSvc = dbServices.find((s) => s.slug === svc.slug);
+                      const svcTitle =
+                        locale === "zh"
+                          ? dbSvc?.titleZh || svc.title.zh
+                          : locale === "en"
+                          ? dbSvc?.titleEn || svc.title.en
+                          : dbSvc?.title || svc.title.vi;
+                      const svcShortDesc =
+                        locale === "zh"
+                          ? dbSvc?.shortDescZh || svc.shortDesc.zh
+                          : locale === "en"
+                          ? dbSvc?.shortDescEn || svc.shortDesc.en
+                          : dbSvc?.shortDesc || svc.shortDesc.vi;
+                      const isActive = idx === activeSvcIdx;
 
-                      <div className="inline-flex items-center gap-2 text-xs font-bold tracking-wide">
-                        <span
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                            isDarkCard ? "bg-white/10 text-amber-300" : "bg-mineral text-[#D95B00]"
+                      return (
+                        <Link
+                          key={svc.slug}
+                          href={`/services#${svc.anchor}`}
+                          onMouseEnter={() => setActiveSvcIdx(idx)}
+                          onFocus={() => setActiveSvcIdx(idx)}
+                          className={`group block border-t pt-3.5 transition-colors ${
+                            isActive
+                              ? "border-[#D95B00]"
+                              : "border-slate-300/80 hover:border-[#D95B00]"
                           }`}
                         >
-                          <Icon className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                        </span>
-                        <span className={isDarkCard ? "text-sky-200" : "text-cobalt"}>
-                          {tLoc(svc.shortTitle, locale)}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2.5">
-                        <h3
-                          className={`font-display text-xl sm:text-2xl font-bold leading-snug ${
-                            isDarkCard ? "text-white" : "text-maritime"
-                          }`}
-                        >
-                          {svcTitle}
-                        </h3>
-                        <p
-                          className={`text-sm sm:text-[15px] leading-relaxed ${
-                            isDarkCard ? "text-slate-200/95" : "text-slateink"
-                          }`}
-                        >
-                          {svcDesc}
-                        </p>
-                      </div>
-
-                      <ul
-                        className={`space-y-2 pt-3 border-t text-xs sm:text-sm ${
-                          isDarkCard ? "border-white/15 text-slate-200" : "border-slate-200 text-maritime"
-                        }`}
-                      >
-                        {svc.highlights.slice(0, 2).map((hl, hIdx) => (
-                          <li key={hIdx} className="flex items-start gap-2.5">
-                            <Check
-                              className={`w-4 h-4 shrink-0 mt-0.5 ${
-                                isDarkCard ? "text-amber-300" : "text-[#D95B00]"
+                          <div className="flex items-center justify-between gap-2 mb-1.5">
+                            <span className="inline-flex items-center gap-2 text-xs font-bold text-[#B34A00] tabular-nums">
+                              <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                              <span>0{idx + 1}</span>
+                            </span>
+                            <ArrowUpRight
+                              className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                                isActive ? "text-[#D95B00]" : "text-slate-400 group-hover:text-[#D95B00]"
                               }`}
-                              strokeWidth={1.75}
+                              strokeWidth={1.5}
                               aria-hidden="true"
                             />
-                            <span>{tLoc(hl, locale)}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <div
-                        className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 ${
-                          isDarkCard ? "border-white/15" : "border-slate-200"
-                        }`}
-                      >
-                        <Link
-                          href={`/services#${svc.anchor}`}
-                          className={`pressable inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${
-                            isDarkCard
-                              ? "text-amber-300 hover:text-white"
-                              : "text-cobalt hover:text-gantry"
-                          }`}
-                        >
-                          <span>
-                            {locale === "zh"
-                              ? "了解服务细节"
-                              : locale === "en"
-                              ? "Explore capability"
-                              : "Xem năng lực chi tiết"}
-                          </span>
-                          <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                          </div>
+                          <h3 className="font-display text-sm sm:text-[15px] font-extrabold text-maritime group-hover:text-[#B34A00] leading-snug transition-colors">
+                            {svcTitle}
+                          </h3>
+                          <p className="text-xs text-slateink line-clamp-2 mt-1 leading-relaxed">
+                            {svcShortDesc}
+                          </p>
                         </Link>
+                      );
+                    })}
+                  </div>
 
-                        <Link
-                          href={`/quote?service=${svc.quoteKey}`}
-                          className={`pressable px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                            isDarkCard
-                              ? "bg-white/10 hover:bg-white/20 text-white"
-                              : "bg-mineral hover:bg-maritime hover:text-white text-maritime"
+                  {/* Bottom CTA Row Flush with Illustration Bottom */}
+                  <div className="pt-2 flex flex-wrap items-center gap-4">
+                    <Link
+                      href="/services"
+                      className="pressable group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-md shadow-amber-950/15 transition-colors"
+                    >
+                      <span>
+                        {locale === "zh"
+                          ? "查看四大服务详情"
+                          : locale === "en"
+                          ? "Explore full service scope"
+                          : "Xem chi tiết 4 dịch vụ"}
+                      </span>
+                      <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
+                    </Link>
+
+                    <Link
+                      href="/quote"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-maritime hover:text-[#B34A00] transition-colors"
+                    >
+                      <span>
+                        {locale === "zh" ? "申请快捷报价" : locale === "en" ? "Request quote" : "Nhận báo giá"}
+                      </span>
+                      <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Right Column: Multi-Layered 3D Illustration Collage Overlapping Hero Ocean Wave/Gradient */}
+                <div className="lg:col-span-6 relative z-30 -mt-10 sm:-mt-16 lg:-mt-28">
+                  <div className="relative pl-4 sm:pl-10 pr-1 pb-0">
+                    {/* Layer 0: Subtle Blueprint Architectural Backdrop */}
+                    <div
+                      aria-hidden="true"
+                      className="hidden sm:block absolute top-16 -right-2 left-14 bottom-4 rounded-2xl bg-blueprint-dots border border-slate-300/60 bg-white/40"
+                    />
+
+                    {/* Layer 1: Tall Upper Peeking Tilted Secondary Photo Crossing Hero Wave Gradient */}
+                    <div className="relative z-10 w-[72%] sm:w-[70%] ml-3 sm:ml-6 aspect-[4/3] rounded-2xl overflow-hidden border-[5px] border-white shadow-[0_28px_68px_-14px_rgba(6,19,38,0.40)] bg-maritime -rotate-2 -mb-6 sm:-mb-8">
+                      <Image
+                        src={rearSecondary.src}
+                        alt={rearSecondary.alt}
+                        fill
+                        loading="lazy"
+                        className={`object-cover ${rearSecondary.position || "object-center"}`}
+                        sizes="(max-width: 1024px) 72vw, 35vw"
+                      />
+                    </div>
+
+                    {/* Layer 2: Primary Foreground 4:3 Active Service Photo Frame */}
+                    <div className="relative z-20 ml-auto w-[92%] sm:w-[90%] rounded-2xl overflow-hidden border-[6px] border-white shadow-[0_32px_80px_-16px_rgba(6,19,38,0.42)] bg-slate-200 rotate-[1.2deg]">
+                      <div className="relative aspect-[4/3] w-full">
+                        <Image
+                          src={activeSvc.image}
+                          alt={activeSvcTitle}
+                          fill
+                          loading="lazy"
+                          className={`object-cover transition-all duration-300 ${
+                            activeSvc.slug === "van-chuyen-hang-dac-thu"
+                              ? "object-[50%_58%]"
+                              : activeSvc.slug === "van-tai-bien-dao-co-to"
+                              ? "object-[50%_68%]"
+                              : "object-center"
                           }`}
-                        >
-                          {locale === "zh" ? "申请报价" : locale === "en" ? "Request quote" : "Nhận báo giá"}
-                        </Link>
+                          sizes="(max-width: 1024px) 92vw, 45vw"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#061833]/85 via-[#061833]/35 to-transparent"
+                        />
+                        <div className="absolute right-4 sm:right-5 left-44 sm:left-48 bottom-4 sm:bottom-5 text-right text-white">
+                          <div className="text-[11px] font-bold tracking-wider uppercase text-amber-300 tabular-nums">
+                            0{activeSvcIdx + 1} / {tLoc(activeSvc.shortTitle, locale)}
+                          </div>
+                          <div className="font-display text-sm sm:text-base font-bold truncate mt-0.5">
+                            {activeSvcTitle}
+                          </div>
+                        </div>
                       </div>
                     </div>
+
+                    {/* Layer 3: Asymmetric Protruding 1:1 Lower-Left Marine/Customs Frame Flush at Bottom */}
+                    <div className="hidden sm:block absolute bottom-0 left-0 w-36 md:w-44 aspect-square rounded-2xl overflow-hidden border-[6px] border-white shadow-[0_24px_60px_rgba(6,19,38,0.34)] bg-maritime z-30 -rotate-2">
+                      <Image
+                        src={cornerPhoto.src}
+                        alt={cornerPhoto.alt}
+                        fill
+                        loading="lazy"
+                        className={`object-cover ${cornerPhoto.pos}`}
+                        sizes="176px"
+                      />
+                    </div>
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </section>
 

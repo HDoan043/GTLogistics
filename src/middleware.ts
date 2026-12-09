@@ -3,9 +3,19 @@ import { jwtVerify } from "jose";
 
 const FALLBACK_JWT_SECRET = "gt-logistics-enterprise-secure-jwt-token-key-2026";
 
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.JWT_SECRET || FALLBACK_JWT_SECRET
-);
+function getMiddlewareSecretKey(): Uint8Array | null {
+  const envSecret = process.env.JWT_SECRET?.trim();
+  if (envSecret) {
+    return new TextEncoder().encode(envSecret);
+  }
+  const isProdRuntime =
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PHASE !== "phase-production-build";
+  if (isProdRuntime) {
+    return null;
+  }
+  return new TextEncoder().encode(FALLBACK_JWT_SECRET);
+}
 
 const COOKIE_NAME = "gt_admin_session";
 const LEGACY_COOKIE_NAME = "htc_admin_session";
@@ -18,9 +28,10 @@ export async function middleware(request: NextRequest) {
 
   // Xác thực token JWT
   let isAuthenticated = false;
-  if (token) {
+  const secretKey = getMiddlewareSecretKey();
+  if (token && secretKey) {
     try {
-      await jwtVerify(token, SECRET_KEY);
+      await jwtVerify(token, secretKey);
       isAuthenticated = true;
     } catch {
       isAuthenticated = false;
@@ -41,15 +52,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(dashboardUrl);
   }
 
-  // 3. Đính kèm x-pathname và Security Headers cho toàn bộ phản hồi HTTP
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-pathname", pathname);
-
-  const response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  // 3. Đính kèm Security Headers cho toàn bộ phản hồi HTTP
+  const response = NextResponse.next();
   response.headers.set("X-Frame-Options", "SAMEORIGIN");
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "origin-when-cross-origin");
@@ -61,6 +65,10 @@ export async function middleware(request: NextRequest) {
     "Content-Security-Policy",
     "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https:; frame-ancestors 'self';"
   );
+
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api/")) {
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+  }
 
   const proto = request.headers.get("x-forwarded-proto");
   if (proto === "https") {

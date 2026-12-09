@@ -24,6 +24,7 @@ export default async function AdminLayout({
         <AdminSidebar
           adminName={admin.fullName}
           adminEmail={admin.email}
+          adminRole={admin.role}
           logoutAction={handleLogout}
         />
       )}

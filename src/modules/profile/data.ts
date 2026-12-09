@@ -164,18 +164,20 @@ function getMimeType(filePath: string): string {
 }
 
 function resolveDiskPath(assetRef: string): string {
+  if (!assetRef || assetRef.includes("..") || assetRef.includes("\\") || assetRef.includes("\0")) {
+    return "";
+  }
   const cleaned = assetRef.replace(/^\/+/, "");
-  const root = process.cwd();
-  const candidates = [
-    path.isAbsolute(assetRef) ? assetRef : "",
-    path.join(root, "public", cleaned),
-    path.join(root, cleaned),
-  ].filter(Boolean);
+  if (!cleaned) return "";
 
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-      return candidate;
-    }
+  const publicDir = path.resolve(process.cwd(), "public");
+  const candidate = path.resolve(publicDir, cleaned);
+  if (!candidate.startsWith(publicDir + path.sep)) {
+    return "";
+  }
+
+  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+    return candidate;
   }
   return "";
 }
@@ -485,11 +487,12 @@ export async function loadBrochureData(options?: {
 
   const partners: BrochurePartner[] = rawPartners.slice(0, 24).map((pt: any, idx: number) => {
     const defPt = DEFAULT_ABOUT_CONTENT.partners[idx];
-    const logoPath = pt?.logo || defPt?.logo || "/images/partners/neo-neon.png";
+    const fallbackLogo = defPt?.logo || "/images/partners/neo-neon.png";
+    const logoPath = pt?.logo || fallbackLogo;
     return {
       name: String(pt?.name || defPt?.name || "").trim(),
       category: String(pt?.category || defPt?.category || "").trim(),
-      logo: resolveAssetDataUri(logoPath),
+      logo: resolveAssetDataUri(logoPath, fallbackLogo),
     };
   });
 

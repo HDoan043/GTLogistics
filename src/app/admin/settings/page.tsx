@@ -9,6 +9,9 @@ export default async function AdminSettingsPage() {
   if (!admin) {
     redirect("/admin/login");
   }
+  if (admin.role !== "ADMIN") {
+    redirect("/admin/dashboard");
+  }
 
   const settings = await getSiteSettings();
 

@@ -77,6 +77,7 @@ export default async function AdminPostsPage() {
                             src={post.coverImage}
                             alt={post.title}
                             fill
+                            unoptimized={post.coverImage.startsWith("/uploads/")}
                             className="object-cover"
                           />
                         </div>

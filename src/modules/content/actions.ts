@@ -1,6 +1,8 @@
 "use server";
 
 import { prisma } from "@/lib/db";
+import { requireAdminRole } from "@/lib/auth";
+import { cachedL1, invalidateL1Tags } from "@/lib/l1-cache";
 import { revalidatePath, unstable_cache, revalidateTag } from "next/cache";
 import {
   DEFAULT_HOME_HERO,
@@ -13,16 +15,28 @@ import {
   DEFAULT_CONTACT_CONTENT,
 } from "./constants";
 
-// Hàm lấy nội dung một section (kèm fallback mặc định) - Truy vấn trực tiếp Prisma để phản ánh thay đổi tức thì
-export async function getPageSectionContent<T>(key: string, defaultValue: T): Promise<T> {
-  try {
+const getCachedPageSectionRaw = unstable_cache(
+  async (key: string) => {
     const setting = await prisma.siteSetting.findUnique({
       where: { key },
+      select: { value: true },
     });
-    if (!setting?.value) {
-      return defaultValue;
-    }
-    return JSON.parse(setting.value) as T;
+    return setting?.value ?? null;
+  },
+  ["page-section-content"],
+  { revalidate: 300, tags: ["content", "settings"] }
+);
+
+// Hàm lấy nội dung một section (kèm fallback mặc định) - Dùng L1 cache + tag để phản ánh thay đổi ngay sau khi Admin lưu
+export async function getPageSectionContent<T>(key: string, defaultValue: T): Promise<T> {
+  try {
+    return await cachedL1(`section:${key}`, ["content", "settings"], 120_000, async () => {
+      const rawValue = await getCachedPageSectionRaw(key);
+      if (!rawValue) {
+        return defaultValue;
+      }
+      return JSON.parse(rawValue) as T;
+    });
   } catch (err) {
     console.error(`Lỗi đọc section ${key}:`, err);
     return defaultValue;
@@ -35,6 +49,10 @@ export async function savePageSectionContent<T>(
   content: T,
   description?: string
 ): Promise<{ success: boolean; message: string }> {
+  const { admin } = await requireAdminRole(["ADMIN", "EDITOR"]);
+  if (!admin) {
+    return { success: false, message: "Bạn cần đăng nhập quản trị để chỉnh sửa nội dung." };
+  }
   try {
     const jsonString = JSON.stringify(content);
     await prisma.siteSetting.upsert({
@@ -69,6 +87,7 @@ export async function savePageSectionContent<T>(
       revalidateTag("settings");
     }
 
+    invalidateL1Tags("content", "settings", "services");
     revalidateTag("content");
     revalidateTag("settings");
     revalidateTag("services");

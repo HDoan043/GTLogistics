@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getCurrentAdmin } from "@/lib/auth";
+import { requireAdminRole } from "@/lib/auth";
 import { sanitizeExcelField } from "@/lib/excel";
 import * as XLSX from "xlsx";
 
@@ -21,11 +21,14 @@ function getStatusLabel(status: string) {
 
 export async function GET(request: NextRequest) {
   try {
-    const admin = await getCurrentAdmin();
+    const { admin, errorStatus } = await requireAdminRole(["ADMIN"]);
     if (!admin) {
-      return new NextResponse("Unauthorized - Vui lòng đăng nhập quyền quản trị", {
-        status: 401,
-      });
+      return new NextResponse(
+        errorStatus === 403
+          ? "Forbidden - Chỉ Quản trị viên mới được xuất dữ liệu báo giá"
+          : "Unauthorized - Vui lòng đăng nhập quyền quản trị",
+        { status: errorStatus || 401 }
+      );
     }
 
     const { searchParams } = new URL(request.url);

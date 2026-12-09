@@ -22,10 +22,11 @@ import {
 interface AdminSidebarProps {
   adminName: string;
   adminEmail: string;
+  adminRole?: string;
   logoutAction: () => Promise<void>;
 }
 
-export function AdminSidebar({ adminName, adminEmail, logoutAction }: AdminSidebarProps) {
+export function AdminSidebar({ adminName, adminEmail, adminRole = "ADMIN", logoutAction }: AdminSidebarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -35,11 +36,15 @@ export function AdminSidebar({ adminName, adminEmail, logoutAction }: AdminSideb
       label: "Bảng Tổng Quan",
       icon: LayoutDashboard,
     },
-    {
-      href: "/admin/leads",
-      label: "Danh Sách Báo Giá",
-      icon: Users,
-    },
+    ...(adminRole === "ADMIN"
+      ? [
+          {
+            href: "/admin/leads",
+            label: "Danh Sách Báo Giá",
+            icon: Users,
+          },
+        ]
+      : []),
     {
       href: "/admin/posts",
       label: "Quản Lý Bài Viết",
@@ -50,11 +55,15 @@ export function AdminSidebar({ adminName, adminEmail, logoutAction }: AdminSideb
       label: "Kho Lưu Trữ & Media",
       icon: HardDrive,
     },
-    {
-      href: "/admin/settings",
-      label: "Cấu Hình Website",
-      icon: Settings,
-    },
+    ...(adminRole === "ADMIN"
+      ? [
+          {
+            href: "/admin/settings",
+            label: "Cấu Hình Website",
+            icon: Settings,
+          },
+        ]
+      : []),
   ];
 
   const checkIsActive = (href: string) => {

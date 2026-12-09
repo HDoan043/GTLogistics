@@ -30,11 +30,7 @@ interface SiteHeaderProps {
   hotline?: string;
 }
 
-export function SiteHeader({
-  companyName,
-  tagline,
-  hotline,
-}: SiteHeaderProps) {
+export function SiteHeader({ companyName, tagline, hotline }: SiteHeaderProps) {
   const pathname = usePathname();
   const { locale, setLocale } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -73,12 +69,12 @@ export function SiteHeader({
     locale === "vi" && tagline ? tagline : tLoc(COMPANY_INFO.slogan, locale);
 
   return (
-    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-sm border-b border-rule">
-      {/* Top operational dispatch strip */}
-      <div className="bg-maritime text-slate-200 text-xs border-b border-white/10">
+    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-slate-200/75 shadow-[0_6px_26px_rgba(11,31,58,0.05)]">
+      {/* Operational Corridor Top Bar */}
+      <div className="bg-maritime text-slate-200 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 min-w-0 truncate">
-            <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
+            <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" strokeWidth={1.5} aria-hidden="true" />
             <span className="truncate">
               {locale === "zh"
                 ? "芒街北仑二桥口岸、谅山友谊、新清、峙马、海防港及姑苏岛专线"
@@ -88,7 +84,7 @@ export function SiteHeader({
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-5 shrink-0">
-            <span className="text-slate-300">
+            <span className="text-slate-300 whitespace-nowrap">
               {locale === "zh"
                 ? "现场 24/7 值守"
                 : locale === "en"
@@ -97,16 +93,16 @@ export function SiteHeader({
             </span>
             <a
               href={`tel:${telHref}`}
-              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-amber-300 transition-colors tabular-nums"
+              className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-amber-300 transition-colors tabular-nums whitespace-nowrap"
             >
-              <Phone className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+              <Phone className="w-3.5 h-3.5 text-amber-400" strokeWidth={1.5} aria-hidden="true" />
               <span>{displayHotline}</span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* Main navigation bar */}
+      {/* Main Single-Row Architectural Navigation */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-16 sm:h-[70px] flex items-center justify-between gap-4">
           <Link href="/" className="pressable flex items-center gap-3 shrink-0 group">
@@ -115,14 +111,15 @@ export function SiteHeader({
               alt="Logo Công ty TNHH Logistics GT"
               width={240}
               height={144}
+              sizes="(max-width: 640px) 72px, 84px"
               className="h-9 sm:h-10 w-auto object-contain"
               priority
             />
-            <div className="hidden xl:flex flex-col leading-tight border-l border-rule pl-3">
-              <span translate="no" className="font-display font-bold text-sm text-maritime tracking-tight">
+            <div className="hidden xl:flex flex-col leading-tight border-l border-slate-200 pl-3">
+              <span translate="no" className="font-display font-bold text-sm text-maritime tracking-tight whitespace-nowrap">
                 {displayCompany}
               </span>
-              <span className="text-[11px] text-slateink font-normal">
+              <span className="text-[11px] text-slateink font-normal whitespace-nowrap">
                 {displayTagline}
               </span>
             </div>
@@ -153,14 +150,15 @@ export function SiteHeader({
                     <Link
                       href={item.href}
                       aria-expanded={servicesOpen}
-                      className={`pressable inline-flex items-center gap-1 px-3.5 py-2 text-sm font-medium rounded-lg ${
+                      className={`pressable relative inline-flex items-center gap-1 px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                         active
-                          ? "text-cobalt bg-slate-100"
+                          ? "text-cobalt bg-sky-50/90"
                           : "text-maritime hover:text-cobalt hover:bg-slate-50"
                       }`}
                     >
                       <span>{tLoc(item.label, locale)}</span>
                       <ChevronDown
+                        strokeWidth={1.5}
                         className={`w-3.5 h-3.5 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
                           servicesOpen ? "rotate-180 text-cobalt" : "text-slateink"
                         }`}
@@ -171,15 +169,15 @@ export function SiteHeader({
                     <div
                       data-open={servicesOpen ? "true" : "false"}
                       aria-hidden={!servicesOpen}
-                      className="nav-popover absolute left-0 top-full pt-1.5 w-[360px] z-50"
+                      className="nav-popover absolute left-0 top-full pt-2 w-[360px] z-50"
                     >
-                      <div className="bg-paper border border-rule shadow-xl rounded-xl p-2 divide-y divide-slate-100">
+                      <div className="bg-paper/95 backdrop-blur-md border border-slate-200/80 shadow-[0_20px_50px_rgba(11,31,58,0.14)] rounded-xl p-2 divide-y divide-slate-100">
                         {SERVICES.map((svc) => (
                           <Link
                             key={svc.slug}
                             href={`/services#${svc.anchor}`}
                             onClick={() => setServicesOpen(false)}
-                            className="pressable block px-3 py-2.5 rounded-lg hover:bg-mineral group"
+                            className="pressable block px-3.5 py-2.5 rounded-lg hover:bg-slate-50 group"
                           >
                             <div className="text-sm font-semibold text-maritime group-hover:text-cobalt">
                               {tLoc(svc.shortTitle, locale)}
@@ -199,9 +197,9 @@ export function SiteHeader({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`pressable px-3.5 py-2 text-sm font-medium rounded-lg ${
+                  className={`pressable px-3.5 py-2 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                     active
-                      ? "text-cobalt bg-slate-100"
+                      ? "text-cobalt bg-sky-50/90"
                       : "text-maritime hover:text-cobalt hover:bg-slate-50"
                   }`}
                 >
@@ -211,13 +209,13 @@ export function SiteHeader({
             })}
           </nav>
 
-          {/* Right Controls: Clip-path Language Switcher + Primary Quote CTA */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Right Controls: Language Pill + Primary Quote CTA */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <div
               ref={langContainerRef}
               role="group"
               aria-label="Language switcher"
-              className="relative inline-flex items-center border border-rule rounded-full bg-mineral p-0.5 select-none"
+              className="relative inline-flex items-center border border-slate-200 rounded-full bg-mineral p-0.5 select-none"
             >
               {LOCALES.map((loc, idx) => (
                 <button
@@ -228,7 +226,7 @@ export function SiteHeader({
                   type="button"
                   aria-pressed={locale === loc.code}
                   onClick={() => setLocale(loc.code)}
-                  className="pressable relative z-10 px-2.5 py-1 text-xs font-semibold text-slateink hover:text-maritime rounded-full"
+                  className="pressable relative z-10 px-2.5 py-1 text-xs font-semibold text-slateink hover:text-maritime rounded-full whitespace-nowrap"
                 >
                   {loc.label}
                 </button>
@@ -245,7 +243,7 @@ export function SiteHeader({
                 {LOCALES.map((loc) => (
                   <span
                     key={loc.code}
-                    className="px-2.5 py-1 text-xs font-semibold"
+                    className="px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
                   >
                     {loc.label}
                   </span>
@@ -255,7 +253,7 @@ export function SiteHeader({
 
             <Link
               href="/quote"
-              className="pressable hidden sm:inline-flex items-center px-4 py-2 rounded-full bg-gantry hover:bg-[#943c00] text-white text-sm font-semibold"
+              className="pressable hidden sm:inline-flex items-center px-4 py-2 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-sm whitespace-nowrap shrink-0"
             >
               {locale === "zh" ? "获取报价" : locale === "en" ? "Request Quote" : "Nhận báo giá"}
             </Link>
@@ -265,22 +263,22 @@ export function SiteHeader({
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="pressable lg:hidden w-11 h-11 flex items-center justify-center rounded-lg border border-rule text-maritime hover:bg-mineral"
+              className="pressable lg:hidden w-11 h-11 flex items-center justify-center rounded-lg border border-slate-200 text-maritime hover:bg-mineral"
             >
               {mobileOpen ? (
-                <X className="w-5 h-5" aria-hidden="true" />
+                <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <Menu className="w-5 h-5" aria-hidden="true" />
+                <Menu className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div
-          className="mobile-drawer lg:hidden bg-paper border-t border-rule px-4 py-4 space-y-3 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain"
+          className="mobile-drawer lg:hidden bg-paper border-t border-slate-200 px-4 py-4 space-y-3 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain"
           onKeyDown={(e) => {
             if (e.key === "Escape") setMobileOpen(false);
           }}
@@ -306,15 +304,15 @@ export function SiteHeader({
           <div className="pt-2 grid grid-cols-2 gap-2.5">
             <a
               href={`tel:${telHref}`}
-              className="pressable flex items-center justify-center gap-1.5 py-2.5 rounded-lg border border-rule text-maritime text-sm font-semibold tabular-nums"
+              className="pressable flex items-center justify-center gap-1.5 py-2.5 rounded-lg border border-slate-200 text-maritime text-sm font-semibold tabular-nums"
             >
-              <Phone className="w-4 h-4 text-cobalt" aria-hidden="true" />
+              <Phone className="w-4 h-4 text-cobalt" strokeWidth={1.5} aria-hidden="true" />
               <span>{displayHotline}</span>
             </a>
             <Link
               href="/quote"
               onClick={() => setMobileOpen(false)}
-              className="pressable flex items-center justify-center py-2.5 rounded-full bg-gantry hover:bg-[#943c00] text-white text-sm font-semibold"
+              className="pressable flex items-center justify-center py-2.5 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold"
             >
               {locale === "zh" ? "获取报价" : locale === "en" ? "Request Quote" : "Nhận báo giá"}
             </Link>

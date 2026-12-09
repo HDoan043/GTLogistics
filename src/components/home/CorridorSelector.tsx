@@ -6,6 +6,7 @@ import { MapPin, ArrowUpRight, Truck, Route, Clock } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { RevealFigure } from "@/components/motion/RevealFigure";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
+import { SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { BORDER_GATES, tLoc } from "@/data/site-content";
 
 interface BorderGateOverride {
@@ -22,6 +23,25 @@ interface BorderGateOverride {
     descZh?: string;
   }>;
 }
+
+const GATE_PHOTOS: Record<string, { src: string; alt: string }> = {
+  "mong-cai": {
+    src: "/images/about/viet_china_border_transfer.webp",
+    alt: "Đội xe container GT Logistics điều phối hàng chính ngạch tại Cửa khẩu Quốc tế Móng Cái",
+  },
+  "huu-nghi": {
+    src: "/images/about/fleet_horizontal.jpg",
+    alt: "Đoàn đầu kéo container GT Logistics tại tuyến cửa khẩu Quốc tế Hữu Nghị Lạng Sơn",
+  },
+  "tan-thanh": {
+    src: "/images/about/sitrak_crossborder_truck.webp",
+    alt: "Xe đầu kéo chuyên tuyến nông sản và máy móc tại Cửa khẩu Tân Thanh",
+  },
+  "chi-ma": {
+    src: "/images/services/customs-2.webp",
+    alt: "Nhân sự khai báo hải quan trực tiếp xử lý hồ sơ thông quan tại Cửa khẩu Chi Ma",
+  },
+};
 
 export function CorridorSelector({
   borderGatesData,
@@ -89,31 +109,39 @@ export function CorridorSelector({
   const activeGate = mergedGates.find((g) => g.id === activeId) || mergedGates[0];
   const sectionDesc =
     locale === "zh"
-      ? borderGatesData?.descriptionZh || "常驻现场单证与查验团队根据实时排车情况在芒街与谅山间灵活分流，保证货物当日放行。"
+      ? borderGatesData?.descriptionZh ||
+        "常驻现场单证与查验团队根据实时排车情况在芒街与谅山间灵活分流，保证货物当日放行。"
       : locale === "en"
-      ? borderGatesData?.descriptionEn || "On-site officers in Quang Ninh and Lang Son route trucks dynamically across four gates for same-day clearance."
-      : borderGatesData?.description || "Nhân sự hiện trường thường trực tại Quảng Ninh và Lạng Sơn linh hoạt điều phối luồng xe để giải phóng hàng ngay trong ngày.";
+      ? borderGatesData?.descriptionEn ||
+        "On-site officers in Quang Ninh and Lang Son route trucks dynamically across four gates for same-day clearance."
+      : borderGatesData?.description ||
+        "Nhân sự hiện trường thường trực tại Quảng Ninh và Lạng Sơn linh hoạt điều phối luồng xe để giải phóng hàng ngay trong ngày.";
 
-  const imageSrc =
-    borderGatesData?.image && borderGatesData.image.trim().length > 0
-      ? borderGatesData.image
-      : "/images/about/fleet_horizontal.jpg";
+  const customCmsImage =
+    borderGatesData?.image &&
+    borderGatesData.image.trim().length > 0 &&
+    borderGatesData.image.trim() !== "/images/about/fleet_horizontal.jpg"
+      ? borderGatesData.image.trim()
+      : null;
+
+  const activePhoto = GATE_PHOTOS[activeGate.id] || GATE_PHOTOS["mong-cai"];
+  const imageSrc = customCmsImage || activePhoto.src;
 
   return (
-    <section className="bg-mineral py-16 sm:py-24 border-y border-rule">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-rule">
+    <section className="relative bg-paper py-16 sm:py-24 border-y border-slate-200/80 overflow-x-clip">
+      <SilkRibbonBackdrop flip />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200/80">
           <div className="space-y-2.5 max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-maritime">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-maritime tracking-tight">
               {locale === "zh"
                 ? "北部四大战略陆路口岸现场调度"
                 : locale === "en"
                 ? "Four Northern border gates staffed 24/7"
                 : "Điều phối thông quan tại 4 cửa khẩu trọng điểm phía Bắc"}
             </h2>
-            <p className="text-slateink text-base leading-relaxed">
-              {sectionDesc}
-            </p>
+            <p className="text-slateink text-base leading-relaxed">{sectionDesc}</p>
           </div>
 
           <Link
@@ -127,17 +155,17 @@ export function CorridorSelector({
                 ? "View field stations"
                 : "Xem địa chỉ các điểm trực"}
             </span>
-            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 pt-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-10 items-center">
           {/* Gate Selector Table + Active Dossier */}
           <div className="lg:col-span-6 space-y-5">
             <div
               role="tablist"
               aria-label="Northern border gates"
-              className="grid grid-cols-2 sm:grid-cols-4 border border-rule rounded-xl overflow-hidden bg-paper divide-x divide-y sm:divide-y-0 divide-rule"
+              className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-mineral p-1.5 border border-slate-200/90 rounded-xl shadow-sm"
             >
               {mergedGates.map((gate, idx) => {
                 const selected = gate.id === activeGate.id;
@@ -155,10 +183,10 @@ export function CorridorSelector({
                     aria-controls={`gate-panel-${gate.id}`}
                     onClick={() => selectGate(gate.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`pressable text-left px-3.5 py-3 ${
+                    className={`pressable text-left px-3 py-2.5 rounded-lg transition-all ${
                       selected
-                        ? "bg-maritime text-white"
-                        : "bg-paper text-maritime hover:bg-mineral/70"
+                        ? "bg-maritime text-white shadow-sm"
+                        : "bg-paper text-maritime hover:bg-white/90"
                     }`}
                   >
                     <div
@@ -179,7 +207,7 @@ export function CorridorSelector({
                         : "Chi Ma"}
                     </div>
                     <div
-                      className={`text-[11px] mt-0.5 ${
+                      className={`text-[11px] mt-0.5 truncate ${
                         selected ? "text-slate-300" : "text-slateink"
                       }`}
                     >
@@ -196,20 +224,24 @@ export function CorridorSelector({
               id={`gate-panel-${activeGate.id}`}
               role="tabpanel"
               aria-labelledby={`gate-tab-${activeGate.id}`}
-              className="panel-swap bg-paper border border-rule rounded-xl p-6 sm:p-7 space-y-5 shadow-sm"
+              className="surface-3d-card bg-paper border border-slate-200/90 rounded-2xl p-6 sm:p-7 space-y-5 relative overflow-hidden"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cobalt via-sky-500 to-[#D95B00]"
+              />
+              <div className="flex items-start justify-between gap-4">
                 <div>
-                  <div className="text-xs font-semibold text-gantry">
+                  <span className="text-xs font-semibold text-gantry">
                     {tLoc(activeGate.province, locale)}
-                  </div>
-                  <h3 className="text-xl font-bold text-maritime mt-1">
+                  </span>
+                  <h3 className="font-display text-xl font-bold text-maritime mt-1">
                     {tLoc(activeGate.name, locale)}
                   </h3>
                 </div>
                 <span
                   translate="no"
-                  className="px-3 py-1 rounded-full bg-mineral border border-rule text-xs font-semibold text-maritime tabular-nums"
+                  className="px-3 py-1 rounded-lg bg-mineral border border-slate-200 text-xs font-semibold text-maritime tabular-nums shrink-0"
                 >
                   {activeGate.code}
                 </span>
@@ -219,10 +251,10 @@ export function CorridorSelector({
                 {tLoc(activeGate.summary, locale)}
               </p>
 
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 text-sm">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80 text-sm">
                 <div className="space-y-1">
                   <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <Route className="w-3.5 h-3.5 text-cobalt" aria-hidden="true" />
+                    <Route className="w-3.5 h-3.5 text-cobalt" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "跨境通道" : locale === "en" ? "Cross-border link" : "Tuyến kết nối"}
                     </span>
@@ -234,7 +266,7 @@ export function CorridorSelector({
 
                 <div className="space-y-1">
                   <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <Clock className="w-3.5 h-3.5 text-gantry" aria-hidden="true" />
+                    <Clock className="w-3.5 h-3.5 text-gantry" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "通关时效" : locale === "en" ? "Clearance rhythm" : "Nhịp thông quan"}
                     </span>
@@ -246,7 +278,7 @@ export function CorridorSelector({
 
                 <div className="sm:col-span-2 space-y-1">
                   <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <Truck className="w-3.5 h-3.5 text-cobalt" aria-hidden="true" />
+                    <Truck className="w-3.5 h-3.5 text-cobalt" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "主力货物" : locale === "en" ? "Primary cargo" : "Mặt hàng thế mạnh"}
                     </span>
@@ -258,27 +290,29 @@ export function CorridorSelector({
 
                 <div className="sm:col-span-2 space-y-1">
                   <dt className="flex items-center gap-1.5 text-xs font-semibold text-slateink">
-                    <MapPin className="w-3.5 h-3.5 text-gantry" aria-hidden="true" />
+                    <MapPin className="w-3.5 h-3.5 text-gantry" strokeWidth={1.5} aria-hidden="true" />
                     <span>
                       {locale === "zh" ? "衔接干线" : locale === "en" ? "Expressway corridor" : "Hạ tầng nối tuyến"}
                     </span>
                   </dt>
-                  <dd className="text-slateink">
-                    {tLoc(activeGate.highwayLink, locale)}
-                  </dd>
+                  <dd className="text-slateink">{tLoc(activeGate.highwayLink, locale)}</dd>
                 </div>
               </dl>
             </div>
           </div>
 
-          {/* Real Cross-Border Transfer Photo */}
-          <div className="lg:col-span-6">
+          {/* Layered 3D Border Gate Stage Photo */}
+          <div className="lg:col-span-6 relative lg:py-4">
+            <div
+              aria-hidden="true"
+              className="hidden lg:block absolute -top-3 -right-4 left-8 bottom-4 rounded-2xl bg-blueprint-dots border border-cobalt/20 bg-cobalt/[0.03]"
+            />
             <RevealFigure>
-              <figure className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
+              <figure className="relative z-10 frame-3d-tilt-right bg-paper border-[5px] border-paper rounded-2xl overflow-hidden shadow-[0_24px_60px_-16px_rgba(11,31,58,0.22)]">
                 <div className="relative aspect-[4/3] w-full bg-slate-200">
                   <SafeMediaImage
                     src={imageSrc}
-                    alt="Đội xe đầu kéo container tại cửa khẩu biên giới Việt - Trung"
+                    alt={activePhoto.alt}
                     fill
                     loading="lazy"
                     className="object-cover object-center"
@@ -293,7 +327,7 @@ export function CorridorSelector({
                       ? "Border gate fleet dispatch: official container inspection and direct delivery"
                       : "Đội xe đầu kéo container chính chủ GT Logistics trực chiến điều phối tại cửa khẩu"}
                   </span>
-                  <span className="text-amber-300 font-semibold">24/7</span>
+                  <span className="text-amber-300 font-semibold tabular-nums">24/7</span>
                 </figcaption>
               </figure>
             </RevealFigure>

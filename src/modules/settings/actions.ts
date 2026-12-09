@@ -1,12 +1,26 @@
 "use server";
 
 import { prisma } from "@/lib/db";
+import { requireAdminRole } from "@/lib/auth";
 import { DEFAULT_COMPANY_INFO } from "@/lib/constants";
+import { cachedL1, invalidateL1Tags } from "@/lib/l1-cache";
 import { revalidatePath, unstable_cache, revalidateTag } from "next/cache";
+
+const getCachedSiteSettingRows = unstable_cache(
+  async () => {
+    return prisma.siteSetting.findMany({
+      select: { key: true, value: true },
+    });
+  },
+  ["site-settings-rows"],
+  { revalidate: 300, tags: ["settings"] }
+);
 
 export async function getSiteSettings(): Promise<Record<string, string>> {
   try {
-    const settings = await prisma.siteSetting.findMany();
+    const settings = await cachedL1("settings:all", ["settings"], 120_000, () =>
+      getCachedSiteSettingRows()
+    );
     const result: Record<string, string> = { ...DEFAULT_COMPANY_INFO };
 
     for (const s of settings) {
@@ -22,6 +36,10 @@ export async function getSiteSettings(): Promise<Record<string, string>> {
 export async function updateSiteSettings(
   formData: FormData
 ): Promise<{ success: boolean; message: string }> {
+  const { admin } = await requireAdminRole(["ADMIN"]);
+  if (!admin) {
+    return { success: false, message: "Bạn không có quyền thay đổi cấu hình hệ thống." };
+  }
   try {
     const entries = Array.from(formData.entries());
 
@@ -101,6 +119,7 @@ export async function updateSiteSettings(
       console.warn("Lỗi đồng bộ sang content_contact:", syncErr);
     }
 
+    invalidateL1Tags("settings", "content");
     revalidateTag("settings");
     revalidateTag("content");
     revalidatePath("/", "layout");

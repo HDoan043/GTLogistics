@@ -602,6 +602,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                         src={formData.coverImage}
                         alt="Ảnh bìa xem trước"
                         fill
+                        unoptimized={formData.coverImage.startsWith("/uploads/")}
                         className="object-cover"
                       />
                     </div>
@@ -735,6 +736,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                     src={formData.coverImage}
                     alt="Ảnh bìa bài viết"
                     fill
+                    unoptimized={formData.coverImage.startsWith("/uploads/")}
                     className="object-cover"
                   />
                 ) : (
@@ -744,10 +746,12 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                 )}
               </div>
 
-              {/* Nhập URL ảnh tùy ý */}
+              {/* Nhập URL ảnh tùy ý (hỗ trợ cả URL https:// và đường dẫn nội bộ /uploads/..., /images/...) */}
               <input
-                type="url"
+                type="text"
                 required
+                pattern="^(\/(?!\/)|https?:\/\/).+"
+                title="Nhập đường dẫn ảnh http(s)://... hoặc đường dẫn nội bộ /images/... , /uploads/..."
                 value={formData.coverImage}
                 onChange={(e) =>
                   setFormData({ ...formData, coverImage: e.target.value })

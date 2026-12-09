@@ -37,6 +37,9 @@ export default async function AdminLeadsPage({
   if (!admin) {
     redirect("/admin/login");
   }
+  if (admin.role !== "ADMIN") {
+    redirect("/admin/dashboard");
+  }
 
   const { status } = await searchParams;
   const currentStatus = status || "ALL";

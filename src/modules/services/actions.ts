@@ -1,7 +1,10 @@
 "use server";
 
 import { prisma } from "@/lib/db";
+import { requireAdminRole } from "@/lib/auth";
+import { sanitizeHtml } from "@/lib/security";
 import { SERVICE_CATEGORIES } from "@/lib/constants";
+import { cachedL1, invalidateL1Tags } from "@/lib/l1-cache";
 import { unstable_cache, revalidateTag } from "next/cache";
 
 const OFFICIAL_SERVICE_DETAILS: Record<
@@ -169,11 +172,25 @@ const OFFICIAL_SERVICE_DETAILS: Record<
   },
 };
 
-export async function getServices() {
-  try {
-    const services = await prisma.service.findMany({
+const getCachedRawServices = unstable_cache(
+  async () => {
+    return prisma.service.findMany({
       orderBy: { sortOrder: "asc" },
     });
+  },
+  ["services-list"],
+  { revalidate: 300, tags: ["services"] }
+);
+
+export async function getServices() {
+  try {
+    return await cachedL1("services:list", ["services"], 120_000, async () => {
+      const rawServices = await getCachedRawServices();
+      const services = rawServices.map((s) => ({
+        ...s,
+        createdAt: new Date(s.createdAt),
+        updatedAt: new Date(s.updatedAt),
+      }));
 
     const validSlugs = new Set(SERVICE_CATEGORIES.map((s) => s.slug));
     const validDbServices = services.filter((s) => validSlugs.has(s.slug));
@@ -214,6 +231,7 @@ export async function getServices() {
         createdAt: match?.createdAt || new Date(),
         updatedAt: match?.updatedAt || new Date(),
       };
+    });
     });
   } catch (error) {
     console.error("Lỗi lấy danh sách dịch vụ:", error);
@@ -292,12 +310,23 @@ export async function updateServiceContent(
     fullContentZh?: string;
   }
 ) {
+  const { admin } = await requireAdminRole(["ADMIN", "EDITOR"]);
+  if (!admin) {
+    return { success: false, message: "Bạn cần đăng nhập quản trị để cập nhật dịch vụ." };
+  }
   try {
     const { revalidatePath } = await import("next/cache");
+    const sanitizedData = {
+      ...data,
+      ...(data.fullContent !== undefined ? { fullContent: sanitizeHtml(data.fullContent) } : {}),
+      ...(data.fullContentEn !== undefined ? { fullContentEn: sanitizeHtml(data.fullContentEn) } : {}),
+      ...(data.fullContentZh !== undefined ? { fullContentZh: sanitizeHtml(data.fullContentZh) } : {}),
+    };
     const updated = await prisma.service.update({
       where: { slug },
-      data,
+      data: sanitizedData,
     });
+    invalidateL1Tags("services");
     revalidateTag("services");
     revalidatePath("/", "layout");
     revalidatePath("/services");

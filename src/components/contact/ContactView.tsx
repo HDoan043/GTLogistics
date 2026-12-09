@@ -3,9 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, Mail, Building2, FileText, UserCheck, MapPin } from "lucide-react";
+import { Phone, Mail, Building2, FileText, UserCheck, MapPin, FileDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { COMPANY_INFO, OFFICE_STATIONS, tLoc, cleanTel } from "@/data/site-content";
+import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { QuoteFormPanel } from "@/components/quote/QuoteFormPanel";
 
 interface ContactViewProps {
@@ -77,21 +78,26 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
 
   return (
     <div className="flex flex-col">
-      {/* Header + Quick Dispatch Bar */}
-      <section className="bg-mineral py-12 sm:py-16 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="space-y-4 max-w-3xl">
-            <nav aria-label="Breadcrumb" className="text-xs text-slateink flex items-center gap-2">
-              <Link href="/" className="hover:text-cobalt">
-                {locale === "zh" ? "首页" : locale === "en" ? "Home" : "Trang chủ"}
-              </Link>
-              <span>/</span>
-              <span className="text-maritime font-semibold">
-                {locale === "zh" ? "联系方式" : locale === "en" ? "Contact" : "Liên hệ"}
-              </span>
-            </nav>
+      {/* 1. MARITIME NAVY HERO + OCEAN WAVE */}
+      <section className="relative bg-[#061C3B] text-white pt-10 pb-28 sm:pt-16 sm:pb-36 overflow-x-clip">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(0,91,158,0.28),_transparent_62%)]"
+        />
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-maritime leading-[1.1]">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <nav aria-label="Breadcrumb" className="text-xs text-slate-300 flex items-center gap-2">
+            <Link href="/" className="hover:text-white transition-colors">
+              {locale === "zh" ? "首页" : locale === "en" ? "Home" : "Trang chủ"}
+            </Link>
+            <span>/</span>
+            <span className="text-amber-300 font-semibold">
+              {locale === "zh" ? "联系方式" : locale === "en" ? "Contact" : "Liên hệ"}
+            </span>
+          </nav>
+
+          <div className="space-y-3 max-w-3xl">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
               {locale === "zh"
                 ? "企业法人资质与口岸现场驻点"
                 : locale === "en"
@@ -99,7 +105,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
                 : "Thông tin pháp nhân và hệ thống điểm trực"}
             </h1>
 
-            <p className="text-base text-slateink leading-relaxed max-w-[62ch]">
+            <p className="text-base sm:text-lg text-slate-200/95 leading-relaxed max-w-[62ch]">
               {locale === "zh"
                 ? "直连芒街北仑二桥总指挥部、谅山口岸现场站、海防亭武港办事处及姑苏岛海运码头。"
                 : locale === "en"
@@ -107,134 +113,165 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
                 : "Kết nối trực tiếp trụ sở Cửa khẩu Bắc Luân 2 Móng Cái, các điểm trực Lạng Sơn, cụm cảng Hải Phòng và đầu mối Cô Tô."}
             </p>
           </div>
+        </div>
 
-          {/* Direct Contact Summary Bar */}
-          <div className="bg-maritime text-white p-6 sm:p-7 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 md:divide-x md:divide-white/15">
+        <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" />
+      </section>
+
+      {/* 2. FLOATING DIRECT CONTACT BAR + CORPORATE LEGAL DOSSIER */}
+      <section className="bg-paper pb-16 sm:pb-20 border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Elevated Direct Contact Summary Bar */}
+          <div className="-mt-8 sm:-mt-10 relative z-20 bg-maritime text-white p-6 sm:p-7 rounded-2xl shadow-[0_24px_56px_-14px_rgba(11,31,58,0.38)] border border-white/15 grid grid-cols-1 md:grid-cols-3 gap-6 md:divide-x md:divide-white/15 items-center">
             <div className="flex items-start gap-3.5">
-              <Phone className="w-5 h-5 text-amber-400 shrink-0 mt-1" aria-hidden="true" />
+              <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                <Phone className="w-5 h-5 text-amber-400" strokeWidth={1.5} aria-hidden="true" />
+              </span>
               <div>
                 <div className="text-xs text-slate-300">
                   {locale === "zh" ? "24/7 调度热线" : locale === "en" ? "24/7 Hotline" : "Hotline điều vận 24/7"}
                 </div>
                 <a
                   href={`tel:${telHref}`}
-                  className="text-2xl font-extrabold text-white hover:text-amber-300 transition-colors tabular-nums"
+                  className="text-xl sm:text-2xl font-extrabold text-white hover:text-amber-300 transition-colors tabular-nums"
                 >
                   {displayHotline}
                 </a>
               </div>
             </div>
 
-            <div className="md:pl-8 flex items-start gap-3.5">
-              <Mail className="w-5 h-5 text-sky-300 shrink-0 mt-1" aria-hidden="true" />
+            <div className="md:pl-6 flex items-start gap-3.5">
+              <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                <Mail className="w-5 h-5 text-sky-300" strokeWidth={1.5} aria-hidden="true" />
+              </span>
               <div className="min-w-0">
                 <div className="text-xs text-slate-300">
                   {locale === "zh" ? "官方单证邮箱" : locale === "en" ? "Official Email" : "Email tiếp nhận chứng từ"}
                 </div>
                 <a
                   href={`mailto:${displayEmail}`}
-                  className="text-lg sm:text-xl font-bold text-white hover:text-amber-300 transition-colors break-all"
+                  className="text-base sm:text-lg font-bold text-white hover:text-amber-300 transition-colors break-all"
                 >
                   {displayEmail}
                 </a>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Corporate Legal Ledger */}
-      <section className="bg-paper py-14 sm:py-16 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-maritime">
-            {locale === "zh"
-              ? "工商注册与法人信息"
-              : locale === "en"
-              ? "Legal Entity Details"
-              : "Hồ sơ pháp nhân doanh nghiệp"}
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 border-y border-rule divide-y md:divide-y-0 md:divide-x divide-rule">
-            <div className="p-6 space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
-                <Building2 className="w-4 h-4 text-gantry" aria-hidden="true" />
-                <span>{locale === "zh" ? "企业全称" : locale === "en" ? "Company name" : "Tên doanh nghiệp"}</span>
-              </div>
-              <div translate="no" className="text-base sm:text-lg font-bold text-maritime">
-                {displayCompany}
-              </div>
-              <p className="text-xs text-slateink">
-                {locale === "zh"
-                  ? "广宁省计划与投资厅依法核准设立"
-                  : locale === "en"
-                  ? "Licensed by Quang Ninh Department of Planning & Investment"
-                  : "Cấp phép bởi Sở KH&ĐT Tỉnh Quảng Ninh"}
-              </p>
-            </div>
-
-            <div className="p-6 space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
-                <FileText className="w-4 h-4 text-gantry" aria-hidden="true" />
-                <span>{locale === "zh" ? "企业税号 (MST)" : locale === "en" ? "Tax ID (MST)" : "Mã số thuế"}</span>
-              </div>
-              <div translate="no" className="text-xl font-extrabold text-maritime tabular-nums">
-                {displayTaxCode}
-              </div>
-              <p className="text-xs text-slateink">
-                {locale === "zh"
-                  ? "100% 正贸海关申报与增值税发票合规"
-                  : locale === "en"
-                  ? "100% official customs clearance and VAT billing"
-                  : "Đầy đủ hóa đơn GTGT và chứng từ thông quan chính ngạch"}
-              </p>
-            </div>
-
-            <div className="p-6 space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
-                <UserCheck className="w-4 h-4 text-gantry" aria-hidden="true" />
+            <div className="md:pl-6 flex md:justify-end">
+              <a
+                href="/api/company-profile/pdf?download=1"
+                download="Hồ sơ năng lực Logistics GT.pdf"
+                className="pressable w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-sm transition-colors"
+              >
+                <FileDown className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span>
-                  {locale === "zh" ? "法定代表人" : locale === "en" ? "Legal representative" : "Đại diện pháp luật"}
+                  {locale === "zh"
+                    ? "下载企业能力手册 (PDF)"
+                    : locale === "en"
+                    ? "Company Profile (PDF)"
+                    : "Hồ sơ năng lực (PDF)"}
                 </span>
+              </a>
+            </div>
+          </div>
+
+          {/* Corporate Legal Ledger Cards */}
+          <div className="space-y-6">
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-maritime tracking-tight">
+              {locale === "zh"
+                ? "工商注册与法人信息"
+                : locale === "en"
+                ? "Legal Entity Details"
+                : "Hồ sơ pháp nhân doanh nghiệp"}
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-2 relative overflow-hidden">
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-cobalt" />
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt pt-1">
+                  <Building2 className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
+                  <span>{locale === "zh" ? "企业全称" : locale === "en" ? "Company name" : "Tên doanh nghiệp"}</span>
+                </div>
+                <div translate="no" className="text-base sm:text-lg font-bold text-maritime">
+                  {displayCompany}
+                </div>
+                <p className="text-xs text-slateink">
+                  {locale === "zh"
+                    ? "广宁省计划与投资厅依法核准设立"
+                    : locale === "en"
+                    ? "Licensed by Quang Ninh Department of Planning & Investment"
+                    : "Cấp phép bởi Sở KH&ĐT Tỉnh Quảng Ninh"}
+                </p>
               </div>
-              <div className="text-lg font-bold text-maritime">{displayRep}</div>
-              <p className="text-xs text-slateink">
-                {locale === "zh"
-                  ? "执行董事 / 总经理"
-                  : locale === "en"
-                  ? "Managing Director"
-                  : "Giám đốc điều hành"}
-              </p>
+
+              <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-2 relative overflow-hidden">
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#D95B00]" />
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt pt-1">
+                  <FileText className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
+                  <span>{locale === "zh" ? "企业税号 (MST)" : locale === "en" ? "Tax ID (MST)" : "Mã số thuế"}</span>
+                </div>
+                <div translate="no" className="text-xl font-extrabold text-maritime tabular-nums">
+                  {displayTaxCode}
+                </div>
+                <p className="text-xs text-slateink">
+                  {locale === "zh"
+                    ? "100% 正贸海关申报与增值税发票合规"
+                    : locale === "en"
+                    ? "100% official customs clearance and VAT billing"
+                    : "Đầy đủ hóa đơn GTGT và chứng từ thông quan chính ngạch"}
+                </p>
+              </div>
+
+              <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-2 relative overflow-hidden">
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-maritime" />
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt pt-1">
+                  <UserCheck className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
+                  <span>
+                    {locale === "zh" ? "法定代表人" : locale === "en" ? "Legal representative" : "Đại diện pháp luật"}
+                  </span>
+                </div>
+                <div className="text-lg font-bold text-maritime">{displayRep}</div>
+                <p className="text-xs text-slateink">
+                  {locale === "zh"
+                    ? "执行董事 / 总经理"
+                    : locale === "en"
+                    ? "Managing Director"
+                    : "Giám đốc điều hành"}
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Station Network + Office Photography */}
-      <section className="bg-mineral py-16 sm:py-20 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* 2 Office & Station Photos Overlapping Corner-to-Corner */}
-            <div className="lg:col-span-5">
-              <div className="relative pb-6 pr-4 sm:pb-12 sm:pr-6">
-                <div className="relative w-[88%] aspect-[4/3] rounded-xl overflow-hidden border border-rule bg-paper shadow-md z-0">
-                  <Image
-                    src="/images/vietphuc/gt_brand_wall_illuminated.webp"
-                    alt="Biển hiệu văn phòng Công ty TNHH Logistics GT tại Móng Cái"
-                    fill
-                    loading="lazy"
-                    className="object-cover object-[50%_50%]"
-                    sizes="(max-width: 1024px) 88vw, 38vw"
-                  />
-                </div>
+      {/* 3. STATION NETWORK + OFFICE PHOTOGRAPHY (Boardroom Back + GT Brand Wall Front Uncovered) */}
+      <section className="relative bg-mineral py-16 sm:py-24 border-b border-slate-200/80 overflow-x-clip">
+        <SilkRibbonBackdrop flip />
 
-                <div className="relative sm:absolute sm:bottom-0 sm:right-0 -mt-10 sm:mt-0 ml-auto w-[64%] sm:w-[66%] aspect-[4/3] rounded-xl border-[5px] border-white bg-paper shadow-[0_22px_50px_rgba(6,19,38,0.28)] overflow-hidden z-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Corner-overlapping 2 real office photos: boardroom back + illuminated GT wall front caption-free */}
+            <div className="lg:col-span-5">
+              <div className="relative pb-10 pr-4 sm:pb-14 sm:pr-6">
+                <div className="frame-3d-tilt-left relative w-[88%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-paper shadow-[0_20px_50px_-14px_rgba(11,31,58,0.2)] z-0">
                   <Image
                     src="/images/vietphuc/boardroom_conference.webp"
                     alt="Phòng họp điều hành nghiệp vụ xuất nhập khẩu Logistics GT"
                     fill
                     loading="lazy"
                     className="object-cover object-center"
-                    sizes="(max-width: 1024px) 64vw, 28vw"
+                    sizes="(max-width: 1024px) 88vw, 38vw"
+                  />
+                </div>
+
+                <div className="relative sm:absolute sm:bottom-0 sm:right-0 -mt-12 sm:mt-0 ml-auto w-[68%] aspect-[4/3] rounded-2xl border-[5px] border-white bg-paper shadow-[0_24px_56px_rgba(6,19,38,0.28)] overflow-hidden z-10">
+                  <Image
+                    src="/images/vietphuc/gt_brand_wall_illuminated.webp"
+                    alt="Biển hiệu văn phòng Công ty TNHH Logistics GT tại Móng Cái"
+                    fill
+                    loading="lazy"
+                    className="object-cover object-center"
+                    sizes="(max-width: 1024px) 68vw, 28vw"
                   />
                 </div>
               </div>
@@ -243,7 +280,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
             {/* Interactive 4-Station Directory */}
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-2">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
                   {locale === "zh"
                     ? "办公网点与口岸现场工作站"
                     : locale === "en"
@@ -259,7 +296,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
                 </p>
               </div>
 
-              <div className="divide-y divide-rule border border-rule rounded-xl overflow-hidden bg-paper shadow-sm">
+              <div className="surface-3d-card divide-y divide-slate-200/80 border border-slate-200/90 rounded-2xl overflow-hidden bg-paper">
                 {stations.map((station) => {
                   const active = station.id === selectedStation.id;
                   return (
@@ -268,7 +305,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleSelectStation(station.id)}
-                      className={`pressable w-full text-left p-5 flex flex-col sm:flex-row sm:items-center gap-4 ${
+                      className={`pressable w-full text-left p-5 flex flex-col sm:flex-row sm:items-center gap-4 transition-colors ${
                         active
                           ? "bg-maritime text-white"
                           : "bg-paper text-maritime hover:bg-mineral/70"
@@ -278,8 +315,9 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
                         <div className="flex items-center gap-2">
                           <MapPin
                             className={`w-4 h-4 shrink-0 ${
-                              active ? "text-amber-400" : "text-gantry"
+                              active ? "text-amber-400" : "text-[#D95B00]"
                             }`}
+                            strokeWidth={1.5}
                             aria-hidden="true"
                           />
                           <span translate="no" className="font-bold text-base">
@@ -318,7 +356,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
 
               <div
                 key={selectedStation.id}
-                className="panel-swap border-t-2 border-cobalt pt-4 text-sm text-maritime flex flex-wrap items-center justify-between gap-3"
+                className="panel-swap surface-3d-card rounded-xl bg-paper border border-slate-200/90 border-l-4 border-l-cobalt p-4 text-sm text-maritime flex flex-wrap items-center justify-between gap-3"
               >
                 <div>
                   <span translate="no" className="font-bold">
@@ -338,7 +376,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
         </div>
       </section>
 
-      {/* Embedded Quote Dispatch Panel */}
+      {/* 4. EMBEDDED QUOTE DISPATCH PANEL */}
       <section className="bg-paper py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <QuoteFormPanel hotline={displayHotline} taxCode={displayTaxCode} />

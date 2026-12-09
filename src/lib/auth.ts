@@ -1,21 +1,38 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies, headers } from "next/headers";
+import { prisma } from "@/lib/db";
 
 export const FALLBACK_JWT_SECRET = "gt-logistics-enterprise-secure-jwt-token-key-2026";
 
-const SECRET_KEY = new TextEncoder().encode(
-  process.env.JWT_SECRET || FALLBACK_JWT_SECRET
-);
-
 export const COOKIE_NAME = "gt_admin_session";
 export const LEGACY_COOKIE_NAME = "htc_admin_session";
+
+export type AdminRole = "ADMIN" | "EDITOR";
 
 export interface AdminSession {
   userId: string;
   email: string;
   fullName: string;
   role: string;
+}
+
+/**
+ * Trả về khóa bí mật ký/xác thực JWT.
+ * Trong môi trường production runtime, bắt buộc phải cấu hình JWT_SECRET (không chấp nhận fallback cứng).
+ */
+export function getJwtSecretKey(): Uint8Array | null {
+  const envSecret = process.env.JWT_SECRET?.trim();
+  if (envSecret) {
+    return new TextEncoder().encode(envSecret);
+  }
+  const isProdRuntime =
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PHASE !== "phase-production-build";
+  if (isProdRuntime) {
+    return null;
+  }
+  return new TextEncoder().encode(FALLBACK_JWT_SECRET);
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -27,11 +44,16 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 }
 
 export async function createSession(session: AdminSession): Promise<string> {
+  const secretKey = getJwtSecretKey();
+  if (!secretKey) {
+    throw new Error("JWT_SECRET environment variable is required in production.");
+  }
+
   const token = await new SignJWT({ ...session })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(SECRET_KEY);
+    .sign(secretKey);
 
   let isSecure = false;
   try {
@@ -60,8 +82,10 @@ export async function createSession(session: AdminSession): Promise<string> {
 }
 
 export async function verifySession(token: string): Promise<AdminSession | null> {
+  const secretKey = getJwtSecretKey();
+  if (!secretKey) return null;
   try {
-    const { payload } = await jwtVerify(token, SECRET_KEY);
+    const { payload } = await jwtVerify(token, secretKey);
     return payload as unknown as AdminSession;
   } catch (err) {
     console.error("Lỗi xác thực JWT Session:", err);
@@ -73,7 +97,41 @@ export async function getCurrentAdmin(): Promise<AdminSession | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value || cookieStore.get(LEGACY_COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifySession(token);
+  const session = await verifySession(token);
+  if (!session?.userId) return null;
+
+  try {
+    const user = await prisma.adminUser.findUnique({
+      where: { id: session.userId },
+      select: { id: true, email: true, fullName: true, role: true },
+    });
+    if (!user) return null;
+    return {
+      userId: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: user.role,
+    };
+  } catch (err) {
+    console.error("Lỗi đối chiếu phiên quản trị với DB:", err);
+    return null;
+  }
+}
+
+/**
+ * Kiểm tra xác thực và phân quyền RBAC thống nhất cho API routes và Server Actions.
+ */
+export async function requireAdminRole(
+  allowedRoles: readonly AdminRole[] = ["ADMIN", "EDITOR"]
+): Promise<{ admin: AdminSession | null; errorStatus: 401 | 403 | null }> {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return { admin: null, errorStatus: 401 };
+  }
+  if (!allowedRoles.includes(admin.role as AdminRole)) {
+    return { admin: null, errorStatus: 403 };
+  }
+  return { admin, errorStatus: null };
 }
 
 export async function deleteSession(): Promise<void> {

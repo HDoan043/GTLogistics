@@ -7,6 +7,7 @@ import { ArrowUpRight, Phone, Building2, CheckCircle2, Compass, Target, FileDown
 import { useLanguage } from "@/lib/i18n/context";
 import { RevealFigure } from "@/components/motion/RevealFigure";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
+import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { COMPANY_INFO, ECOSYSTEM_UNITS, tLoc, cleanTel } from "@/data/site-content";
 import { DEFAULT_ABOUT_CONTENT } from "@/modules/content/constants";
 
@@ -147,24 +148,34 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
       : aboutData?.visionMission?.mission ||
         "Đơn giản hóa mọi thủ tục hải quan phức tạp, cung cấp năng lực vận tải mạnh mẽ cho các mặt hàng đặc thù và công trình biển đảo, giúp đối tác tối ưu chi phí.";
 
+  const partnersList: Array<{ name: string; category?: string; logo?: string }> =
+    Array.isArray(aboutData?.partners) && aboutData.partners.some((p: any) => p?.logo)
+      ? aboutData.partners
+      : DEFAULT_ABOUT_CONTENT.partners;
+
   return (
     <div className="flex flex-col">
-      {/* Page Header */}
-      <section className="bg-mineral py-12 sm:py-16 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      {/* 1. HERO BAND (Maritime Navy + Layered 3D Frame + Dual Ocean Wave) */}
+      <section className="relative bg-[#061C3B] text-white pt-10 pb-28 sm:pt-16 sm:pb-36 overflow-x-clip">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(0,91,158,0.28),_transparent_62%)]"
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-5">
-              <nav aria-label="Breadcrumb" className="text-xs text-slateink flex items-center gap-2">
-                <Link href="/" className="hover:text-cobalt">
+              <nav aria-label="Breadcrumb" className="text-xs text-slate-300 flex items-center gap-2">
+                <Link href="/" className="hover:text-white transition-colors">
                   {locale === "zh" ? "首页" : locale === "en" ? "Home" : "Trang chủ"}
                 </Link>
                 <span>/</span>
-                <span className="text-maritime font-semibold">
+                <span className="text-amber-300 font-semibold">
                   {locale === "zh" ? "关于我们" : locale === "en" ? "Company Profile" : "Giới thiệu"}
                 </span>
               </nav>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-maritime leading-[1.1]">
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
                 {locale === "zh"
                   ? "GT 物流：陆海一体化的中越跨境供应链体系"
                   : locale === "en"
@@ -172,7 +183,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                   : "Hồ sơ năng lực tiếp vận biên mậu Việt – Trung và biển đảo Cô Tô"}
               </h1>
 
-              <p className="text-base text-slateink leading-relaxed max-w-[60ch]">
+              <p className="text-base text-slate-200/95 leading-relaxed max-w-[60ch]">
                 {locale === "zh"
                   ? "总部坐落于芒街北仑二桥口岸 Vinhomes Golden Avenue DLTC 39-41 号，统筹跨境报关、50 辆集装箱车队与姑苏岛海运航线。"
                   : locale === "en"
@@ -181,29 +192,29 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                     "Với trụ sở đặt ngay cửa ngõ Bắc Luân 2 (TP. Móng Cái), Công ty TNHH Logistics GT kết nối khép kín từ thủ tục hải quan, đội 50 đầu kéo container tới tuyến tàu sà lan đảo Cô Tô."}
               </p>
 
-              <div className="pt-1 flex flex-wrap items-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
                   href="/quote"
-                  className="pressable group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-gantry hover:bg-[#943c00] text-white text-sm font-semibold"
+                  className="pressable group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-lg shadow-amber-950/35 transition-colors"
                 >
                   <span>
                     {locale === "zh" ? "获取运费方案" : locale === "en" ? "Request freight quote" : "Yêu cầu báo giá"}
                   </span>
-                  <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" aria-hidden="true" />
+                  <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
                 </Link>
                 <a
                   href={`tel:${telHref}`}
-                  className="pressable inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-maritime bg-paper text-maritime hover:bg-maritime hover:text-white text-sm font-semibold tabular-nums"
+                  className="pressable inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-sm font-semibold tabular-nums transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-gantry" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-amber-300" strokeWidth={1.5} aria-hidden="true" />
                   <span>{displayHotline}</span>
                 </a>
                 <a
                   href="/api/company-profile/pdf?download=1"
                   download="Hồ sơ năng lực Logistics GT.pdf"
-                  className="pressable inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-cobalt bg-paper text-cobalt hover:bg-cobalt hover:text-white text-sm font-semibold"
+                  className="pressable inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-sky-300/35 bg-cobalt/25 hover:bg-cobalt/45 text-white text-sm font-semibold transition-colors"
                 >
-                  <FileDown className="w-4 h-4" aria-hidden="true" />
+                  <FileDown className="w-4 h-4 text-sky-300" strokeWidth={1.5} aria-hidden="true" />
                   <span>
                     {locale === "zh"
                       ? "下载企业能力手册 (PDF)"
@@ -215,9 +226,13 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="bg-paper border border-rule rounded-xl overflow-hidden shadow-sm">
-                <div className="relative aspect-[16/10] w-full bg-slate-200">
+            <div className="lg:col-span-6 relative lg:py-2">
+              <div
+                aria-hidden="true"
+                className="hidden lg:block absolute -top-3 -right-3 left-8 bottom-3 rounded-2xl bg-blueprint-dots-dark border border-white/15 bg-white/[0.03]"
+              />
+              <div className="relative z-10 frame-3d-tilt-right bg-slate-900 border-[4px] border-white/85 rounded-2xl overflow-hidden shadow-[0_28px_64px_-16px_rgba(3,10,22,0.75)]">
+                <div className="relative aspect-[16/10] w-full">
                   <SafeMediaImage
                     src={storyImage}
                     alt="Không gian văn phòng điều hành Công ty TNHH Logistics GT tại Móng Cái"
@@ -231,16 +246,20 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
             </div>
           </div>
         </div>
+
+        <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" />
       </section>
 
-      {/* 2. Về Công ty TNHH Logistics GT (Photos Left 4:3 + 1:1 overlapping + Narrative Right — matches Root layout) */}
-      <section className="bg-paper py-16 sm:py-20 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      {/* 2. VỀ CÔNG TY TNHH LOGISTICS GT (Asymmetric 4:3 + 1:1 Layered Frame) */}
+      <section className="relative bg-paper py-16 sm:py-24 overflow-x-clip">
+        <SilkRibbonBackdrop />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6 lg:order-1">
               <RevealFigure>
                 <div className="relative pb-6 pr-6 sm:pb-8 sm:pr-8">
-                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-rule bg-mineral shadow-md">
+                  <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-slate-200 bg-mineral shadow-[0_22px_52px_-16px_rgba(11,31,58,0.18)]">
                     <Image
                       src={heritageBaseImage}
                       alt={heritageBaseAlt}
@@ -251,7 +270,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                     />
                   </div>
 
-                  <div className="relative sm:absolute sm:-bottom-6 sm:-right-6 mt-4 sm:mt-0 w-40 sm:w-48 lg:w-52 aspect-square rounded-xl border-[6px] border-white shadow-[0_24px_60px_rgba(6,19,38,0.26)] overflow-hidden bg-maritime z-10 ml-auto">
+                  <div className="relative sm:absolute sm:-bottom-6 sm:-right-6 mt-4 sm:mt-0 w-40 sm:w-48 lg:w-52 aspect-square rounded-2xl border-[6px] border-white shadow-[0_24px_60px_rgba(6,19,38,0.24)] overflow-hidden bg-maritime z-10 ml-auto">
                     <Image
                       src="/images/vietphuc/customs_document_review.webp"
                       alt="Đội ngũ chuyên viên kiểm tra hồ sơ chứng từ xuất nhập khẩu"
@@ -266,7 +285,7 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
             </div>
 
             <div className="lg:col-span-6 lg:order-2 space-y-5">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
                 {locale === "zh"
                   ? "关于 GT 物流有限责任公司"
                   : locale === "en"
@@ -288,13 +307,15 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
                   : "Từ trụ sở ngay cổng Cửa khẩu Bắc Luân 2 kết hợp các điểm trực tại Hữu Nghị, Tân Thanh, Chi Ma cùng năng lực 50 đầu kéo container và đội tàu sà lan Cô Tô, chúng tôi cung cấp dòng chảy vận chuyển thông suốt từ biên giới tới tận hải đảo."}
               </p>
 
-              <div className="pt-4 border-t border-rule flex items-start gap-3 text-sm text-maritime">
-                <Building2 className="w-5 h-5 text-cobalt shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="surface-3d-card rounded-2xl bg-mineral/80 border border-slate-200/85 p-5 flex items-start gap-3.5 text-sm text-maritime">
+                <span className="w-10 h-10 rounded-xl bg-paper border border-slate-200 flex items-center justify-center shrink-0 text-cobalt">
+                  <Building2 className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+                </span>
                 <div>
                   <div className="font-bold">
                     {locale === "zh" ? "注册总部地址" : locale === "en" ? "Registered Headquarters" : "Trụ sở chính"}
                   </div>
-                  <div className="text-slateink mt-0.5">{displayHq}</div>
+                  <div className="text-slateink mt-0.5 leading-relaxed">{displayHq}</div>
                 </div>
               </div>
             </div>
@@ -302,89 +323,99 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
         </div>
       </section>
 
-      {/* 3. DEDICATED SECTION: TẦM NHÌN & SỨ MỆNH (Template layout: diagonal corner-overlapping dark landscape cards + opposite copy) */}
-      <section className="bg-mineral py-16 sm:py-20 border-b border-rule">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="max-w-2xl space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
-              {locale === "zh"
-                ? "企业愿景与使命"
-                : locale === "en"
-                ? "Vision & Mission"
-                : "Tầm nhìn & Sứ mệnh"}
-            </h2>
-            <p className="text-sm sm:text-base text-slateink">
-              {locale === "zh"
-                ? "凝聚中越口岸通关专长与海陆自有运力，持续提升跨境供应链效率。"
-                : locale === "en"
-                ? "Guided by long-term investment in owned transport capacity and transparent border compliance."
-                : "Định hướng phát triển dài hạn gắn liền với năng lực vận tải sở hữu trực tiếp và tuân thủ chính ngạch."}
-            </p>
+      {/* 3. TẦM NHÌN & SỨ MỆNH (Soft Diagonal Corner-Overlapping Dark Photo Cards + Elevated Dossiers) */}
+      <section className="relative bg-mineral py-16 sm:py-24 border-y border-slate-200/80 overflow-x-clip">
+        <SilkRibbonBackdrop flip />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl space-y-2">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
+                {locale === "zh"
+                  ? "企业愿景与使命"
+                  : locale === "en"
+                  ? "Vision & Mission"
+                  : "Tầm nhìn & Sứ mệnh"}
+              </h2>
+              <p className="text-sm sm:text-base text-slateink">
+                {locale === "zh"
+                  ? "凝聚中越口岸通关专长与海陆自有运力，持续提升跨境供应链效率。"
+                  : locale === "en"
+                  ? "Guided by long-term investment in owned transport capacity and transparent border compliance."
+                  : "Định hướng phát triển dài hạn gắn liền với năng lực vận tải sở hữu trực tiếp và tuân thủ chính ngạch."}
+              </p>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-y-0 items-center">
-            {/* Top-Left: Landscape Card with Photo Background + Dark Scrim + Title "Tầm nhìn" */}
+            {/* Top-Left: Vision Visual Card */}
             <div className="lg:col-span-6 order-1 lg:order-1 relative z-0">
-              <div className="relative h-[200px] sm:h-[235px] w-full rounded-xl overflow-hidden border border-slate-700/30 shadow-lg bg-maritime">
+              <div className="relative h-[220px] sm:h-[250px] w-full rounded-2xl overflow-hidden border border-white/25 shadow-[0_22px_52px_-16px_rgba(11,31,58,0.28)] bg-maritime">
                 <Image
-                  src="/images/vietphuc/boardroom_conference.webp"
+                  src="/images/about/fleet_horizontal.jpg"
                   alt="Tầm nhìn Công ty TNHH Logistics GT"
                   fill
+                  loading="lazy"
                   className="object-cover object-center"
                   sizes="(max-width: 1024px) 100vw, 48vw"
                 />
-                <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/70" />
+                <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/75" />
                 <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between text-white">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-amber-300">
-                    <Compass className="w-4 h-4" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300">
+                    <Compass className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>01</span>
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                     {locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}
                   </h3>
                 </div>
               </div>
             </div>
 
-            {/* Top-Right: Nội dung 1 (explicitly titled "Tầm nhìn") */}
-            <div className="lg:col-span-6 order-2 lg:order-2 lg:pl-12 lg:pb-8 flex flex-col justify-center space-y-2.5">
-              <div className="inline-flex items-center gap-2 text-sm font-extrabold text-cobalt">
-                <Compass className="w-4 h-4 text-gantry" aria-hidden="true" />
-                <span>{locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}</span>
+            {/* Top-Right: Vision Copy Card */}
+            <div className="lg:col-span-6 order-2 lg:order-2 lg:pl-10 lg:pb-8 flex flex-col justify-center">
+              <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 sm:p-8 space-y-3 border-l-4 border-l-[#D95B00]">
+                <div className="inline-flex items-center gap-2 text-sm font-bold text-cobalt">
+                  <Compass className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
+                  <span>{locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}</span>
+                </div>
+                <p className="text-base sm:text-lg text-maritime font-medium leading-relaxed">
+                  {visionText}
+                </p>
               </div>
-              <p className="text-base text-maritime font-medium leading-relaxed border-l-4 border-gantry pl-4 max-w-[54ch]">
-                {visionText}
-              </p>
             </div>
 
-            {/* Bottom-Left: Nội dung 2 (explicitly titled "Sứ mệnh") */}
-            <div className="lg:col-span-6 order-4 lg:order-3 lg:pr-12 lg:pt-8 flex flex-col justify-center space-y-2.5">
-              <div className="inline-flex items-center gap-2 text-sm font-extrabold text-cobalt">
-                <Target className="w-4 h-4 text-gantry" aria-hidden="true" />
-                <span>{locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}</span>
+            {/* Bottom-Left: Mission Copy Card */}
+            <div className="lg:col-span-6 order-4 lg:order-3 lg:pr-10 lg:pt-8 flex flex-col justify-center">
+              <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 sm:p-8 space-y-3 border-l-4 border-l-cobalt">
+                <div className="inline-flex items-center gap-2 text-sm font-bold text-cobalt">
+                  <Target className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
+                  <span>{locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}</span>
+                </div>
+                <p className="text-base sm:text-lg text-maritime font-medium leading-relaxed">
+                  {missionText}
+                </p>
               </div>
-              <p className="text-base text-maritime font-medium leading-relaxed border-l-4 border-cobalt pl-4 max-w-[54ch]">
-                {missionText}
-              </p>
             </div>
 
-            {/* Bottom-Right: Landscape Card overlapping bottom-right corner of Top-Left Card + Dark Scrim + Title "Sứ mệnh" */}
+            {/* Bottom-Right: Corner-Overlapping Mission Visual Card */}
             <div className="lg:col-span-6 order-3 lg:order-4 relative z-10 lg:-mt-10 lg:-ml-10">
-              <div className="relative h-[200px] sm:h-[235px] w-full rounded-xl overflow-hidden border-[5px] border-white shadow-[0_22px_50px_rgba(6,19,38,0.26)] bg-maritime">
+              <div className="relative h-[220px] sm:h-[250px] w-full rounded-2xl overflow-hidden border-[5px] border-white shadow-[0_24px_56px_rgba(6,19,38,0.28)] bg-maritime">
                 <Image
-                  src="/images/vietphuc/gt_brand_wall_illuminated.webp"
+                  src="/images/about/viet_china_border_transfer.webp"
                   alt="Sứ mệnh Công ty TNHH Logistics GT"
                   fill
-                  className="object-cover object-[50%_52%]"
+                  loading="lazy"
+                  className="object-cover object-[50%_58%]"
                   sizes="(max-width: 1024px) 100vw, 48vw"
                 />
-                <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/70" />
+                <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/75" />
                 <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between text-white">
-                  <span className="inline-flex items-center gap-2 text-xs font-bold text-sky-300">
-                    <Target className="w-4 h-4" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-sky-300">
+                    <Target className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                     <span>02</span>
                   </span>
-                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                     {locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}
                   </h3>
                 </div>
@@ -394,34 +425,49 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
         </div>
       </section>
 
-      {/* 3-Entity Ecosystem */}
-      <section className="bg-maritime text-white py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="max-w-2xl space-y-2.5">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-              {locale === "zh"
-                ? "三大核心实体组成的闭环生态"
-                : locale === "en"
-                ? "Three operating units in one closed-loop system"
-                : "Hệ sinh thái tiếp vận khép kín 3 đơn vị"}
-            </h2>
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              {locale === "zh"
-                ? "关务统筹、陆运车队与海岛驳船协同调度，杜绝环节脱节。"
-                : locale === "en"
-                ? "Customs governance, overland container haulage, and island marine vessels coordinated without handoff gaps."
-                : "Liên kết trực tiếp giữa công ty mẹ và hai đơn vị vận tải thành viên giúp kiểm soát đồng bộ chất lượng, giá cước và tiến độ."}
-            </p>
+      {/* 4. 3-ENTITY ECOSYSTEM & FLEET SCALE (Maritime Navy + Dual Ocean Wave to Paper) */}
+      <section className="relative bg-maritime text-white pt-16 sm:pt-24 pb-28 sm:pb-36 overflow-x-clip">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-6 space-y-3">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                {locale === "zh"
+                  ? "三大核心实体组成的闭环生态"
+                  : locale === "en"
+                  ? "Three operating units in one closed-loop system"
+                  : "Hệ sinh thái tiếp vận khép kín 3 đơn vị"}
+              </h2>
+              <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                {locale === "zh"
+                  ? "关务统筹、陆运车队与海岛驳船协同调度，杜绝环节脱节。"
+                  : locale === "en"
+                  ? "Customs governance, overland container haulage, and island marine vessels coordinated without handoff gaps."
+                  : "Liên kết trực tiếp giữa công ty mẹ và hai đơn vị vận tải thành viên giúp kiểm soát đồng bộ chất lượng, giá cước và tiến độ."}
+              </p>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-white/20 shadow-[0_24px_56px_rgba(4,12,26,0.65)] bg-slate-900">
+                <Image
+                  src="/images/about/fleet_scale_wide.webp"
+                  alt="Quy mô phương tiện vận tải container và tàu sà lan Logistics GT"
+                  fill
+                  loading="lazy"
+                  className="object-cover object-center"
+                  sizes="(max-width: 1024px) 100vw, 48vw"
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6 border-t border-white/20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/15">
             {ECOSYSTEM_UNITS.map((unit) => (
               <div
                 key={unit.name}
-                className="space-y-4 flex flex-col justify-between pb-4 border-b border-white/15 md:border-b-0"
+                className="rounded-2xl bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 p-6 space-y-4 flex flex-col justify-between transition-colors"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
                     <span className="text-xs font-semibold text-amber-300">
                       {tLoc(unit.tag, locale)}
                     </span>
@@ -442,12 +488,14 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
             ))}
           </div>
         </div>
+
+        <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" />
       </section>
 
-      {/* Operational Pillars Specification Ledger */}
-      <section className="bg-mineral py-16 sm:py-20 border-b border-rule">
+      {/* 5. OPERATIONAL PILLARS SPECIFICATION CARDS */}
+      <section className="bg-paper py-16 sm:py-20 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
             {locale === "zh"
               ? "核心运力与合规指标"
               : locale === "en"
@@ -455,14 +503,27 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
               : "Năng lực triển khai thực địa"}
           </h2>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {capabilityPillars.map((pillar) => (
-              <div key={pillar.title} className="border-t-2 border-maritime pt-5 space-y-4">
-                <h3 className="text-lg font-bold text-maritime">{pillar.title}</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
+            {capabilityPillars.map((pillar, idx) => (
+              <div
+                key={pillar.title}
+                className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 sm:p-7 space-y-4 relative overflow-hidden"
+              >
+                <div
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-1 ${
+                    idx === 1 ? "bg-[#D95B00]" : "bg-cobalt"
+                  }`}
+                />
+                <h3 className="font-display text-lg font-bold text-maritime pt-1">{pillar.title}</h3>
                 <ul className="space-y-3">
                   {pillar.bullets.map((b, i) => (
                     <li key={i} className="flex items-start gap-2.5 text-sm text-slateink leading-relaxed">
-                      <CheckCircle2 className="w-4 h-4 text-cobalt shrink-0 mt-1" aria-hidden="true" />
+                      <CheckCircle2
+                        className="w-4 h-4 text-cobalt shrink-0 mt-1"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -473,70 +534,61 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
         </div>
       </section>
 
-      {/* Strategic Partners - 24 Real Brand Logos */}
-      {(() => {
-        const partnersList: Array<{ name: string; category?: string; logo?: string }> =
-          Array.isArray(aboutData?.partners) && aboutData.partners.some((p: any) => p?.logo)
-            ? aboutData.partners
-            : DEFAULT_ABOUT_CONTENT.partners;
+      {/* 6. STRATEGIC PARTNERS - 24 REAL BRAND LOGOS */}
+      <section className="bg-mineral py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
+                {locale === "zh"
+                  ? "战略合作伙伴与标杆客户"
+                  : locale === "en"
+                  ? "Strategic Partners & Enterprise Clients"
+                  : "Đối tác chiến lược & Khách hàng tiêu biểu"}
+              </h2>
+              <p className="text-sm sm:text-base text-slateink leading-relaxed">
+                {locale === "zh"
+                  ? "长期陪伴电子智造、精密机械、新能源及大型服装纺织企业畅通中越供应链。"
+                  : locale === "en"
+                  ? "Trusted long-term cross-border logistics partner for leading global electronics, manufacturing, energy, and textile enterprises."
+                  : "Đồng hành bền vững cùng các tập đoàn sản xuất điện tử, cơ khí chính xác, dệt may và thương mại quốc tế trên trục giao thương Việt – Trung."}
+              </p>
+            </div>
+            <span className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-paper border border-slate-200 text-xs font-semibold text-maritime shrink-0 tabular-nums shadow-sm">
+              {partnersList.length}{" "}
+              {locale === "zh" ? "家标杆合作伙伴" : locale === "en" ? "Key Partners" : "Đối tác tiêu biểu"}
+            </span>
+          </div>
 
-        return (
-          <section className="bg-mineral py-16 sm:py-20 border-t border-rule">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div className="space-y-2 max-w-2xl">
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
-                    {locale === "zh"
-                      ? "战略合作伙伴与标杆客户"
-                      : locale === "en"
-                      ? "Strategic Partners & Enterprise Clients"
-                      : "Đối tác chiến lược & Khách hàng tiêu biểu"}
-                  </h2>
-                  <p className="text-sm sm:text-base text-slateink leading-relaxed">
-                    {locale === "zh"
-                      ? "长期陪伴电子智造、精密机械、新能源及大型服装纺织企业畅通中越供应链。"
-                      : locale === "en"
-                      ? "Trusted long-term cross-border logistics partner for leading global electronics, manufacturing, energy, and textile enterprises."
-                      : "Đồng hành bền vững cùng các tập đoàn sản xuất điện tử, cơ khí chính xác, dệt may và thương mại quốc tế trên trục giao thương Việt – Trung."}
-                  </p>
-                </div>
-                <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-paper border border-rule text-xs font-bold text-maritime shrink-0">
-                  {partnersList.length}{" "}
-                  {locale === "zh" ? "家标杆合作伙伴" : locale === "en" ? "Key Partners" : "Đối tác tiêu biểu"}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {partnersList.map((pt, idx) => (
+              <div
+                key={`${pt.name}-${idx}`}
+                title={`${pt.name}${pt.category ? ` — ${pt.category}` : ""}`}
+                className="bg-paper rounded-xl border border-slate-200/85 shadow-sm hover:shadow-md p-4 flex flex-col items-center justify-center gap-2 min-h-[104px] transition-shadow"
+              >
+                {pt.logo ? (
+                  <div className="relative w-full h-12 flex items-center justify-center">
+                    <Image
+                      src={pt.logo}
+                      alt={pt.name}
+                      fill
+                      loading="lazy"
+                      className="object-contain p-0.5"
+                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
+                    />
+                  </div>
+                ) : (
+                  <div className="text-sm font-extrabold text-maritime text-center">{pt.name}</div>
+                )}
+                <span className="text-[11px] font-semibold text-slateink text-center line-clamp-1">
+                  {pt.name}
                 </span>
               </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {partnersList.map((pt, idx) => (
-                  <div
-                    key={`${pt.name}-${idx}`}
-                    title={`${pt.name}${pt.category ? ` — ${pt.category}` : ""}`}
-                    className="bg-paper rounded-xl border border-rule shadow-xs p-4 flex flex-col items-center justify-center gap-2 min-h-[104px]"
-                  >
-                    {pt.logo ? (
-                      <div className="relative w-full h-12 flex items-center justify-center">
-                        <Image
-                          src={pt.logo}
-                          alt={pt.name}
-                          fill
-                          loading="lazy"
-                          className="object-contain p-0.5"
-                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 180px"
-                        />
-                      </div>
-                    ) : (
-                      <div className="text-sm font-extrabold text-maritime text-center">{pt.name}</div>
-                    )}
-                    <span className="text-[11px] font-semibold text-slateink text-center line-clamp-1">
-                      {pt.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        );
-      })()}
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

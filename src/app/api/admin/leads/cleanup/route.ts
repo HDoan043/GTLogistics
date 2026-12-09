@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { getCurrentAdmin } from "@/lib/auth";
+import { requireAdminRole } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { sanitizeExcelField } from "@/lib/excel";
 import * as XLSX from "xlsx";
@@ -29,15 +29,25 @@ function formatDateTag(d: Date): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const admin = await getCurrentAdmin();
+    const { admin, errorStatus } = await requireAdminRole(["ADMIN"]);
     if (!admin) {
-      return new NextResponse("Unauthorized - Vui lòng đăng nhập quyền quản trị", {
-        status: 401,
-      });
+      return new NextResponse(
+        errorStatus === 403
+          ? "Forbidden - Chỉ Quản trị viên mới được dọn dẹp dữ liệu"
+          : "Unauthorized - Vui lòng đăng nhập quyền quản trị",
+        { status: errorStatus || 401 }
+      );
     }
 
     const body = (await request.json().catch(() => ({}))) as { scope?: string };
-    const scope = body.scope || "ALL"; // "ALL" hoặc "CLOSED" hoặc "PROCESSED" (CLOSED + QUOTED)
+    const scope = body.scope || "ALL"; // Chỉ chấp nhận: "ALL" | "CLOSED" | "PROCESSED"
+
+    if (!["ALL", "CLOSED", "PROCESSED"].includes(scope)) {
+      return NextResponse.json(
+        { error: "Phạm vi dọn dẹp (scope) không hợp lệ. Chỉ chấp nhận ALL, CLOSED hoặc PROCESSED." },
+        { status: 400 }
+      );
+    }
 
     const where: Record<string, unknown> = {};
     if (scope === "CLOSED") {

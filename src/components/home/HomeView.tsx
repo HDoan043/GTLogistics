@@ -13,6 +13,7 @@ import {
   localizeCategory,
   cleanTel,
 } from "@/data/site-content";
+import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { CorridorSelector } from "@/components/home/CorridorSelector";
 import { QuoteFormPanel } from "@/components/quote/QuoteFormPanel";
 import { RevealFigure } from "@/components/motion/RevealFigure";
@@ -23,6 +24,27 @@ const ICON_MAP = {
   Truck,
   ShieldCheck,
   Ship,
+};
+
+const SERVICE_SECONDARY_IMAGES: Record<string, { src: string; alt: string; position?: string }> = {
+  "khai-bao-hai-quan-thong-quan": {
+    src: "/images/vietphuc/customs_document_review.webp",
+    alt: "Chuyên viên GT Logistics kiểm tra hồ sơ C/O Form E và tờ khai VNACCS",
+    position: "object-[50%_35%]",
+  },
+  "van-tai-duong-bo-viet-trung": {
+    src: "/images/about/sitrak_crossborder_truck.webp",
+    alt: "Xe đầu kéo container chính chủ GT Logistics vận hành tuyến biên mậu",
+    position: "object-[50%_58%]",
+  },
+  "van-chuyen-hang-dac-thu": {
+    src: "/images/services/oog-3.webp",
+    alt: "Vận chuyển thiết bị công trình và hàng quá khổ quá tải bằng moóc lùn",
+  },
+  "van-tai-bien-dao-co-to": {
+    src: "/images/about/coto_island_freight.webp",
+    alt: "Hoạt động tiếp nhận và xếp dỡ hàng hóa công trình ra đảo Cô Tô",
+  },
 };
 
 export interface SerializedPostSummary {
@@ -76,23 +98,30 @@ export function HomeView({
   useEffect(() => {
     const vid = heroVideoRef.current;
     if (!vid) return;
-    vid.muted = true;
-    vid.play().catch(() => {});
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const startVideo = () => {
+      vid.muted = true;
+      vid.play().catch(() => {});
+    };
+    const timer = window.setTimeout(startVideo, 3200);
+    window.addEventListener("pointerdown", startVideo, { once: true, passive: true });
+    window.addEventListener("scroll", startVideo, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pointerdown", startVideo);
+      window.removeEventListener("scroll", startVideo);
+    };
   }, []);
 
   const displayHotline = settings.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
 
   const defaultMetrics = [
-    {
-      value: "50+",
-      label:
-        locale === "zh"
-          ? "自营集装箱牵引车"
-          : locale === "en"
-          ? "Owned container tractors"
-          : "Đầu kéo container chính chủ",
-    },
     {
       value: "04",
       label:
@@ -103,16 +132,17 @@ export function HomeView({
           : "Cửa khẩu trọng điểm trực 24/7",
     },
     {
-      value: "100%",
+      value: "50+",
       label:
         locale === "zh"
-          ? "正贸报关及 Form E"
+          ? "自营集装箱牵引车"
           : locale === "en"
-          ? "Official customs & Form E"
-          : "Thông quan chính ngạch",
+          ? "Owned container tractors"
+          : "Đầu kéo container chính chủ",
     },
     {
-      value: locale === "zh" ? "姑苏群岛" : "Cô Tô",
+      value:
+        locale === "zh" ? "姑苏海运" : locale === "en" ? "Co To Shipping" : "Vận tải Cô Tô",
       label:
         locale === "zh"
           ? "货运轮船与工程驳船"
@@ -120,25 +150,70 @@ export function HomeView({
           ? "Dedicated island barges"
           : "Đội tàu & sà lan biển đảo",
     },
+    {
+      value:
+        locale === "zh" ? "过境货物" : locale === "en" ? "Transit Cargo" : "Hàng quá cảnh",
+      label:
+        locale === "zh"
+          ? "电子封条与正贸清关"
+          : locale === "en"
+          ? "Sealed transit & official clearance"
+          : "Kẹp chì & thông quan chính ngạch",
+    },
   ];
 
+  // Ensure both live DB records (legacy "100%" / "Cô Tô" / "ĐỘI TÀU") and offline defaults render updated Hero cards
   const heroMetrics = defaultMetrics.map((def, idx) => {
     const stat = Array.isArray(statsData) ? statsData[idx] : null;
     if (!stat) return def;
+
     const rawNum = stat.num ? String(stat.num).trim() : def.value;
-    const value =
-      idx === 2 && rawNum === "ĐỘI TÀU"
-        ? locale === "zh"
-          ? "姑苏群岛"
-          : "Cô Tô"
-        : rawNum;
+    const normalizedLower = rawNum.toLowerCase();
+
+    if (
+      rawNum === "100%" ||
+      normalizedLower.includes("quá cảnh") ||
+      normalizedLower.includes("transit")
+    ) {
+      return {
+        value:
+          locale === "zh" ? "过境货物" : locale === "en" ? "Transit Cargo" : "Hàng quá cảnh",
+        label:
+          locale === "zh"
+            ? "电子封条与正贸清关"
+            : locale === "en"
+            ? "Sealed transit & official clearance"
+            : "Kẹp chì & thông quan chính ngạch",
+      };
+    }
+
+    if (
+      rawNum === "ĐỘI TÀU" ||
+      rawNum === "Cô Tô" ||
+      rawNum === "姑苏群岛" ||
+      normalizedLower.includes("cô tô") ||
+      normalizedLower.includes("co to")
+    ) {
+      return {
+        value:
+          locale === "zh" ? "姑苏海运" : locale === "en" ? "Co To Shipping" : "Vận tải Cô Tô",
+        label:
+          locale === "zh"
+            ? stat.labelZh || "货运轮船与工程驳船"
+            : locale === "en"
+            ? stat.labelEn || "Dedicated island barges"
+            : stat.label || "Đội tàu & sà lan biển đảo",
+      };
+    }
+
     const customLabel =
       locale === "zh"
         ? stat.labelZh || def.label
         : locale === "en"
         ? stat.labelEn || def.label
         : stat.label || def.label;
-    return { value, label: customLabel };
+
+    return { value: rawNum, label: customLabel };
   });
 
   const defaultProofPoints =
@@ -220,78 +295,96 @@ export function HomeView({
 
   return (
     <div className="flex flex-col">
-      {/* 1. HERO: Full-bleed Live Port Video Stage across full width with thin uniform blue tint */}
+      {/* 1. HERO: Full-bleed Live Port Video Stage + Dual Ocean Wave + 4 Updated Operational Cards */}
       <section className="relative overflow-hidden bg-[#061C3B] text-white">
-        {/* Background Live Video Stage (Full Width without left edge masking) */}
         <div
           aria-hidden="true"
           className="hero-media-enter pointer-events-none absolute inset-0 overflow-hidden"
         >
+          <Image
+            src="/images/hero/hero-port-poster.webp"
+            alt=""
+            fill
+            priority
+            fetchPriority="high"
+            quality={60}
+            sizes="100vw"
+            className="object-cover object-center scale-[1.02] saturate-[1.06] contrast-[1.04]"
+          />
           <video
             ref={heroVideoRef}
-            autoPlay
             loop
             muted
             playsInline
-            preload="auto"
-            poster="/images/hero/hero-port-poster.webp"
-            className="h-full w-full object-cover object-center scale-[1.02] saturate-[1.08] contrast-[1.04]"
+            preload="none"
+            className="relative h-full w-full object-cover object-center scale-[1.02] saturate-[1.06] contrast-[1.04]"
           >
             <source src="/videos/hero-logistics.webm" type="video/webm" />
             <source src="/videos/hero-logistics.mp4" type="video/mp4" />
           </video>
         </div>
 
-        {/* Thin uniform translucent blue overlay preserving full video motion */}
+        {/* Thin uniform translucent blue overlay preserving full video clarity */}
         <div aria-hidden="true" className="hero-scrim-overlay pointer-events-none absolute inset-0" />
 
-        {/* Foreground Content Container */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-20 sm:pb-14 min-h-0 lg:min-h-[600px] flex flex-col justify-between gap-8 sm:gap-10">
-          {/* Left Editorial Headline & Primary Actions */}
-          <div className="max-w-3xl space-y-6 my-auto">
-            <div className="max-w-2xl space-y-4">
-              <h1 className="hero-stagger-1 text-3xl sm:text-5xl lg:text-[52px] font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-[0_2px_20px_rgba(6,19,38,0.75)]">
-                {locale === "zh"
-                  ? "中越跨境公路运输、正规清关与姑苏海岛船运"
-                  : locale === "en"
-                  ? "Vietnam–China Cross-Border Freight & Co\u00A0To Island Shipping"
-                  : "Vận tải liên vận Việt – Trung, hải quan chính ngạch & tàu sà lan Cô\u00A0Tô"}
-              </h1>
-
-              <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 leading-relaxed max-w-[56ch] drop-shadow-[0_1px_12px_rgba(6,19,38,0.65)]">
-                {locale === "zh"
-                  ? heroData?.subHeadlineZh ||
-                    "在芒街、友谊关、新清、峙马四大口岸提供正贸清关与自营 50 辆集装箱车队直达运输，并运营陆地直达姑苏群岛的重型驳船航线。"
-                  : locale === "en"
-                  ? heroData?.subHeadlineEn ||
-                    "Official customs clearance across Mong Cai, Huu Nghi, Tan Thanh, and Chi Ma paired with our 50-tractor container fleet and dedicated barges to Co To Island."
-                  : heroData?.subHeadline ||
-                    "Giải pháp thông quan trọn gói tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma cùng đội xe 50 đầu kéo container chính chủ và tuyến tàu sà lan ra toàn bộ quần đảo Cô Tô."}
-              </p>
-            </div>
-
-            {/* Direct CTA Actions */}
-            <div className="hero-stagger-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
-              <Link
-                href="/quote"
-                className="pressable group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D95B00] hover:bg-[#EA6A12] text-white text-sm font-semibold shadow-lg shadow-amber-950/40"
-              >
-                <span>
+        {/* Foreground Content Container with generous clearance above the twin ocean waves */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-32 sm:pt-20 sm:pb-36 lg:pb-44 min-h-0 lg:min-h-[640px] flex items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
+            {/* Left Editorial Headline & Primary Actions */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-4">
+                <p
+                  translate="no"
+                  className="hero-stagger-1 border-l-2 border-[#D95B00] pl-3 text-xs sm:text-sm font-medium text-sky-200/95 tracking-wide"
+                >
                   {locale === "zh"
-                    ? heroData?.btnQuoteZh || "15分钟内获取运费报价"
+                    ? "芒街 · 友谊关 · 新清 · 峙马 · 姑苏群岛"
                     : locale === "en"
-                    ? heroData?.btnQuoteEn || "Get route quote in 15 mins"
-                    : heroData?.btnQuote || "Nhận báo giá trong 15 phút"}
-                </span>
-                <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" aria-hidden="true" />
-              </Link>
+                    ? "Mong Cai · Huu Nghi · Tan Thanh · Chi Ma · Co To Island"
+                    : "Móng Cái · Hữu Nghị · Tân Thanh · Chi Ma · Đảo Cô Tô"}
+                </p>
 
-              <div className="hero-cta-gradient-border p-[1px] rounded-lg shadow-lg shadow-slate-950/35">
+                <h1 className="hero-stagger-1 font-display text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-white leading-[1.08] tracking-tight drop-shadow-[0_2px_20px_rgba(6,19,38,0.72)]">
+                  {locale === "zh"
+                    ? "中越跨境公路运输、正规清关与姑苏海岛船运"
+                    : locale === "en"
+                    ? "Vietnam–China Cross-Border Freight & Co\u00A0To Island Shipping"
+                    : "Vận tải liên vận Việt – Trung, hải quan chính ngạch & tàu sà lan Cô\u00A0Tô"}
+                </h1>
+
+                <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 leading-relaxed max-w-[56ch] drop-shadow-[0_1px_12px_rgba(6,19,38,0.65)]">
+                  {locale === "zh"
+                    ? heroData?.subHeadlineZh ||
+                      "在芒街、友谊关、新清、峙马四大口岸提供正贸清关与自营 50 辆集装箱车队直达运输，并运营陆地直达姑苏群岛的重型驳船航线。"
+                    : locale === "en"
+                    ? heroData?.subHeadlineEn ||
+                      "Official customs clearance across Mong Cai, Huu Nghi, Tan Thanh, and Chi Ma paired with our 50-tractor container fleet and dedicated barges to Co To Island."
+                    : heroData?.subHeadline ||
+                      "Giải pháp thông quan trọn gói tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma cùng đội xe 50 đầu kéo container chính chủ và tuyến tàu sà lan ra toàn bộ quần đảo Cô Tô."}
+                </p>
+              </div>
+
+              {/* Direct CTA Actions */}
+              <div className="hero-stagger-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
+                <Link
+                  href="/quote"
+                  className="pressable group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-lg shadow-amber-950/40 transition-colors"
+                >
+                  <span>
+                    {locale === "zh"
+                      ? heroData?.btnQuoteZh || "15分钟内获取运费报价"
+                      : locale === "en"
+                      ? heroData?.btnQuoteEn || "Get route quote in 15 mins"
+                      : heroData?.btnQuote || "Nhận báo giá trong 15 phút"}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+
                 <a
                   href={`tel:${telHref}`}
-                  className="pressable w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-[7px] bg-[#07182f]/85 hover:bg-[#0d2647]/95 backdrop-blur-md text-white text-sm font-semibold tabular-nums"
+                  className="pressable inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-white/25 bg-[#07182f]/80 hover:bg-[#0d2647]/95 backdrop-blur-md text-white text-sm font-semibold shadow-lg shadow-slate-950/35 tabular-nums transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-amber-400" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-amber-400" strokeWidth={1.5} aria-hidden="true" />
                   <span>
                     {locale === "zh"
                       ? `调度热线 ${displayHotline}`
@@ -300,52 +393,71 @@ export function HomeView({
                       : `Gọi điều vận ${displayHotline}`}
                   </span>
                 </a>
+
+                <a
+                  href="/api/company-profile/pdf?download=1"
+                  download="Hồ sơ năng lực Logistics GT.pdf"
+                  className="pressable inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-sm font-semibold shadow-lg shadow-slate-950/25 transition-colors"
+                >
+                  <FileDown className="w-4 h-4 text-sky-300 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <span>
+                    {locale === "zh"
+                      ? "下载企业能力手册 (PDF)"
+                      : locale === "en"
+                      ? "Logistics GT Profile (PDF)"
+                      : "Hồ sơ năng lực Logistics GT"}
+                  </span>
+                </a>
               </div>
-
-              <a
-                href="/api/company-profile/pdf?download=1"
-                download="Hồ sơ năng lực Logistics GT.pdf"
-                className="pressable inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-sm font-semibold shadow-lg shadow-slate-950/25"
-              >
-                <FileDown className="w-4 h-4 text-sky-300 shrink-0" aria-hidden="true" />
-                <span>
-                  {locale === "zh"
-                    ? "下载企业能力手册 (PDF)"
-                    : locale === "en"
-                    ? "Logistics GT Profile (PDF)"
-                    : "Hồ sơ năng lực Logistics GT"}
-                </span>
-              </a>
             </div>
-          </div>
 
-          {/* Floating Luminous Gradient-Bordered Operational Telemetry Dock */}
-          <div className="hero-stagger-4 hero-gradient-border p-[1px] rounded-2xl shadow-2xl shadow-slate-950/50">
-            <div className="bg-[#061428]/80 backdrop-blur-md rounded-[15px] px-4 py-4 pr-12 sm:px-8 sm:py-5 grid grid-cols-2 lg:grid-cols-4 gap-y-4 gap-x-4 sm:gap-x-6 lg:gap-0 lg:divide-x lg:divide-white/15">
-              {heroMetrics.map((m, i) => (
-                <div key={i} className={i === 0 ? "lg:pr-6" : "lg:px-6"}>
-                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight">
-                    {m.value}
+            {/* Right 4 Staggered 3D Hero Capability Cards (04, 50+, Vận tải Cô Tô, Hàng quá cảnh) */}
+            <div className="hero-stagger-4 lg:col-span-5 grid grid-cols-2 gap-3.5 sm:gap-4">
+              {heroMetrics.map((m, i) => {
+                const staggerClass =
+                  i === 0
+                    ? "lg:-translate-y-2 border-white/20"
+                    : i === 1
+                    ? "lg:translate-y-2 border-amber-300/35"
+                    : i === 2
+                    ? "lg:-translate-y-1 border-white/20"
+                    : "lg:translate-y-3 border-amber-300/35";
+                return (
+                  <div
+                    key={i}
+                    className={`rounded-xl bg-[#07182f]/80 hover:bg-[#0a2346]/90 backdrop-blur-md border p-4 sm:p-5 shadow-[0_22px_48px_-14px_rgba(4,12,26,0.72)] transition-all ${staggerClass}`}
+                  >
+                    <div
+                      className={`font-display font-extrabold tracking-tight tabular-nums leading-snug ${
+                        m.value.length > 6
+                          ? "text-lg sm:text-xl text-white"
+                          : "text-2xl sm:text-3xl text-amber-300"
+                      }`}
+                    >
+                      {m.value}
+                    </div>
+                    <div className="text-xs sm:text-[13px] text-slate-200/90 mt-1.5 leading-snug">
+                      {m.label}
+                    </div>
                   </div>
-                  <div className="text-xs sm:text-sm text-slate-200/90 mt-1 leading-snug">
-                    {m.label}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Bottom Architectural Gradient Horizon Border */}
-        <div aria-hidden="true" className="hero-horizon-rule w-full relative z-10" />
+        {/* Bottom Unobstructed Twin Intersecting Ocean Waves */}
+        <OceanWaveDivider targetFill="#f4f6f8" tone="hero-to-light" />
       </section>
 
-      {/* 2. CORE SERVICES: Clean 2x2 Architectural Grid on Paper Surface */}
-      <section className="bg-paper py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-rule">
+      {/* 2. CORE SERVICES: Soft Multi-Layered Alternating 3D Editorial Stage on Mineral */}
+      <section className="relative bg-mineral pt-16 sm:pt-20 pb-20 sm:pb-28 overflow-x-clip">
+        <SilkRibbonBackdrop />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-300/80">
             <div className="space-y-2.5 max-w-2xl">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-maritime">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-maritime tracking-tight">
                 {locale === "zh"
                   ? "四大核心物流与关务解决方案"
                   : locale === "en"
@@ -372,11 +484,11 @@ export function HomeView({
                   ? "Explore all services"
                   : "Xem chi tiết toàn bộ dịch vụ"}
               </span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 border-x border-b border-rule divide-y md:divide-y-0 md:grid-rows-2">
+          <div className="space-y-16 lg:space-y-24 pt-12 sm:pt-14">
             {SERVICES.map((svc, idx) => {
               const Icon = ICON_MAP[svc.iconName];
               const dbSvc = dbServices.find((s) => s.slug === svc.slug);
@@ -393,56 +505,185 @@ export function HomeView({
                   ? dbSvc?.shortDescEn || svc.shortDesc.en
                   : dbSvc?.shortDesc || svc.shortDesc.vi;
 
-              const borderClasses =
-                idx === 0
-                  ? "md:border-r md:border-b border-rule"
-                  : idx === 1
-                  ? "md:border-b border-rule"
-                  : idx === 2
-                  ? "md:border-r border-rule"
-                  : "";
+              const isEven = idx % 2 === 0;
+              const isDarkNavy = idx === 1;
+              const isCobalt = idx === 3;
+              const isDarkCard = isDarkNavy || isCobalt;
+              const secondaryPhoto = SERVICE_SECONDARY_IMAGES[svc.slug];
+
+              const cardSurfaceClass = isDarkNavy
+                ? "bg-maritime border border-white/15 text-white"
+                : isCobalt
+                ? "bg-[#04477C] border border-white/15 text-white"
+                : "bg-paper border border-slate-200/90 text-maritime";
 
               return (
-                <Link
+                <article
                   key={svc.slug}
-                  href={`/services#${svc.anchor}`}
-                  className={`pressable-card group p-6 sm:p-8 flex flex-col justify-between gap-6 hover:bg-mineral/70 ${borderClasses}`}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center"
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                    <div className="sm:col-span-5">
-                      <div className="relative aspect-[4/3] w-full rounded-lg overflow-hidden border border-rule bg-slate-200">
-                        <Image
-                          src={svc.image}
-                          alt={svcTitle}
-                          fill
-                          loading="lazy"
-                          className={`object-cover hover-media-zoom ${
-                            svc.slug === "van-chuyen-hang-dac-thu"
-                              ? "object-[50%_62%]"
-                              : "object-center"
+                  {/* Photo Stack Layer */}
+                  <div
+                    className={`lg:col-span-7 relative ${
+                      isEven ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"
+                    }`}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className={`hidden lg:block absolute -top-4 bottom-8 rounded-2xl bg-blueprint-dots border border-cobalt/15 bg-cobalt/[0.03] ${
+                        isEven ? "-left-4 right-12" : "-right-4 left-12"
+                      }`}
+                    />
+
+                    <RevealFigure>
+                      <div
+                        className={`relative z-10 overflow-hidden rounded-2xl border-[5px] border-paper shadow-[0_24px_60px_-16px_rgba(11,31,58,0.20)] bg-slate-200 ${
+                          isEven ? "frame-3d-tilt-left" : "frame-3d-tilt-right"
+                        }`}
+                      >
+                        <div className="relative aspect-[4/3] w-full">
+                          <Image
+                            src={svc.image}
+                            alt={svcTitle}
+                            fill
+                            loading="lazy"
+                            className={`object-cover ${
+                              svc.slug === "van-chuyen-hang-dac-thu"
+                                ? "object-[50%_58%]"
+                                : svc.slug === "van-tai-bien-dao-co-to"
+                                ? "object-[50%_68%]"
+                                : "object-center"
+                            }`}
+                            sizes="(max-width: 1024px) 100vw, 56vw"
+                          />
+                        </div>
+                      </div>
+                    </RevealFigure>
+
+                    {secondaryPhoto && (
+                      <div
+                        className={`hidden sm:block relative z-20 -mt-16 w-44 md:w-52 rounded-xl border-4 border-paper shadow-[0_18px_40px_-10px_rgba(11,31,58,0.28)] overflow-hidden bg-slate-200 ${
+                          isEven ? "ml-6 lg:ml-8" : "mr-6 lg:mr-8 ml-auto"
+                        }`}
+                      >
+                        <div className="relative aspect-[4/3] w-full">
+                          <Image
+                            src={secondaryPhoto.src}
+                            alt={secondaryPhoto.alt}
+                            fill
+                            loading="lazy"
+                            className={`object-cover ${secondaryPhoto.position || "object-center"}`}
+                            sizes="210px"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Overlapping Elevated Service Dossier Card */}
+                  <div
+                    className={`lg:col-span-5 relative z-30 ${
+                      isEven ? "lg:order-2 lg:-ml-10" : "lg:order-1 lg:-mr-10"
+                    }`}
+                  >
+                    <div
+                      className={`surface-3d-card rounded-2xl p-6 sm:p-8 space-y-5 relative overflow-hidden ${cardSurfaceClass}`}
+                    >
+                      <div
+                        aria-hidden="true"
+                        className={`h-1 inset-x-0 top-0 absolute ${
+                          isDarkCard
+                            ? "bg-gradient-to-r from-amber-400 via-[#D95B00] to-sky-400"
+                            : "bg-gradient-to-r from-cobalt via-sky-500 to-[#D95B00]"
+                        }`}
+                      />
+
+                      <div className="inline-flex items-center gap-2 text-xs font-semibold">
+                        <span
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                            isDarkCard ? "bg-white/10 text-amber-300" : "bg-mineral text-[#D95B00]"
                           }`}
-                          sizes="(max-width: 768px) 100vw, 240px"
-                        />
+                        >
+                          <Icon className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                        </span>
+                        <span className={isDarkCard ? "text-sky-200" : "text-cobalt"}>
+                          {tLoc(svc.shortTitle, locale)}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <h3
+                          className={`font-display text-xl sm:text-2xl font-bold leading-snug ${
+                            isDarkCard ? "text-white" : "text-maritime"
+                          }`}
+                        >
+                          {svcTitle}
+                        </h3>
+                        <p
+                          className={`text-sm sm:text-[15px] leading-relaxed ${
+                            isDarkCard ? "text-slate-200/95" : "text-slateink"
+                          }`}
+                        >
+                          {svcDesc}
+                        </p>
+                      </div>
+
+                      <ul
+                        className={`space-y-2 pt-3 border-t text-xs sm:text-sm ${
+                          isDarkCard ? "border-white/15 text-slate-200" : "border-slate-200 text-maritime"
+                        }`}
+                      >
+                        {svc.highlights.slice(0, 2).map((hl, hIdx) => (
+                          <li key={hIdx} className="flex items-start gap-2.5">
+                            <Check
+                              className={`w-4 h-4 shrink-0 mt-0.5 ${
+                                isDarkCard ? "text-amber-300" : "text-[#D95B00]"
+                              }`}
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                            <span>{tLoc(hl, locale)}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div
+                        className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 ${
+                          isDarkCard ? "border-white/15" : "border-slate-200"
+                        }`}
+                      >
+                        <Link
+                          href={`/services#${svc.anchor}`}
+                          className={`pressable inline-flex items-center gap-1.5 text-sm font-semibold transition-colors ${
+                            isDarkCard
+                              ? "text-amber-300 hover:text-white"
+                              : "text-cobalt hover:text-gantry"
+                          }`}
+                        >
+                          <span>
+                            {locale === "zh"
+                              ? "了解服务细节"
+                              : locale === "en"
+                              ? "Explore capability"
+                              : "Xem năng lực chi tiết"}
+                          </span>
+                          <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                        </Link>
+
+                        <Link
+                          href={`/quote?service=${svc.quoteKey}`}
+                          className={`pressable px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                            isDarkCard
+                              ? "bg-white/10 hover:bg-white/20 text-white"
+                              : "bg-mineral hover:bg-maritime hover:text-white text-maritime"
+                          }`}
+                        >
+                          {locale === "zh" ? "申请报价" : locale === "en" ? "Request quote" : "Nhận báo giá"}
+                        </Link>
                       </div>
                     </div>
-
-                    <div className="sm:col-span-7 space-y-2.5">
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
-                        <Icon className="w-4 h-4 text-gantry" aria-hidden="true" />
-                        <span>{tLoc(svc.shortTitle, locale)}</span>
-                      </div>
-                      <h3 className="text-lg sm:text-xl font-bold text-maritime group-hover:text-cobalt transition-colors leading-snug">
-                        {svcTitle}
-                      </h3>
-                      <p className="text-sm text-slateink leading-relaxed">{svcDesc}</p>
-                    </div>
                   </div>
-
-                  <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm font-semibold text-maritime group-hover:text-cobalt">
-                    <span>{tLoc(svc.highlights[0], locale)}</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0 text-gantry hover-arrow-nudge" aria-hidden="true" />
-                  </div>
-                </Link>
+                </article>
               );
             })}
           </div>
@@ -452,12 +693,12 @@ export function HomeView({
       {/* 3. INTERACTIVE BORDER GATE CORRIDOR SELECTOR */}
       <CorridorSelector borderGatesData={borderGatesData} />
 
-      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND */}
-      <section className="bg-maritime text-white py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND (Flows cleanly via Ocean Waves into Paper News) */}
+      <section className="relative bg-maritime text-white pt-16 sm:pt-24 pb-28 sm:pb-36 lg:pb-44 overflow-x-clip">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5 space-y-5">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight">
                 {locale === "zh"
                   ? "自有车队与生态联运实力"
                   : locale === "en"
@@ -478,8 +719,8 @@ export function HomeView({
               <ul className="space-y-3.5 pt-2">
                 {proofPoints.map((pt, idx) => (
                   <li key={idx} className="flex items-start gap-3">
-                    <span className="w-5 h-5 rounded-full bg-gantry text-white flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span className="w-5 h-5 rounded-full bg-[#D95B00] text-white flex items-center justify-center shrink-0 mt-0.5">
+                      <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                     </span>
                     <div>
                       <div className="text-sm font-bold text-white">{pt.title}</div>
@@ -492,9 +733,13 @@ export function HomeView({
               </ul>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 relative lg:py-4">
+              <div
+                aria-hidden="true"
+                className="hidden lg:block absolute -top-3 -right-3 left-8 bottom-3 rounded-2xl bg-blueprint-dots-dark border border-white/15 bg-white/[0.03]"
+              />
               <RevealFigure>
-                <figure className="border border-white/20 rounded-xl overflow-hidden bg-slate-900 shadow-lg">
+                <figure className="relative z-10 frame-3d-tilt-right border border-white/20 rounded-2xl overflow-hidden bg-slate-900 shadow-[0_28px_64px_-16px_rgba(3,10,22,0.75)]">
                   <div className="relative aspect-[16/10] w-full">
                     <Image
                       src="/images/about/fleet_showcase_wide.webp"
@@ -505,7 +750,7 @@ export function HomeView({
                       sizes="(max-width: 1024px) 100vw, 58vw"
                     />
                   </div>
-                  <figcaption className="px-5 py-3 bg-[#07162b] border-t border-white/15 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                  <figcaption className="px-5 py-3.5 bg-[#07162b] border-t border-white/15 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-between gap-2">
                     <span>
                       {locale === "zh"
                         ? "GT 物流自营集装箱车队与驾驶员团队集结实景"
@@ -520,7 +765,7 @@ export function HomeView({
                       <span>
                         {locale === "zh" ? "查看企业档案" : locale === "en" ? "Company profile" : "Hồ sơ năng lực"}
                       </span>
-                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                     </Link>
                   </figcaption>
                 </figure>
@@ -528,11 +773,14 @@ export function HomeView({
             </div>
           </div>
 
-          {/* 3-Entity Ecosystem Open Architectural Ledger */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-10 border-t border-white/20">
+          {/* 3-Entity Ecosystem Elevated Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-white/15">
             {ECOSYSTEM_UNITS.map((unit) => (
-              <div key={unit.name} className="space-y-3 md:pr-4">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
+              <div
+                key={unit.name}
+                className="rounded-2xl bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 p-6 space-y-3 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
                   <span className="text-xs font-semibold text-amber-300">
                     {tLoc(unit.tag, locale)}
                   </span>
@@ -555,14 +803,16 @@ export function HomeView({
             ))}
           </div>
         </div>
+
+        <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" />
       </section>
 
-      {/* 5. LATEST OPERATIONAL UPDATES (Real PostgreSQL Posts) */}
-      <section className="bg-paper py-16 sm:py-20 border-b border-rule">
+      {/* 5. LATEST OPERATIONAL UPDATES (Real PostgreSQL Posts + Safe Fallback) */}
+      <section className="bg-paper py-16 sm:py-20 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-rule">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200/80">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
                 {locale === "zh"
                   ? "通关指南与口岸动态"
                   : locale === "en"
@@ -577,11 +827,11 @@ export function HomeView({
               <span>
                 {locale === "zh" ? "浏览全部文章" : locale === "en" ? "All articles" : "Xem toàn bộ bài viết"}
               </span>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7 pt-8">
             {latestPosts.map((post) => {
               const title =
                 locale === "zh"
@@ -600,10 +850,10 @@ export function HomeView({
                 <Link
                   key={post.slug}
                   href={`/news/${post.slug}`}
-                  className="pressable-card group flex flex-col justify-between gap-4 pb-4 border-b border-rule md:border-b-0"
+                  className="surface-3d-card pressable-card group rounded-2xl bg-paper border border-slate-200/85 overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="space-y-4">
-                    <div className="relative aspect-[16/10] w-full bg-slate-200 rounded-lg overflow-hidden border border-rule">
+                  <div>
+                    <div className="relative aspect-[16/10] w-full bg-slate-200 overflow-hidden">
                       <SafeMediaImage
                         src={post.coverImage}
                         alt={title}
@@ -613,7 +863,7 @@ export function HomeView({
                         sizes="(max-width: 768px) 100vw, 33vw"
                       />
                     </div>
-                    <div className="space-y-2">
+                    <div className="p-5 sm:p-6 space-y-2.5">
                       <div className="flex items-center justify-between text-xs text-slateink">
                         <span className="font-semibold text-cobalt">
                           {localizeCategory(post.category, locale)}
@@ -630,11 +880,11 @@ export function HomeView({
                       </p>
                     </div>
                   </div>
-                  <div className="pt-3 border-t border-slate-200 text-xs font-semibold text-gantry inline-flex items-center justify-between">
+                  <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 text-xs font-semibold text-gantry inline-flex items-center justify-between">
                     <span>
                       {locale === "zh" ? "阅读全文" : locale === "en" ? "Read guide" : "Đọc chi tiết"}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 hover-arrow-nudge" aria-hidden="true" />
+                    <ArrowUpRight className="w-3.5 h-3.5 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
                   </div>
                 </Link>
               );
@@ -644,8 +894,9 @@ export function HomeView({
       </section>
 
       {/* 6. QUOTE DISPATCH SECTION (Live PostgreSQL + Webhook Lead Form) */}
-      <section className="bg-mineral py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative bg-mineral py-16 sm:py-24 overflow-x-clip">
+        <SilkRibbonBackdrop />
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <QuoteFormPanel hotline={displayHotline} taxCode={settings.taxCode} />
         </div>
       </section>

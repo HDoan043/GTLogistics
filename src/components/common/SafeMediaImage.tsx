@@ -38,6 +38,7 @@ export function SafeMediaImage({
         src={cleanSrc}
         alt={alt}
         loading={priority ? "eager" : loading || "lazy"}
+        fetchPriority={priority ? "high" : undefined}
         className={`${fill ? "w-full h-full" : ""} ${className}`}
       />
     );
@@ -51,7 +52,9 @@ export function SafeMediaImage({
       width={!fill ? width : undefined}
       height={!fill ? height : undefined}
       priority={priority}
+      fetchPriority={priority ? "high" : undefined}
       loading={priority ? undefined : loading}
+      unoptimized={cleanSrc.startsWith("/uploads/")}
       sizes={sizes}
       className={className}
     />

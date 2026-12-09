@@ -30,8 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   const companyName = settings.companyName || "CÔNG TY TNHH LOGISTICS GT";
   const tagline = settings.tagline || "Tiếp vận biên mậu Việt – Trung & Hải đảo Cô Tô";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://160.191.46.105";
 
   return {
+    metadataBase: new URL(siteUrl),
     title: {
       default: `${companyName} | ${tagline}`,
       template: `%s | ${companyName}`,

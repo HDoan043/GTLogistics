@@ -76,25 +76,29 @@ export async function getStorageStats(): Promise<StorageStats> {
  */
 export async function deleteUploadedFile(filenameOrUrl: string): Promise<{ success: boolean; message: string }> {
   try {
-    // Trích xuất tên file thuần túy
-    let safeName = filenameOrUrl;
-    if (safeName.startsWith("/uploads/")) {
-      safeName = safeName.replace("/uploads/", "");
+    // Trích xuất tên file thuần túy và chặn đường dẫn leo thang
+    const rawStr = String(filenameOrUrl || "");
+    if (rawStr.includes("..") || rawStr.includes("\\")) {
+      return { success: false, message: "Truy cập đường dẫn bị từ chối (Security Violation)." };
     }
-    safeName = path.basename(safeName); // Triệt tiêu mọi ký tự ../ hoặc ./
+    let safeName = rawStr;
+    if (safeName.startsWith("/uploads/")) {
+      safeName = safeName.slice("/uploads/".length);
+    }
+    safeName = path.basename(safeName);
 
     if (!safeName || safeName === ".gitkeep") {
       return { success: false, message: "Tên file không hợp lệ hoặc không được phép xóa." };
     }
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    const targetPath = path.join(uploadsDir, safeName);
+    const uploadsDir = path.resolve(process.cwd(), "public", "uploads");
+    const targetPath = path.resolve(uploadsDir, safeName);
 
-    // Xác minh đường dẫn tuyệt đối bắt buộc nằm trong thư mục uploads
-    const resolvedPath = path.resolve(targetPath);
-    if (!resolvedPath.startsWith(path.resolve(uploadsDir))) {
+    // Xác minh đường dẫn tuyệt đối bắt buộc nằm bên trong thư mục uploads (kèm path.sep)
+    if (!targetPath.startsWith(uploadsDir + path.sep)) {
       return { success: false, message: "Truy cập đường dẫn bị từ chối (Security Violation)." };
     }
+    const resolvedPath = targetPath;
 
     if (!fs.existsSync(resolvedPath)) {
       return { success: false, message: "File không tồn tại trên hệ thống máy chủ." };

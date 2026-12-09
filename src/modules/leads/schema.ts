@@ -14,7 +14,11 @@ export const LeadSchema = z.object({
     ),
   email: z.string().trim().email("Địa chỉ email không hợp lệ").optional().or(z.literal("")),
   company: z.string().trim().max(150).optional().or(z.literal("")),
-  serviceType: z.string().trim().min(2, "Vui lòng chọn loại dịch vụ cần tư vấn"),
+  serviceType: z
+    .string()
+    .trim()
+    .min(2, "Vui lòng chọn loại dịch vụ cần tư vấn")
+    .max(150, "Tên dịch vụ không vượt quá 150 ký tự"),
   routeOrigin: z.string().trim().max(200).optional().or(z.literal("")),
   routeDestination: z.string().trim().max(200).optional().or(z.literal("")),
   cargoDetails: z.string().trim().max(500).optional().or(z.literal("")),

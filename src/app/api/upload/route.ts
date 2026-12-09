@@ -1,19 +1,75 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentAdmin } from "@/lib/auth";
+import { requireAdminRole } from "@/lib/auth";
 import { getStorageStats, deleteUploadedFile } from "@/lib/storage";
 import fs from "fs";
 import path from "path";
 
+const NO_STORE_HEADERS = { "Cache-Control": "no-store, no-cache, must-revalidate" };
+
+/**
+ * Kiểm tra magic bytes nhị phân để đảm bảo file ảnh đúng định dạng thực tế, không giả mạo phần mở rộng.
+ */
+function hasValidImageMagicBytes(ext: string, buf: Buffer): boolean {
+  if (ext === ".png") {
+    return (
+      buf.length >= 8 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a
+    );
+  }
+  if (ext === ".jpg" || ext === ".jpeg") {
+    return buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (ext === ".gif") {
+    const head = buf.subarray(0, 6).toString("ascii");
+    return head === "GIF87a" || head === "GIF89a";
+  }
+  if (ext === ".webp") {
+    return (
+      buf.length >= 12 &&
+      buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buf.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  return false;
+}
+
+function isDangerousSvg(svgText: string): boolean {
+  if (!/<svg\b/i.test(svgText)) return true;
+  const dangerousPatterns = [
+    /<script\b/i,
+    /<foreignObject\b/i,
+    /<iframe\b/i,
+    /<object\b/i,
+    /<embed\b/i,
+    /<animate\b/i,
+    /<set\b/i,
+    /\bon[a-z]+\s*=/i,
+    /javascript\s*:/i,
+    /vbscript\s*:/i,
+    /data\s*:\s*text\/html/i,
+  ];
+  return dangerousPatterns.some((pattern) => pattern.test(svgText));
+}
+
 // GET: Lấy danh sách ảnh trong public/uploads và thư viện ảnh có sẵn kèm thông tin dung lượng
 export async function GET() {
-  const admin = await getCurrentAdmin();
+  const { admin, errorStatus } = await requireAdminRole(["ADMIN", "EDITOR"]);
   if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: errorStatus === 403 ? "Forbidden" : "Unauthorized" },
+      { status: errorStatus || 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   const results: { url: string; name: string; size?: number; createdAt?: string; folder: string }[] = [];
 
-  // 1. Quét thư mục public/uploads
   const uploadsDir = path.join(process.cwd(), "public", "uploads");
   if (fs.existsSync(uploadsDir)) {
     const files = fs.readdirSync(uploadsDir);
@@ -36,7 +92,6 @@ export async function GET() {
     }
   }
 
-  // 2. Quét thư mục public/images/vietphuc
   const vietphucDir = path.join(process.cwd(), "public", "images", "vietphuc");
   if (fs.existsSync(vietphucDir)) {
     const files = fs.readdirSync(vietphucDir);
@@ -52,11 +107,7 @@ export async function GET() {
             folder: "vietphuc",
           });
         } catch {
-          results.push({
-            url: `/images/vietphuc/${f}`,
-            name: f,
-            folder: "vietphuc",
-          });
+          results.push({ url: `/images/vietphuc/${f}`, name: f, folder: "vietphuc" });
         }
       }
     }
@@ -64,18 +115,20 @@ export async function GET() {
 
   const storage = await getStorageStats();
 
-  return NextResponse.json({
-    success: true,
-    images: results,
-    storage,
-  });
+  return NextResponse.json(
+    { success: true, images: results, storage },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
-// POST: Tải ảnh mới lên public/uploads (Có kiểm soát chặt chẽ giới hạn dung lượng máy chủ)
+// POST: Tải ảnh mới lên public/uploads (kiểm tra magic bytes, SVG XSS và hạn mức 5GB)
 export async function POST(req: NextRequest) {
-  const admin = await getCurrentAdmin();
+  const { admin, errorStatus } = await requireAdminRole(["ADMIN", "EDITOR"]);
   if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: errorStatus === 403 ? "Forbidden" : "Unauthorized" },
+      { status: errorStatus || 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
@@ -83,10 +136,9 @@ export async function POST(req: NextRequest) {
     const file = formData.get("file") as File | null;
 
     if (!file) {
-      return NextResponse.json({ error: "Không tìm thấy file tải lên." }, { status: 400 });
+      return NextResponse.json({ error: "Không tìm thấy file tải lên." }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
-    // 1. Kiểm tra hạn mức lưu trữ máy chủ trước khi cho phép ghi file
     const currentStorage = await getStorageStats();
     if (currentStorage.usedBytes + file.size > currentStorage.maxBytes) {
       return NextResponse.json(
@@ -94,53 +146,43 @@ export async function POST(req: NextRequest) {
           error: `Dung lượng máy chủ sắp vượt trần cho phép (${currentStorage.usedFormatted} / ${currentStorage.maxFormatted}). Vui lòng xóa bớt ảnh cũ trong Kho Lưu Trữ để giải phóng bộ nhớ trước khi tải tiếp.`,
           storage: currentStorage,
         },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    // 2. Kiểm tra định dạng ảnh hợp lệ
     const validExtensions = [".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"];
     const ext = path.extname(file.name).toLowerCase();
     if (!validExtensions.includes(ext)) {
       return NextResponse.json(
-        { error: "Định dạng file không hỗ trợ. Vui lòng chọn ảnh PNG, JPG, JPEG, WEBP hoặc SVG." },
-        { status: 400 }
+        { error: "Định dạng file không hỗ trợ. Vui lòng chọn ảnh PNG, JPG, JPEG, WEBP, GIF hoặc SVG." },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
-    // 2.1 Kiểm tra an toàn chống Stored XSS đối với file SVG
+    if (file.size === 0 || file.size > 15 * 1024 * 1024) {
+      return NextResponse.json(
+        { error: "Dung lượng ảnh không hợp lệ (tối đa 15MB/file)." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+
     if (ext === ".svg") {
-      const svgText = await file.text();
-      const dangerousPatterns = [
-        /<script\b/i,
-        /onload\s*=/i,
-        /onerror\s*=/i,
-        /onclick\s*=/i,
-        /onmouseover\s*=/i,
-        /onfocus\s*=/i,
-        /javascript\s*:/i,
-        /<foreignObject\b/i,
-        /<iframe\b/i,
-        /<object\b/i,
-        /<embed\b/i,
-      ];
-      const isDangerous = dangerousPatterns.some((pattern) => pattern.test(svgText));
-      if (isDangerous) {
+      const svgText = buffer.toString("utf8");
+      if (isDangerousSvg(svgText)) {
         return NextResponse.json(
           {
             error:
-              "Tệp SVG chứa mã script hoặc thuộc tính không an toàn (XSS Protection). Vui lòng sử dụng tệp SVG đồ họa thuần túy hoặc chuyển đổi sang PNG/WebP.",
+              "Tệp SVG chứa thẻ hoặc thuộc tính không an toàn (XSS Protection). Vui lòng sử dụng tệp SVG đồ họa thuần túy hoặc chuyển đổi sang PNG/WebP.",
           },
-          { status: 400 }
+          { status: 400, headers: NO_STORE_HEADERS }
         );
       }
-    }
-
-    // Giới hạn từng file ảnh tối đa 15MB
-    if (file.size > 15 * 1024 * 1024) {
+    } else if (!hasValidImageMagicBytes(ext, buffer)) {
       return NextResponse.json(
-        { error: "Dung lượng ảnh vượt quá giới hạn cho phép 15MB/file." },
-        { status: 400 }
+        { error: "Nội dung tệp không khớp với định dạng ảnh khai báo (Invalid Magic Bytes)." },
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -149,7 +191,6 @@ export async function POST(req: NextRequest) {
       fs.mkdirSync(uploadsDir, { recursive: true });
     }
 
-    // Chuẩn hóa tên file an toàn: loại bỏ ký tự lạ, thêm timestamp
     const baseName = path
       .basename(file.name, ext)
       .toLowerCase()
@@ -159,33 +200,38 @@ export async function POST(req: NextRequest) {
     const fileName = `${Date.now()}-${baseName || "image"}${ext}`;
     const filePath = path.join(uploadsDir, fileName);
 
-    const buffer = Buffer.from(await file.arrayBuffer());
     await fs.promises.writeFile(filePath, buffer);
 
     const publicUrl = `/uploads/${fileName}`;
     const updatedStorage = await getStorageStats();
 
-    return NextResponse.json({
-      success: true,
-      url: publicUrl,
-      filename: fileName,
-      message: "Tải ảnh lên thành công!",
-      storage: updatedStorage,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        url: publicUrl,
+        filename: fileName,
+        message: "Tải ảnh lên thành công!",
+        storage: updatedStorage,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error("Lỗi upload ảnh:", error);
     return NextResponse.json(
-      { error: "Lỗi hệ thống khi lưu ảnh: " + (error instanceof Error ? error.message : String(error)) },
-      { status: 500 }
+      { error: "Lỗi hệ thống khi lưu ảnh." },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }
 
-// DELETE: Xóa ảnh khỏi máy chủ để giải phóng dung lượng đĩa
+// DELETE: Chỉ Quản trị viên (ADMIN) được xóa ảnh khỏi máy chủ để giải phóng dung lượng đĩa
 export async function DELETE(req: NextRequest) {
-  const admin = await getCurrentAdmin();
+  const { admin, errorStatus } = await requireAdminRole(["ADMIN"]);
   if (!admin) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: errorStatus === 403 ? "Forbidden" : "Unauthorized" },
+      { status: errorStatus || 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
@@ -193,33 +239,35 @@ export async function DELETE(req: NextRequest) {
     const target = body.url || body.filename;
 
     if (!target) {
-      return NextResponse.json({ error: "Thiếu thông tin file cần xóa." }, { status: 400 });
+      return NextResponse.json({ error: "Thiếu thông tin file cần xóa." }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
-    // Không cho phép xóa ảnh hệ thống /images/vietphuc
     if (String(target).includes("/images/vietphuc/")) {
       return NextResponse.json(
         { error: "Không thể xóa ảnh hệ thống mặc định của dự án." },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
     const result = await deleteUploadedFile(target);
     if (!result.success) {
-      return NextResponse.json({ error: result.message }, { status: 400 });
+      return NextResponse.json({ error: result.message }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const updatedStorage = await getStorageStats();
-    return NextResponse.json({
-      success: true,
-      message: result.message,
-      storage: updatedStorage,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        message: result.message,
+        storage: updatedStorage,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error("Lỗi xóa file:", error);
     return NextResponse.json(
-      { error: "Lỗi hệ thống khi xóa file: " + (error instanceof Error ? error.message : String(error)) },
-      { status: 500 }
+      { error: "Lỗi hệ thống khi xóa file." },
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

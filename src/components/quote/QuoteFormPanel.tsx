@@ -206,7 +206,7 @@ export function QuoteFormPanel({
       <div className="lg:col-span-5 space-y-6">
         {!compactHeader && (
           <div className="space-y-3">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-maritime leading-tight">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime leading-tight tracking-tight">
               {locale === "zh"
                 ? "提交货物清单，15分钟内回复运费报价"
                 : locale === "en"
@@ -223,10 +223,10 @@ export function QuoteFormPanel({
           </div>
         )}
 
-        <div className="pt-4 border-t border-rule space-y-5">
+        <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-5">
           <div className="flex items-start gap-4">
             <div className="w-11 h-11 rounded-xl bg-maritime text-white flex items-center justify-center shrink-0">
-              <PhoneCall className="w-5 h-5 text-amber-400" aria-hidden="true" />
+              <PhoneCall className="w-5 h-5 text-amber-400" strokeWidth={1.5} aria-hidden="true" />
             </div>
             <div>
               <div className="text-xs font-medium text-slateink">
@@ -247,7 +247,7 @@ export function QuoteFormPanel({
 
           <div className="pt-4 border-t border-slate-200 space-y-2.5 text-sm text-maritime">
             <div className="flex items-center gap-2.5">
-              <Clock className="w-4 h-4 text-gantry shrink-0" aria-hidden="true" />
+              <Clock className="w-4 h-4 text-[#D95B00] shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>
                 {locale === "zh"
                   ? "15分钟内出具明确运价与清关时效评估"
@@ -257,7 +257,7 @@ export function QuoteFormPanel({
               </span>
             </div>
             <div className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>
                 {locale === "zh"
                   ? "100% 保护客户商业合同、HS 编码与供应链隐私"
@@ -275,17 +275,21 @@ export function QuoteFormPanel({
         <form
           noValidate
           onSubmit={handleSubmit}
-          className="bg-paper border border-rule rounded-xl shadow-sm p-6 sm:p-8 space-y-5"
+          className="surface-3d-card relative overflow-hidden bg-paper border border-slate-200/90 rounded-2xl p-6 sm:p-8 space-y-5"
         >
-          <div className="pb-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cobalt via-sky-500 to-[#D95B00]"
+          />
+          <div className="pb-4 pt-1 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-lg font-bold text-maritime">
+              <h2 className="text-lg font-bold text-maritime">
                 {locale === "zh"
                   ? "货物运价与报关询价单"
                   : locale === "en"
                   ? "Freight & Customs Quotation Request"
                   : "Phiếu yêu cầu báo giá vận tải & thông quan"}
-              </h3>
+              </h2>
               <p className="text-xs text-slateink mt-0.5">
                 {locale === "zh"
                   ? "带 * 号为必填联系信息"
@@ -515,12 +519,12 @@ export function QuoteFormPanel({
           <button
             type="submit"
             disabled={submitting}
-            className="pressable w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-gantry hover:bg-[#943c00] disabled:opacity-70 text-white text-sm font-semibold"
+            className="pressable w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] disabled:opacity-70 text-white text-sm font-semibold shadow-sm transition-colors"
           >
             {submitting ? (
               <span className="spinner-fast w-4 h-4 rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
             ) : (
-              <Send className="w-4 h-4" aria-hidden="true" />
+              <Send className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             )}
             <span className="btn-label-bridge" data-busy={submitting ? "true" : "false"}>
               {submitting

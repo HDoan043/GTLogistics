@@ -15,28 +15,28 @@ export function RevealFigure({ children, className = "" }: RevealFigureProps) {
     const el = ref.current;
     if (!el) return;
 
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 1.05) {
-      setVisible(true);
-      return;
-    }
-
-    setVisible(false);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
+    let observer: IntersectionObserver | null = null;
+    const rafId = window.requestAnimationFrame(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              setVisible(true);
+              observer?.disconnect();
+            } else if (entry.boundingClientRect.top > window.innerHeight * 0.95) {
+              setVisible(false);
+            }
           }
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-    );
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
+      );
+      observer.observe(el);
+    });
 
-    observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
   }, []);
 
   return (

@@ -13,7 +13,14 @@ export const PostSchema = z.object({
   content: z.string().min(20, "Nội dung bài viết phải có ít nhất 20 ký tự"),
   contentEn: optionalTranslationText,
   contentZh: optionalTranslationText,
-  coverImage: z.string().url("Đường dẫn ảnh bìa không hợp lệ").or(z.string().min(1, "Vui lòng chọn ảnh bìa")),
+  coverImage: z
+    .string()
+    .trim()
+    .min(1, "Vui lòng chọn ảnh bìa")
+    .refine(
+      (v) => /^(\/(?!\/)|https?:\/\/)/i.test(v),
+      "Đường dẫn ảnh bìa phải là URL http(s) hoặc đường dẫn nội bộ hợp lệ"
+    ),
   category: z.string().min(2, "Vui lòng chọn chuyên mục"),
   isPublished: z.boolean().default(true),
 });

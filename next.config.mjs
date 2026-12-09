@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  htmlLimitedBots: /.*/,
   serverExternalPackages: ["playwright", "playwright-core", "qrcode"],
   images: {
     remotePatterns: [
@@ -18,13 +19,37 @@ const nextConfig = {
       },
     ],
   },
+  compress: true,
   outputFileTracingIncludes: {
     "/**": ["./prisma/**/*", "./dev.db"],
   },
   experimental: {
+    optimizePackageImports: ["lucide-react"],
     serverActions: {
       bodySizeLimit: "10mb",
     },
+  },
+  async headers() {
+    return [
+      {
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/videos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+    ];
   },
 };
 

@@ -3,27 +3,29 @@
 import { prisma } from "@/lib/db";
 import { LeadSchema } from "./schema";
 import { checkClusterRateLimit } from "@/lib/rate-limit";
-import { getCurrentAdmin } from "@/lib/auth";
+import { requireAdminRole } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { sendLeadNotification } from "./notifications";
 
+const ALLOWED_LEAD_STATUSES = new Set(["NEW", "CONTACTED", "QUOTED", "CLOSED"]);
+
 export async function submitLead(rawInput: unknown, clientIp: string = "anon") {
-  // 1. Kiểm tra Rate Limit chống spam hợp nhất trên toàn bộ PM2 Cluster (tối đa 5 lần gửi / 2 phút)
+  // 1. Validate dữ liệu đầu vào bằng Zod trước khi tiêu thụ quota rate limit
+  const parsed = LeadSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: parsed.error.errors[0]?.message || "Thông tin gửi lên không hợp lệ.",
+    };
+  }
+
+  // 2. Kiểm tra Rate Limit chống spam hợp nhất trên toàn bộ PM2 Cluster (tối đa 5 lần gửi / 2 phút)
   const limiter = await checkClusterRateLimit(`lead_${clientIp}`, 5, 2 * 60 * 1000);
   if (!limiter.success) {
     return {
       success: false,
       rateLimited: true,
       message: "Bạn đã gửi quá nhiều yêu cầu liên tiếp. Vui lòng chờ ít phút hoặc gọi hotline trực tiếp.",
-    };
-  }
-
-  // 2. Validate dữ liệu đầu vào bằng Zod
-  const parsed = LeadSchema.safeParse(rawInput);
-  if (!parsed.success) {
-    return {
-      success: false,
-      message: parsed.error.errors[0]?.message || "Thông tin gửi lên không hợp lệ.",
     };
   }
 
@@ -69,7 +71,7 @@ export async function submitLead(rawInput: unknown, clientIp: string = "anon") {
 }
 
 export async function getLeads(params?: { status?: string; limit?: number }) {
-  const admin = await getCurrentAdmin();
+  const { admin } = await requireAdminRole(["ADMIN"]);
   if (!admin) return [];
 
   try {
@@ -90,8 +92,12 @@ export async function getLeads(params?: { status?: string; limit?: number }) {
 }
 
 export async function updateLeadStatus(id: string, status: string, notes?: string) {
-  const admin = await getCurrentAdmin();
+  const { admin } = await requireAdminRole(["ADMIN"]);
   if (!admin) return { success: false, message: "Không có quyền quản trị." };
+
+  if (!ALLOWED_LEAD_STATUSES.has(status)) {
+    return { success: false, message: "Trạng thái báo giá không hợp lệ." };
+  }
 
   try {
     await prisma.lead.update({
@@ -114,8 +120,8 @@ export async function updateLeadStatus(id: string, status: string, notes?: strin
  * Gửi tin nhắn thử nghiệm từ Admin để kiểm tra kết nối Zalo/Messenger/Telegram
  */
 export async function testLeadNotification() {
-  const admin = await getCurrentAdmin();
-  if (!admin) return { success: false, message: "Cần đăng nhập quản trị viên." };
+  const { admin } = await requireAdminRole(["ADMIN"]);
+  if (!admin) return { success: false, message: "Cần quyền Quản trị viên (ADMIN)." };
 
   const sampleLead = {
     id: "test-" + Date.now(),

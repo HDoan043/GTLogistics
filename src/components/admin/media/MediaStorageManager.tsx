@@ -722,6 +722,7 @@ export function MediaStorageManager({
                         src={img.url}
                         alt={img.name}
                         fill
+                        unoptimized={img.url.startsWith("/uploads/")}
                         className="object-cover"
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
                       />
@@ -921,6 +922,7 @@ export function MediaStorageManager({
                                 src={post.coverImage}
                                 alt={post.title}
                                 fill
+                                unoptimized={post.coverImage.startsWith("/uploads/")}
                                 className="object-cover"
                               />
                             </div>
@@ -1022,6 +1024,7 @@ export function MediaStorageManager({
                   src={previewImage.url}
                   alt={previewImage.name}
                   fill
+                  unoptimized={previewImage.url.startsWith("/uploads/")}
                   className="object-contain"
                 />
               </div>

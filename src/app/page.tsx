@@ -14,6 +14,11 @@ import { HomeView, type SerializedPostSummary, type SerializedService } from "@/
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+export const metadata = {
+  description:
+    "Công ty TNHH Logistics GT (MST: 5701750095) trực tiếp sở hữu đội 50 đầu kéo container và tàu sà lan Cô Tô, thông quan chính ngạch tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma.",
+};
+
 export default async function HomePage() {
   const [settings, heroData, statsData, whyUsData, borderGatesData, rawServices, rawPosts] =
     await Promise.all([

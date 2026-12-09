@@ -181,6 +181,7 @@ export function MediaPickerModal({
                           src={img.url}
                           alt={img.name}
                           fill
+                          unoptimized={img.url.startsWith("/uploads/")}
                           className="object-cover group-hover:scale-105 transition-transform duration-200"
                           sizes="(max-width: 768px) 50vw, 25vw"
                         />

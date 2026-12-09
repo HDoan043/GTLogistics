@@ -74,17 +74,27 @@ export function SiteFooter({
   ];
 
   return (
-    <footer className="bg-maritime text-slate-200 border-t border-slate-800">
+    <footer className="relative bg-maritime text-slate-200 overflow-hidden">
+      {/* Subtle Top Maritime Horizon Ribbon */}
+      <div
+        aria-hidden="true"
+        className="h-[2px] w-full bg-gradient-to-r from-[#005B9E] via-[#38BDF8] to-[#D95B00]"
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/15">
-          {/* Column 1: Company Legal Identity */}
+          {/* Column 1: Brand & Legal Identity */}
           <div className="lg:col-span-4 space-y-4">
-            <Link href="/" className="inline-flex items-center gap-3 bg-white px-3.5 py-2 rounded-lg">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-3 bg-white px-3.5 py-2 rounded-xl shadow-sm"
+            >
               <Image
                 src="/images/gt_logo.webp"
                 alt="GT Logistics"
                 width={180}
                 height={108}
+                loading="eager"
                 className="h-8 w-auto object-contain"
               />
             </Link>
@@ -98,7 +108,7 @@ export function SiteFooter({
 
             <dl className="pt-2 space-y-2 text-xs text-slate-300">
               <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[110px]">
+                <dt className="text-slate-400 min-w-[116px]">
                   {locale === "zh" ? "企业税号" : locale === "en" ? "Tax ID" : "Mã số thuế"}
                 </dt>
                 <dd translate="no" className="font-semibold text-white tabular-nums">
@@ -106,13 +116,17 @@ export function SiteFooter({
                 </dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[110px]">
-                  {locale === "zh" ? "法定代表人" : locale === "en" ? "Legal Rep." : "Đại diện pháp luật"}
+                <dt className="text-slate-400 min-w-[116px]">
+                  {locale === "zh"
+                    ? "法定代表人"
+                    : locale === "en"
+                    ? "Legal Rep."
+                    : "Đại diện pháp luật"}
                 </dt>
                 <dd className="font-medium text-white">{displayRep}</dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[110px]">Hotline 24/7</dt>
+                <dt className="text-slate-400 min-w-[116px]">Hotline 24/7</dt>
                 <dd>
                   <a
                     href={`tel:${telHref}`}
@@ -123,7 +137,7 @@ export function SiteFooter({
                 </dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[110px]">Email</dt>
+                <dt className="text-slate-400 min-w-[116px]">Email</dt>
                 <dd>
                   <a
                     href={`mailto:${displayEmail}`}
@@ -136,7 +150,7 @@ export function SiteFooter({
             </dl>
           </div>
 
-          {/* Column 2: 4 Core Services */}
+          {/* Column 2: Core Services */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-sm font-bold text-white">
               {locale === "zh" ? "核心业务板块" : locale === "en" ? "Core Services" : "Hệ thống dịch vụ"}
@@ -149,6 +163,7 @@ export function SiteFooter({
                     className="text-slate-300 hover:text-white inline-flex items-start gap-1.5 group transition-colors"
                   >
                     <ArrowUpRight
+                      strokeWidth={1.5}
                       className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       aria-hidden="true"
                     />
@@ -162,12 +177,20 @@ export function SiteFooter({
           {/* Column 3: Field Stations */}
           <div className="lg:col-span-3 space-y-4">
             <h3 className="text-sm font-bold text-white">
-              {locale === "zh" ? "总部与口岸驻点" : locale === "en" ? "Offices & Gate Desks" : "Trụ sở & Điểm trực"}
+              {locale === "zh"
+                ? "总部与口岸驻点"
+                : locale === "en"
+                ? "Offices & Gate Desks"
+                : "Trụ sở & Điểm trực"}
             </h3>
             <ul className="space-y-3 text-xs text-slate-300 leading-relaxed">
               {footerStations.map((st) => (
                 <li key={st.id} className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                  <MapPin
+                    strokeWidth={1.5}
+                    className="w-4 h-4 text-amber-400 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
                   <div>
                     <span className="font-semibold text-white block">{st.city}</span>
                     <span>{st.address}</span>
@@ -177,16 +200,24 @@ export function SiteFooter({
             </ul>
           </div>
 
-          {/* Column 4: Direct Dispatch & CTA */}
-          <div className="lg:col-span-2 space-y-4">
+          {/* Column 4: Direct Dispatch & Capability PDF */}
+          <div className="lg:col-span-2 space-y-3.5">
             <h3 className="text-sm font-bold text-white">
-              {locale === "zh" ? "快速调度" : locale === "en" ? "Quick Dispatch" : "Điều vận trực tiếp"}
+              {locale === "zh"
+                ? "快速调度"
+                : locale === "en"
+                ? "Quick Dispatch"
+                : "Điều vận trực tiếp"}
             </h3>
-            <div className="border border-white/15 bg-white/5 rounded-xl p-4 space-y-2 text-xs text-slate-300">
+            <div className="border border-white/15 bg-white/[0.06] rounded-xl p-4 space-y-1.5 text-xs text-slate-300">
               <div className="flex items-center gap-1.5 font-semibold text-white">
-                <PhoneCall className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                <PhoneCall strokeWidth={1.5} className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
                 <span>
-                  {locale === "zh" ? "24/7 口岸直连" : locale === "en" ? "24/7 Border Desk" : "Trực cửa khẩu 24/7"}
+                  {locale === "zh"
+                    ? "24/7 口岸直连"
+                    : locale === "en"
+                    ? "24/7 Border Desk"
+                    : "Trực cửa khẩu 24/7"}
                 </span>
               </div>
               <a
@@ -198,7 +229,7 @@ export function SiteFooter({
             </div>
             <Link
               href="/quote"
-              className="pressable w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-gantry hover:bg-[#943c00] text-white text-sm font-semibold"
+              className="pressable w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold"
             >
               {locale === "zh" ? "立即获取报价" : locale === "en" ? "Request Quote" : "Nhận báo giá cước"}
             </Link>
@@ -207,7 +238,7 @@ export function SiteFooter({
               download="Hồ sơ năng lực Logistics GT.pdf"
               className="pressable w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-slate-100 text-xs font-semibold text-center"
             >
-              <FileDown className="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" />
+              <FileDown strokeWidth={1.5} className="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" />
               <span>
                 {locale === "zh"
                   ? "下载企业能力手册"
@@ -220,10 +251,13 @@ export function SiteFooter({
         </div>
 
         {/* Bottom Legal Row */}
-        <div className="pt-6 pb-20 sm:pb-4 lg:pr-44 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="pt-6 pb-20 sm:pb-4 lg:pr-44 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-300">
           <p>
             © <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
-            <span translate="no">{displayCompany}</span>.
+            <span translate="no">{displayCompany}</span>.{" "}
+            <span className="hidden md:inline text-slate-400">
+              · {tLoc(COMPANY_INFO.slogan, locale)}
+            </span>
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/about" className="hover:text-white transition-colors">
@@ -242,7 +276,7 @@ export function SiteFooter({
               href={`mailto:${displayEmail}`}
               className="inline-flex items-center gap-1 hover:text-white transition-colors"
             >
-              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+              <Mail strokeWidth={1.5} className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{displayEmail}</span>
             </a>
           </div>

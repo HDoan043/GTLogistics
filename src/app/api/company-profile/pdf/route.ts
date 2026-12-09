@@ -33,10 +33,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Lỗi khi xuất PDF Hồ sơ năng lực:", error);
     return NextResponse.json(
-      {
-        error: "Không thể tạo file PDF Hồ sơ năng lực.",
-        detail: error instanceof Error ? error.message : String(error),
-      },
+      { error: "Không thể tạo file PDF Hồ sơ năng lực." },
       { status: 500 }
     );
   }

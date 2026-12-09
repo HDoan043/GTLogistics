@@ -1,20 +1,23 @@
 import React from "react";
 
 interface OceanWaveDividerProps {
-  /** Color of the section directly beneath the wave */
+  /** Color of the section directly beneath/outside the wave */
   targetFill?: "#ffffff" | "#f4f6f8" | "#f8fafc" | "#0b1f3a";
-  /** Dark ocean tint (hero / dark section bottom) vs subtle light bridge */
+  /** Wave visual tone */
   tone?: "hero-to-light" | "light-to-dark" | "soft-bridge";
+  /** Anchor position for dual-sided section bleed waves */
+  edge?: "bottom" | "top";
   className?: string;
 }
 
 /**
  * Dual-layer phase-shifted intersecting ocean wave transition separating
- * dark Hero/Navy bands from bright Paper/Mineral sections cleanly.
+ * Hero/Navy gradient stages from bright Paper/Mineral sections smoothly.
  */
 export function OceanWaveDivider({
   targetFill = "#ffffff",
   tone = "hero-to-light",
+  edge = "bottom",
   className = "",
 }: OceanWaveDividerProps) {
   const uid = React.useId().replace(/:/g, "");
@@ -25,18 +28,20 @@ export function OceanWaveDivider({
     return (
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 overflow-hidden leading-none ${className}`}
+        className={`pointer-events-none absolute inset-x-0 ${
+          edge === "top" ? "top-0 rotate-180" : "bottom-0"
+        } z-10 overflow-hidden leading-none ${className}`}
       >
         <svg
           viewBox="0 0 1440 120"
           preserveAspectRatio="none"
-          className="relative block w-full h-14 sm:h-20"
+          className="relative block w-full h-16 sm:h-24"
         >
           <defs>
             <linearGradient id={gradRearId} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#005B9E" stopOpacity="0.16" />
-              <stop offset="52%" stopColor="#38BDF8" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#005B9E" stopOpacity="0.14" />
+              <stop offset="0%" stopColor="#005B9E" stopOpacity="0.22" />
+              <stop offset="52%" stopColor="#38BDF8" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#D95B00" stopOpacity="0.14" />
             </linearGradient>
           </defs>
           <path
@@ -55,7 +60,9 @@ export function OceanWaveDivider({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 overflow-hidden leading-none ${className}`}
+      className={`pointer-events-none absolute inset-x-0 ${
+        edge === "top" ? "top-0 rotate-180" : "bottom-0"
+      } z-10 overflow-hidden leading-none ${className}`}
     >
       <svg
         viewBox="0 0 1440 180"
@@ -64,9 +71,9 @@ export function OceanWaveDivider({
       >
         <defs>
           <linearGradient id={gradRearId} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#005B9E" stopOpacity="0.52" />
-            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.38" />
-            <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.46" />
+            <stop offset="0%" stopColor="#005B9E" stopOpacity="0.58" />
+            <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.42" />
+            <stop offset="100%" stopColor="#BAE6FD" stopOpacity="0.48" />
           </linearGradient>
           <linearGradient id={gradFrontId} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#E0F2FE" stopOpacity="0.72" />
@@ -74,7 +81,7 @@ export function OceanWaveDivider({
           </linearGradient>
         </defs>
 
-        {/* Layer 1: Rear translucent sea-blue swell + separate crest highlight */}
+        {/* Layer 1: Rear translucent sea-blue swell + crisp horizon crest */}
         <path
           d="M0,96 C200,14 420,142 680,120 C920,100 1080,18 1440,84 L1440,180 L0,180 Z"
           fill={`url(#${gradRearId})`}
@@ -87,7 +94,7 @@ export function OceanWaveDivider({
           strokeOpacity="0.78"
         />
 
-        {/* Layer 2: Phase-shifted frothy tide wave crossing Layer 1 */}
+        {/* Layer 2: Phase-shifted tide crest intersecting Layer 1 */}
         <path
           d="M0,128 C220,152 440,38 680,62 C920,86 1120,144 1440,72 L1440,180 L0,180 Z"
           fill={tone === "light-to-dark" ? "rgba(11,31,58,0.45)" : `url(#${gradFrontId})`}
@@ -100,7 +107,7 @@ export function OceanWaveDivider({
           strokeOpacity={tone === "light-to-dark" ? "0.42" : "0.92"}
         />
 
-        {/* Layer 3: Seamless anchor skirt into target surface fill */}
+        {/* Layer 3: Seamless anchor skirt into neighboring surface fill */}
         <path
           d="M0,154 C300,164 620,136 900,146 C1160,156 1300,140 1440,126 L1440,180 L0,180 Z"
           fill={targetFill}

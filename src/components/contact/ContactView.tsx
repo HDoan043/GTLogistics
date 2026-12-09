@@ -79,7 +79,7 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
   return (
     <div className="flex flex-col">
       {/* 1. MARITIME NAVY HERO + OCEAN WAVE */}
-      <section className="relative bg-[#061C3B] text-white pt-10 pb-28 sm:pt-16 sm:pb-36 overflow-x-clip">
+      <section className="relative bg-[#061C3B] text-white pt-28 pb-28 sm:pt-36 sm:pb-36 overflow-x-clip">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(0,91,158,0.28),_transparent_62%)]"
@@ -159,8 +159,14 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
 
             <div className="md:pl-6 flex md:justify-end">
               <a
-                href="/api/company-profile/pdf?download=1"
-                download="Hồ sơ năng lực Logistics GT.pdf"
+                href={`/api/company-profile/pdf?download=1&lang=${locale}`}
+                download={
+                  locale === "zh"
+                    ? "GT物流企业能力手册.pdf"
+                    : locale === "en"
+                    ? "GT Logistics Company Profile.pdf"
+                    : "Hồ sơ năng lực Logistics GT.pdf"
+                }
                 className="pressable w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-sm transition-colors"
               >
                 <FileDown className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />

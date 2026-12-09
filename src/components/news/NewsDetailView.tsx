@@ -45,7 +45,7 @@ export function NewsDetailView({ post, relatedPosts, hotline }: NewsDetailViewPr
   return (
     <div className="flex flex-col">
       {/* 1. NAVY EDITORIAL HEADER BAND + OCEAN WAVE */}
-      <section className="relative bg-[#061C3B] text-white pt-10 pb-28 sm:pt-14 sm:pb-36 overflow-x-clip">
+      <section className="relative bg-[#061C3B] text-white pt-28 pb-28 sm:pt-36 sm:pb-36 overflow-x-clip">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(0,91,158,0.28),_transparent_62%)]"

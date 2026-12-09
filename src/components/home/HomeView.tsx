@@ -105,21 +105,27 @@ export function HomeView({
       return;
     }
     const startVideo = () => {
+      vid.defaultMuted = true;
       vid.muted = true;
       vid.play().catch(() => {});
     };
-    const timer = window.setTimeout(startVideo, 3200);
-    window.addEventListener("pointerdown", startVideo, { once: true, passive: true });
-    window.addEventListener("scroll", startVideo, { once: true, passive: true });
+    startVideo();
+    vid.addEventListener("canplay", startVideo, { once: true });
     return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("pointerdown", startVideo);
-      window.removeEventListener("scroll", startVideo);
+      vid.removeEventListener("canplay", startVideo);
     };
   }, []);
 
   const displayHotline = settings.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
+
+  const pdfHref = `/api/company-profile/pdf?download=1&lang=${locale}`;
+  const pdfDownloadName =
+    locale === "zh"
+      ? "GT物流企业能力手册.pdf"
+      : locale === "en"
+      ? "GT Logistics Company Profile.pdf"
+      : "Hồ sơ năng lực Logistics GT.pdf";
 
   const defaultMetrics = [
     {
@@ -162,7 +168,6 @@ export function HomeView({
     },
   ];
 
-  // Ensure both live DB records (legacy "100%" / "Cô Tô" / "ĐỘI TÀU") and offline defaults render updated Hero cards
   const heroMetrics = defaultMetrics.map((def, idx) => {
     const stat = Array.isArray(statsData) ? statsData[idx] : null;
     if (!stat) return def;
@@ -295,7 +300,7 @@ export function HomeView({
 
   return (
     <div className="flex flex-col">
-      {/* 1. HERO: Full-bleed Live Port Video Stage + Dual Ocean Wave + 4 Updated Operational Cards */}
+      {/* 1. HERO: Full-bleed Autoplay Video Stage under Overlay Transparent Navbar + Dual Ocean Wave */}
       <section className="relative overflow-hidden bg-[#061C3B] text-white">
         <div
           aria-hidden="true"
@@ -307,30 +312,31 @@ export function HomeView({
             fill
             priority
             fetchPriority="high"
-            quality={60}
+            quality={65}
             sizes="100vw"
             className="object-cover object-center scale-[1.02] saturate-[1.06] contrast-[1.04]"
           />
           <video
             ref={heroVideoRef}
+            autoPlay
             loop
             muted
             playsInline
-            preload="none"
-            className="relative h-full w-full object-cover object-center scale-[1.02] saturate-[1.06] contrast-[1.04]"
+            preload="auto"
+            poster="/images/hero/hero-port-poster.webp"
+            className="relative z-[1] h-full w-full object-cover object-center scale-[1.02] saturate-[1.06] contrast-[1.04]"
           >
             <source src="/videos/hero-logistics.webm" type="video/webm" />
             <source src="/videos/hero-logistics.mp4" type="video/mp4" />
           </video>
         </div>
 
-        {/* Thin uniform translucent blue overlay preserving full video clarity */}
-        <div aria-hidden="true" className="hero-scrim-overlay pointer-events-none absolute inset-0" />
+        {/* Thin uniform translucent blue glaze preserving full video clarity */}
+        <div aria-hidden="true" className="hero-scrim-overlay pointer-events-none absolute inset-0 z-[2]" />
 
-        {/* Foreground Content Container with generous clearance above the twin ocean waves */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-32 sm:pt-20 sm:pb-36 lg:pb-44 min-h-0 lg:min-h-[640px] flex items-center">
+        {/* Foreground Content Container with top clearance under overlay navbar */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-32 sm:pt-36 sm:pb-40 lg:pb-48 min-h-0 lg:min-h-[700px] flex items-center">
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-center">
-            {/* Left Editorial Headline & Primary Actions */}
             <div className="lg:col-span-7 space-y-6">
               <div className="space-y-4">
                 <p
@@ -364,7 +370,6 @@ export function HomeView({
                 </p>
               </div>
 
-              {/* Direct CTA Actions */}
               <div className="hero-stagger-3 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3.5 pt-1">
                 <Link
                   href="/quote"
@@ -395,8 +400,8 @@ export function HomeView({
                 </a>
 
                 <a
-                  href="/api/company-profile/pdf?download=1"
-                  download="Hồ sơ năng lực Logistics GT.pdf"
+                  href={pdfHref}
+                  download={pdfDownloadName}
                   className="pressable inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-sm font-semibold shadow-lg shadow-slate-950/25 transition-colors"
                 >
                   <FileDown className="w-4 h-4 text-sky-300 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -446,7 +451,6 @@ export function HomeView({
           </div>
         </div>
 
-        {/* Bottom Unobstructed Twin Intersecting Ocean Waves */}
         <OceanWaveDivider targetFill="#f4f6f8" tone="hero-to-light" />
       </section>
 
@@ -522,7 +526,6 @@ export function HomeView({
                   key={svc.slug}
                   className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0 items-center"
                 >
-                  {/* Photo Stack Layer */}
                   <div
                     className={`lg:col-span-7 relative ${
                       isEven ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"
@@ -580,7 +583,6 @@ export function HomeView({
                     )}
                   </div>
 
-                  {/* Overlapping Elevated Service Dossier Card */}
                   <div
                     className={`lg:col-span-5 relative z-30 ${
                       isEven ? "lg:order-2 lg:-ml-10" : "lg:order-1 lg:-mr-10"
@@ -693,19 +695,52 @@ export function HomeView({
       {/* 3. INTERACTIVE BORDER GATE CORRIDOR SELECTOR */}
       <CorridorSelector borderGatesData={borderGatesData} />
 
-      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND (Flows cleanly via Ocean Waves into Paper News) */}
-      <section className="relative bg-maritime text-white pt-16 sm:pt-24 pb-28 sm:pb-36 lg:pb-44 overflow-x-clip">
+      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND (Hidden Gradient Underlay Bleeding Top & Bottom with Wavy Gradient Borders) */}
+      <section className="relative z-20 -mt-12 sm:-mt-16 -mb-12 sm:-mb-16 pt-32 sm:pt-40 pb-36 sm:pb-44 text-white overflow-x-clip">
+        {/* Background Hidden Underlay + Dual Gradient Wavy Top & Bottom Borders */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          style={{
+            background: "linear-gradient(150deg, #061833 0%, #0B254A 46%, #004E8A 100%)",
+          }}
+        >
+          {/* Underlay Real Fleet Photography softly recessed into gradient depth */}
+          <Image
+            src="/images/about/fleet_horizontal.jpg"
+            alt=""
+            fill
+            loading="lazy"
+            className="object-cover object-center opacity-15 mix-blend-luminosity scale-105"
+            sizes="100vw"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse at top right, rgba(56,189,248,0.16), transparent 60%), linear-gradient(180deg, rgba(6,24,51,0.55) 0%, rgba(11,37,74,0.35) 50%, rgba(6,24,51,0.60) 100%)",
+            }}
+          />
+
+          {/* Top Wavy Gradient Bleed Transitioning From Section 3 (Corridor) */}
+          <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" edge="top" />
+
+          {/* Bottom Wavy Gradient Bleed Transitioning Into Section 5 (News) */}
+          <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" edge="bottom" />
+        </div>
+
+        {/* Elevated Foreground Copy & Cards Above Hidden Gradient Fleet Background */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5 space-y-5">
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight">
+            <div className="lg:col-span-5 space-y-6">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight drop-shadow-sm">
                 {locale === "zh"
                   ? "自有车队与生态联运实力"
                   : locale === "en"
                   ? "Owned trucks, owned barges, single accountability"
                   : "Chủ động đội 50 xe đầu kéo và tàu sà lan biển đảo"}
               </h2>
-              <p className="text-slate-300 text-base leading-relaxed">
+              <p className="text-slate-200/95 text-base leading-relaxed">
                 {locale === "zh"
                   ? whyUsData?.descriptionZh ||
                     "GT 物流全面整合口岸通关、集装箱车队直运与姑苏海运专班，实现直接把控时效、运价与货物安全。"
@@ -716,15 +751,18 @@ export function HomeView({
                     "Hệ sinh thái Logistics GT kết nối đồng bộ thông quan cửa khẩu, đội xe đầu kéo container và Vận Tải Cô Tô từ cửa khẩu tới nhà máy hoặc bến đảo."}
               </p>
 
-              <ul className="space-y-3.5 pt-2">
+              <ul className="space-y-3 pt-1">
                 {proofPoints.map((pt, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
+                  <li
+                    key={idx}
+                    className="flex items-start gap-3 rounded-xl bg-white/[0.08] backdrop-blur-md border border-white/15 p-3.5 shadow-sm"
+                  >
                     <span className="w-5 h-5 rounded-full bg-[#D95B00] text-white flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                     </span>
                     <div>
                       <div className="text-sm font-bold text-white">{pt.title}</div>
-                      <div className="text-xs sm:text-sm text-slate-300 leading-relaxed mt-0.5">
+                      <div className="text-xs sm:text-sm text-slate-200/90 leading-relaxed mt-0.5">
                         {pt.desc}
                       </div>
                     </div>
@@ -736,10 +774,10 @@ export function HomeView({
             <div className="lg:col-span-7 relative lg:py-4">
               <div
                 aria-hidden="true"
-                className="hidden lg:block absolute -top-3 -right-3 left-8 bottom-3 rounded-2xl bg-blueprint-dots-dark border border-white/15 bg-white/[0.03]"
+                className="hidden lg:block absolute -top-3 -right-3 left-8 bottom-3 rounded-2xl bg-blueprint-dots-dark border border-white/15 bg-white/[0.04]"
               />
               <RevealFigure>
-                <figure className="relative z-10 frame-3d-tilt-right border border-white/20 rounded-2xl overflow-hidden bg-slate-900 shadow-[0_28px_64px_-16px_rgba(3,10,22,0.75)]">
+                <figure className="relative z-10 frame-3d-tilt-right border border-white/25 rounded-2xl overflow-hidden bg-slate-900 shadow-[0_28px_64px_-16px_rgba(3,10,22,0.80)]">
                   <div className="relative aspect-[16/10] w-full">
                     <Image
                       src="/images/about/fleet_showcase_wide.webp"
@@ -750,7 +788,7 @@ export function HomeView({
                       sizes="(max-width: 1024px) 100vw, 58vw"
                     />
                   </div>
-                  <figcaption className="px-5 py-3.5 bg-[#07162b] border-t border-white/15 text-xs sm:text-sm text-slate-300 flex flex-wrap items-center justify-between gap-2">
+                  <figcaption className="px-5 py-3.5 bg-[#07162b]/95 backdrop-blur-md border-t border-white/15 text-xs sm:text-sm text-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <span>
                       {locale === "zh"
                         ? "GT 物流自营集装箱车队与驾驶员团队集结实景"
@@ -773,12 +811,12 @@ export function HomeView({
             </div>
           </div>
 
-          {/* 3-Entity Ecosystem Elevated Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-10 border-t border-white/15">
+          {/* 3-Entity Ecosystem Floating Glass Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/15">
             {ECOSYSTEM_UNITS.map((unit) => (
               <div
                 key={unit.name}
-                className="rounded-2xl bg-white/[0.06] hover:bg-white/[0.09] border border-white/15 p-6 space-y-3 transition-colors"
+                className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 p-6 space-y-3 transition-colors shadow-[0_18px_42px_-12px_rgba(4,12,26,0.35)]"
               >
                 <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
                   <span className="text-xs font-semibold text-amber-300">
@@ -796,19 +834,17 @@ export function HomeView({
                     {tLoc(unit.role, locale)}
                   </p>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                   {tLoc(unit.desc, locale)}
                 </p>
               </div>
             ))}
           </div>
         </div>
-
-        <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" />
       </section>
 
-      {/* 5. LATEST OPERATIONAL UPDATES (Real PostgreSQL Posts + Safe Fallback) */}
-      <section className="bg-paper py-16 sm:py-20 border-b border-slate-200/80">
+      {/* 5. LATEST OPERATIONAL UPDATES (Generous top clearance for Section 4 wavy gradient bleed) */}
+      <section className="bg-paper pt-24 sm:pt-28 pb-16 sm:pb-20 border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200/80">
             <div>
@@ -893,7 +929,7 @@ export function HomeView({
         </div>
       </section>
 
-      {/* 6. QUOTE DISPATCH SECTION (Live PostgreSQL + Webhook Lead Form) */}
+      {/* 6. QUOTE DISPATCH SECTION */}
       <section className="relative bg-mineral py-16 sm:py-24 overflow-x-clip">
         <SilkRibbonBackdrop />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

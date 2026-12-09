@@ -251,17 +251,19 @@ async function renderHtmlToPdfBuffer(html: string): Promise<{
 export async function generateCompanyProfilePdfBuffer(options?: {
   outputPath?: string;
   requestOrigin?: string;
+  locale?: "vi" | "en" | "zh";
 }): Promise<{
   buffer: Buffer;
   data: BrochureData;
   brokenImages: number;
 }> {
-  const originKey = options?.requestOrigin || "default";
+  const locale = options?.locale === "en" || options?.locale === "zh" ? options.locale : "vi";
+  const originKey = `${options?.requestOrigin || "default"}:${locale}`;
   let resultPromise = inFlightBrochures.get(originKey);
 
   if (!resultPromise) {
     resultPromise = (async () => {
-      const data = await loadBrochureData({ requestOrigin: options?.requestOrigin });
+      const data = await loadBrochureData({ requestOrigin: options?.requestOrigin, locale });
       const html = renderCompanyProfileHtml(data);
       const cacheKey = crypto.createHash("sha256").update(html).digest("hex");
 

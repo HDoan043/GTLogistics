@@ -128,7 +128,7 @@ export function CorridorSelector({
   const imageSrc = customCmsImage || activePhoto.src;
 
   return (
-    <section className="relative bg-paper py-16 sm:py-24 border-y border-slate-200/80 overflow-x-clip">
+    <section className="relative bg-paper pt-16 pb-24 sm:pt-24 sm:pb-32 border-t border-slate-200/80 overflow-x-clip">
       <SilkRibbonBackdrop flip />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

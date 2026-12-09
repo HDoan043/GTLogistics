@@ -46,6 +46,14 @@ export function SiteFooter({
   const displayTaxCode = taxCode || COMPANY_INFO.taxCode;
   const displayRep = legalRep || COMPANY_INFO.legalRep;
 
+  const pdfHref = `/api/company-profile/pdf?download=1&lang=${locale}`;
+  const pdfDownloadName =
+    locale === "zh"
+      ? "GT物流企业能力手册.pdf"
+      : locale === "en"
+      ? "GT Logistics Company Profile.pdf"
+      : "Hồ sơ năng lực Logistics GT.pdf";
+
   const footerStations = [
     {
       id: OFFICE_STATIONS[0].id,
@@ -234,8 +242,8 @@ export function SiteFooter({
               {locale === "zh" ? "立即获取报价" : locale === "en" ? "Request Quote" : "Nhận báo giá cước"}
             </Link>
             <a
-              href="/api/company-profile/pdf?download=1"
-              download="Hồ sơ năng lực Logistics GT.pdf"
+              href={pdfHref}
+              download={pdfDownloadName}
               className="pressable w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-white/20 bg-white/5 hover:bg-white/15 text-slate-100 text-xs font-semibold text-center"
             >
               <FileDown strokeWidth={1.5} className="w-3.5 h-3.5 text-sky-300 shrink-0" aria-hidden="true" />

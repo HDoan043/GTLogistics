@@ -133,11 +133,11 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
 
   return (
     <div className="flex flex-col">
-      {/* 1. HERO HEADER (Deep Maritime Navy + Twin Ocean Wave) */}
-      <section className="relative bg-[#061C3B] text-white pt-10 pb-28 sm:pt-16 sm:pb-36 overflow-x-clip">
+      {/* 1. HERO HEADER (Extends under fixed overlay navbar + Twin Ocean Wave) */}
+      <section className="relative bg-[#061C3B] text-white pt-28 pb-32 sm:pt-36 sm:pb-40 overflow-x-clip">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(0,91,158,0.28),_transparent_62%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(0,91,158,0.34),_transparent_64%)]"
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -189,7 +189,6 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
       {/* 2. 4 STAGGERED WORKFLOW STEPS + 4 ELEVATED OVERVIEW SERVICE CARDS */}
       <section className="relative bg-paper pb-16 sm:pb-24 border-b border-slate-200/80 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-          {/* Sequential 4-Step Workflow */}
           <div className="-mt-8 sm:-mt-10 relative z-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {processSteps.map((s, idx) => (
               <div
@@ -229,7 +228,6 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
               </div>
             </div>
 
-            {/* 4 Vertical Soft White-Dissolve Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
               {SERVICES.map((svc) => {
                 const Icon = ICON_MAP[svc.iconName];
@@ -299,7 +297,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
         </div>
       </section>
 
-      {/* 3. FOUR DETAILED SERVICE SECTIONS WITH SILK CURVES & LAYERED PHOTO STACKS */}
+      {/* 3. FOUR DETAILED SERVICE SECTIONS: Large Watermark Number behind Heading + Open Typography Directly on Surface */}
       <div>
         {SERVICES.map((svc, idx) => {
           const Icon = ICON_MAP[svc.iconName];
@@ -317,12 +315,13 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
 
           const isEven = idx % 2 === 0;
           const imageFirst = isEven;
+          const sectionIndexLabel = `0${idx + 1}`;
 
           return (
             <section
               key={svc.slug}
               id={svc.anchor}
-              className={`scroll-mt-24 py-16 sm:py-24 border-b border-slate-200/80 relative overflow-x-clip ${
+              className={`scroll-mt-24 py-20 sm:py-28 border-b border-slate-200/80 relative overflow-x-clip ${
                 isEven ? "bg-mineral" : "bg-paper"
               }`}
             >
@@ -330,7 +329,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
               <span id={svc.quoteKey} className="sr-only" aria-hidden="true" />
 
               <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
                   {/* Photo Column: Alternating 2 vs 3 Overlapping Captions-Free Photos */}
                   <div className={`lg:col-span-5 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
                     <RevealFigure>
@@ -409,26 +408,35 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                     </RevealFigure>
                   </div>
 
-                  {/* Detail Specification Column */}
+                  {/* Open Editorial Specification Column with Giant Watermark Number Behind Title */}
                   <div
-                    className={`lg:col-span-7 space-y-6 ${
-                      imageFirst ? "lg:order-2" : "lg:order-1"
+                    className={`lg:col-span-7 relative pt-8 sm:pt-10 space-y-8 ${
+                      imageFirst ? "lg:order-2 lg:pl-4" : "lg:order-1 lg:pr-4"
                     }`}
                   >
-                    <div className="space-y-3">
-                      <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none select-none font-display text-[116px] sm:text-[148px] font-extrabold leading-none tracking-tighter text-maritime/[0.08] absolute -top-4 sm:-top-8 -left-1 z-0 tabular-nums"
+                    >
+                      {sectionIndexLabel}
+                    </span>
+
+                    <div className="relative z-10 space-y-3.5">
+                      <div className="inline-flex items-center gap-2.5 text-xs font-bold tracking-wide text-cobalt">
+                        <span className="w-7 h-[2px] bg-[#D95B00]" aria-hidden="true" />
                         <Icon className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
                         <span>{tLoc(svc.shortTitle, locale)}</span>
                       </div>
-                      <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime leading-tight tracking-tight">
+                      <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-tight tracking-tight">
                         {svcTitle}
                       </h2>
-                      <p className="text-slateink text-base leading-relaxed max-w-xl">
+                      <p className="text-slateink text-base leading-relaxed max-w-2xl">
                         {tLoc(svc.lead, locale)}
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    {/* Open Airy Typography Directly on Background (No Heavy Box Cards) */}
+                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-x-9 gap-y-7">
                       {svc.capabilities.map((cap, cIdx) => {
                         const overrideFeat = customFeatures?.[cIdx];
                         const capTitle =
@@ -441,11 +449,16 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                             : tLoc(cap.desc, locale);
 
                         return (
-                          <div
-                            key={cIdx}
-                            className="rounded-xl bg-paper border border-slate-200/85 p-4 shadow-sm space-y-1.5"
-                          >
-                            <h3 className="text-sm font-bold text-maritime">{capTitle}</h3>
+                          <div key={cIdx} className="space-y-1.5">
+                            <div
+                              aria-hidden="true"
+                              className={`w-7 h-[2px] mb-2.5 ${
+                                isEven ? "bg-cobalt/55" : "bg-[#D95B00]/65"
+                              }`}
+                            />
+                            <h3 className="text-sm sm:text-[15px] font-bold text-maritime">
+                              {capTitle}
+                            </h3>
                             <p className="text-xs sm:text-sm text-slateink leading-relaxed">
                               {capDesc}
                             </p>
@@ -454,7 +467,7 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                       })}
                     </div>
 
-                    <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80">
+                    <div className="relative z-10 pt-5 flex flex-wrap items-center justify-between gap-4 border-t border-slate-300/70">
                       <ul className="space-y-1.5">
                         {svc.highlights.map((hl, hIdx) => (
                           <li

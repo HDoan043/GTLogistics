@@ -31,7 +31,7 @@ html, body {
   width: 210mm;
   background: var(--surface-paper);
   color: var(--ink-navy);
-  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  font-family: "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
   font-size: 9.5pt;
   line-height: 1.56;
   -webkit-font-smoothing: antialiased;
@@ -39,7 +39,7 @@ html, body {
 }
 
 h1, h2, h3, h4, .font-display {
-  font-family: "Archivo", "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
   letter-spacing: -0.025em;
 }
 
@@ -150,7 +150,7 @@ img.logo-img {
   border-radius: 9999px;
   background: var(--ink-navy);
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 8.5pt;
   display: inline-flex;
@@ -171,7 +171,7 @@ img.logo-img {
 }
 
 .rh-label {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 8pt;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -255,7 +255,7 @@ img.logo-img {
   background: rgba(255, 255, 255, 0.94);
   border: 1.5px solid var(--cobalt-gt);
   color: var(--ink-navy);
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 8.5pt;
   letter-spacing: 0.08em;
@@ -326,7 +326,7 @@ img.logo-img {
 }
 
 .cover-kicker {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 9pt;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -336,7 +336,7 @@ img.logo-img {
 }
 
 .cover-h1-solid {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 46pt;
   line-height: 0.94;
@@ -345,7 +345,7 @@ img.logo-img {
 }
 
 .cover-h1-stroke {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 46pt;
   line-height: 0.98;
@@ -363,7 +363,7 @@ img.logo-img {
 }
 
 .cover-company-name {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 13.5pt;
   color: var(--ink-navy);
@@ -430,7 +430,7 @@ img.logo-img {
   text-align: center;
   background: var(--ink-navy);
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 700;
   font-size: 7.2pt;
   letter-spacing: 0.08em;
@@ -479,7 +479,7 @@ img.logo-img {
 }
 
 .toc-banner-title {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 23pt;
   letter-spacing: 0.02em;
@@ -560,7 +560,7 @@ img.logo-img {
   height: 7.5mm;
   background: var(--ink-navy);
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 9pt;
   border-radius: 4px;
@@ -638,7 +638,7 @@ img.logo-img {
 }
 
 .letter-salutation {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 700;
   font-size: 10.5pt;
   color: #FFFFFF;
@@ -686,7 +686,7 @@ img.logo-img {
 
 .letter-sig-name {
   margin-top: 8mm;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 12pt;
   font-weight: 800;
   color: #FFFFFF;
@@ -820,7 +820,7 @@ img.logo-img {
 }
 
 .legal-field-title {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 9pt;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -948,7 +948,7 @@ img.logo-img {
   border-radius: 9999px;
   background: var(--hero-gantry);
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 11pt;
   display: flex;
@@ -975,7 +975,7 @@ img.logo-img {
 }
 
 .eco-card-name {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 8.1pt;
   color: var(--ink-navy);
@@ -1001,7 +1001,7 @@ img.logo-img {
   margin-top: 2mm;
   padding-top: 2mm;
   border-top: 1px dashed var(--rule-grid);
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 7.8pt;
   color: var(--ink-navy);
@@ -1032,7 +1032,7 @@ img.logo-img {
   justify-content: center;
   gap: 8px;
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 9.8pt;
   letter-spacing: 0.06em;
@@ -1085,7 +1085,7 @@ img.logo-img {
   justify-content: center;
   padding-left: 8mm;
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 9.8pt;
   letter-spacing: 0.04em;
@@ -1100,7 +1100,7 @@ img.logo-img {
 }
 
 .eco-quote-mark {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 28pt;
   font-weight: 800;
   line-height: 0.8;
@@ -1108,7 +1108,7 @@ img.logo-img {
 }
 
 .eco-quote-text {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-style: italic;
   font-weight: 700;
   font-size: 11.2pt;
@@ -1174,7 +1174,7 @@ img.logo-img {
 }
 
 .kpi-num {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 16pt;
   font-weight: 800;
   color: var(--sky-accent);
@@ -1251,7 +1251,7 @@ img.logo-img {
 }
 
 .pillar-title {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 9.4pt;
   font-weight: 800;
   color: var(--ink-navy);
@@ -1415,7 +1415,7 @@ img.logo-img {
   display: flex;
   align-items: center;
   padding-left: 7mm;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 12pt;
   letter-spacing: 0.05em;
@@ -1442,7 +1442,7 @@ img.logo-img {
 }
 
 .vm-strategy-title {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 10.5pt;
   font-weight: 800;
   color: var(--ink-navy);
@@ -1469,7 +1469,7 @@ img.logo-img {
   display: block;
   font-size: 8.3pt;
   color: var(--ink-navy);
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
 .vm-strat-item p {
@@ -1552,7 +1552,7 @@ img.logo-img {
 }
 
 .cv-title {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 11pt;
   font-weight: 800;
   color: #FFFFFF;
@@ -1668,7 +1668,7 @@ img.logo-img {
 }
 
 .why-cell-title {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 9.1pt;
   font-weight: 800;
   text-transform: uppercase;
@@ -1767,7 +1767,7 @@ img.logo-img {
   height: 13mm;
   background: var(--hero-gantry);
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 11.5pt;
   display: flex;
@@ -1787,7 +1787,7 @@ img.logo-img {
 .quad-card.br { padding-left: 17mm; padding-top: 11mm; }
 
 .quad-title {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 10pt;
   font-weight: 800;
   color: var(--ink-navy);
@@ -1855,7 +1855,7 @@ img.logo-img {
 }
 
 .qm-quote-vi {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 20pt;
   font-weight: 800;
   color: var(--ink-navy);
@@ -1918,7 +1918,7 @@ img.logo-img {
 
 .org-director strong {
   display: block;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 11pt;
   font-weight: 800;
 }
@@ -1949,7 +1949,7 @@ img.logo-img {
   border-radius: 9px;
   background: var(--hero-gantry);
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 7.8pt;
   font-weight: 800;
   text-align: center;
@@ -2027,7 +2027,7 @@ img.logo-img {
 }
 
 .org-mid-stat-pill strong {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 13pt;
   font-weight: 800;
   color: var(--ink-navy);
@@ -2355,7 +2355,7 @@ img.logo-img {
 }
 
 .gate-code {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 7.5pt;
   font-weight: 800;
   background: var(--hero-gantry);
@@ -2371,7 +2371,7 @@ img.logo-img {
 }
 
 .gate-name {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 8.6pt;
   font-weight: 800;
   color: var(--ink-navy);
@@ -2539,7 +2539,7 @@ img.logo-img {
 
 .svc2-spec-item strong {
   display: block;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 11.5pt;
   font-weight: 800;
   color: var(--sky-accent);
@@ -2567,7 +2567,7 @@ img.logo-img {
   border-radius: 9999px;
   background: rgba(0, 91, 158, 0.1);
   color: var(--cobalt-gt);
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 7.8pt;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -2607,7 +2607,7 @@ img.logo-img {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 9pt;
   color: var(--ink-navy);
 }
@@ -2773,7 +2773,7 @@ img.logo-img {
   display: block;
   font-size: 8.6pt;
   color: var(--ink-navy);
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
 }
 
 .svc4-cap-item span {
@@ -2792,7 +2792,7 @@ img.logo-img {
   display: flex;
   align-items: center;
   padding-left: 16mm;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 9pt;
   letter-spacing: 0.08em;
@@ -2874,7 +2874,7 @@ img.logo-img {
   border-radius: 9999px;
   background: var(--ink-navy);
   color: #FFFFFF;
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 7.2pt;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -3016,7 +3016,7 @@ img.logo-img {
 }
 
 .partner-name {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 5.8pt;
   font-weight: 700;
   color: var(--ink-navy);
@@ -3059,7 +3059,7 @@ img.logo-img {
 }
 
 .p17-thankyou-word {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-style: italic;
   font-size: 21pt;
   font-weight: 800;
@@ -3117,7 +3117,7 @@ img.logo-img {
 }
 
 .back-slogan {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 9pt;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -3143,7 +3143,7 @@ img.logo-img {
 }
 
 .back-title-light {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 600;
   font-size: 24pt;
   color: var(--cobalt-gt);
@@ -3152,7 +3152,7 @@ img.logo-img {
 }
 
 .back-title-bold {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
   font-size: 29pt;
   color: var(--ink-navy);
@@ -3168,7 +3168,7 @@ img.logo-img {
 }
 
 .back-company-heading {
-  font-family: "Archivo", sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 13pt;
   font-weight: 800;
   color: var(--hero-gantry);

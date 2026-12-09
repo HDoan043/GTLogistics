@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Phone, Building2, CheckCircle2, Compass, Target, FileDown } from "lucide-react";
+import { ArrowUpRight, Phone, Building2, CheckCircle2, FileDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { RevealFigure } from "@/components/motion/RevealFigure";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
@@ -370,74 +370,96 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-y-0 items-center">
-              {/* Top-Left: Vision Visual Card */}
+              {/* Top-Left: Clearer Borderless Vision Visual */}
               <div className="lg:col-span-6 order-1 lg:order-1 relative z-0">
-                <div className="relative h-[220px] sm:h-[250px] w-full rounded-2xl overflow-hidden border border-white/25 shadow-[0_22px_52px_-16px_rgba(11,31,58,0.28)] bg-maritime">
+                <div className="relative h-[235px] sm:h-[270px] w-full rounded-2xl overflow-hidden shadow-[0_24px_56px_-14px_rgba(6,19,38,0.34)] bg-maritime">
                   <Image
                     src="/images/about/fleet_horizontal.jpg"
                     alt="Tầm nhìn Công ty TNHH Logistics GT"
                     fill
                     loading="lazy"
-                    className="object-cover object-center"
+                    className="object-cover object-center scale-[1.02]"
                     sizes="(max-width: 1024px) 100vw, 48vw"
                   />
-                  <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/75" />
-                  <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between text-white">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300">
-                      <Compass className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                      <span>01</span>
-                    </span>
-                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#05142b]/80 via-[#05142b]/20 to-transparent"
+                  />
+                  <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-end text-white">
+                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(4,12,26,0.7)]">
                       {locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}
                     </h3>
                   </div>
                 </div>
               </div>
 
-              {/* Top-Right: Vision Copy Card */}
+              {/* Top-Right: Editorial Quote Presentation for Vision */}
               <div className="lg:col-span-6 order-2 lg:order-2 lg:pl-10 lg:pb-8 flex flex-col justify-center">
-                <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 sm:p-8 space-y-3 border-l-4 border-l-[#D95B00]">
-                  <div className="inline-flex items-center gap-2 text-sm font-bold text-cobalt">
-                    <Compass className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
-                    <span>{locale === "zh" ? "战略愿景" : locale === "en" ? "Vision" : "Tầm nhìn"}</span>
-                  </div>
-                  <p className="text-base sm:text-lg text-maritime font-medium leading-relaxed">
+                <blockquote className="surface-3d-card relative rounded-2xl bg-paper/95 backdrop-blur-md p-6 sm:p-8 pl-7 sm:pl-9 border-l-4 border-l-[#D95B00] shadow-[0_20px_50px_-14px_rgba(11,31,58,0.16)] space-y-4">
+                  <span
+                    aria-hidden="true"
+                    className="block font-display text-5xl leading-[0.6] text-[#D95B00]/80 select-none pt-1"
+                  >
+                    &ldquo;
+                  </span>
+                  <p className="font-display text-lg sm:text-[19px] italic font-medium text-maritime leading-relaxed">
                     {visionText}
                   </p>
-                </div>
+                  <footer className="pt-2 flex items-center gap-3 text-[11px] font-bold tracking-[0.16em] uppercase text-cobalt">
+                    <span className="w-6 h-[2px] bg-[#D95B00]" aria-hidden="true" />
+                    <span>
+                      {locale === "zh"
+                        ? "战略愿景 · GT 物流"
+                        : locale === "en"
+                        ? "Strategic Vision · GT Logistics"
+                        : "Tầm nhìn chiến lược · Logistics GT"}
+                    </span>
+                  </footer>
+                </blockquote>
               </div>
 
-              {/* Bottom-Left: Mission Copy Card floating brightly above the emerging gradient backdrop */}
+              {/* Bottom-Left: Editorial Quote Presentation for Mission */}
               <div className="lg:col-span-6 order-4 lg:order-3 lg:pr-10 lg:pt-8 flex flex-col justify-center">
-                <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 sm:p-8 space-y-3 border-l-4 border-l-cobalt shadow-[0_24px_56px_-12px_rgba(4,12,26,0.32)]">
-                  <div className="inline-flex items-center gap-2 text-sm font-bold text-cobalt">
-                    <Target className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
-                    <span>{locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}</span>
-                  </div>
-                  <p className="text-base sm:text-lg text-maritime font-medium leading-relaxed">
+                <blockquote className="surface-3d-card relative rounded-2xl bg-paper/95 backdrop-blur-md p-6 sm:p-8 pl-7 sm:pl-9 border-l-4 border-l-cobalt shadow-[0_24px_56px_-12px_rgba(4,12,26,0.32)] space-y-4">
+                  <span
+                    aria-hidden="true"
+                    className="block font-display text-5xl leading-[0.6] text-cobalt/80 select-none pt-1"
+                  >
+                    &ldquo;
+                  </span>
+                  <p className="font-display text-lg sm:text-[19px] italic font-medium text-maritime leading-relaxed">
                     {missionText}
                   </p>
-                </div>
+                  <footer className="pt-2 flex items-center gap-3 text-[11px] font-bold tracking-[0.16em] uppercase text-cobalt">
+                    <span className="w-6 h-[2px] bg-cobalt" aria-hidden="true" />
+                    <span>
+                      {locale === "zh"
+                        ? "核心使命 · GT 物流"
+                        : locale === "en"
+                        ? "Core Mission · GT Logistics"
+                        : "Sứ mệnh cốt lõi · Logistics GT"}
+                    </span>
+                  </footer>
+                </blockquote>
               </div>
 
-              {/* Bottom-Right: Corner-Overlapping Mission Visual Card */}
+              {/* Bottom-Right: Clearer Borderless Corner-Overlapping Mission Visual */}
               <div className="lg:col-span-6 order-3 lg:order-4 relative z-10 lg:-mt-10 lg:-ml-10">
-                <div className="relative h-[220px] sm:h-[250px] w-full rounded-2xl overflow-hidden border-[5px] border-white shadow-[0_24px_56px_rgba(6,19,38,0.38)] bg-maritime">
+                <div className="relative h-[235px] sm:h-[270px] w-full rounded-2xl overflow-hidden shadow-[0_28px_64px_-12px_rgba(4,12,26,0.45)] bg-maritime">
                   <Image
                     src="/images/about/viet_china_border_transfer.webp"
                     alt="Sứ mệnh Công ty TNHH Logistics GT"
                     fill
                     loading="lazy"
-                    className="object-cover object-[50%_58%]"
+                    className="object-cover object-[50%_58%] scale-[1.02]"
                     sizes="(max-width: 1024px) 100vw, 48vw"
                   />
-                  <div aria-hidden="true" className="absolute inset-0 bg-[#061C3B]/75" />
-                  <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between text-white">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-sky-300">
-                      <Target className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                      <span>02</span>
-                    </span>
-                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#05142b]/80 via-[#05142b]/20 to-transparent"
+                  />
+                  <div className="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-end text-white">
+                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_10px_rgba(4,12,26,0.7)]">
                       {locale === "zh" ? "核心使命" : locale === "en" ? "Mission" : "Sứ mệnh"}
                     </h3>
                   </div>
@@ -447,62 +469,56 @@ export function AboutView({ settings, aboutData }: AboutViewProps) {
           </div>
         </section>
 
-        {/* 4. 3-ENTITY ECOSYSTEM CORE GRADIENT BAND */}
+        {/* 4. 3-ENTITY ECOSYSTEM CORE GRADIENT BAND WITH FLEET BACKDROP PHOTOGRAPHY */}
         <section
           id="ecosystem"
-          className="relative z-10 text-white py-14 sm:py-20 overflow-x-clip"
+          className="relative z-10 text-white py-16 sm:py-24 overflow-x-clip"
           style={{
             background: "linear-gradient(180deg, #071A36 0%, #0B254A 48%, #004E8A 100%)",
           }}
         >
-          {/* Subtle Ambient Radial Highlight confined cleanly inside band */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 68% 54% at 50% 50%, rgba(56,189,248,0.14), transparent 72%)",
-            }}
-          />
+          {/* Full-Bleed Fleet Photography Underlay Masked Seamlessly into Upper/Lower Gradient Seam */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+            <Image
+              src="/images/about/fleet_scale_wide.webp"
+              alt=""
+              fill
+              loading="lazy"
+              className="object-cover object-center opacity-30 scale-[1.03]"
+              sizes="100vw"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, #071A36 0%, rgba(11,37,74,0.68) 26%, rgba(11,37,74,0.62) 72%, #004E8A 100%)",
+              }}
+            />
+          </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              <div className="lg:col-span-6 space-y-3">
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  {locale === "zh"
-                    ? "三大核心实体组成的闭环生态"
-                    : locale === "en"
-                    ? "Three operating units in one closed-loop system"
-                    : "Hệ sinh thái tiếp vận khép kín 3 đơn vị"}
-                </h2>
-                <p className="text-slate-200/95 text-sm sm:text-base leading-relaxed">
-                  {locale === "zh"
-                    ? "关务统筹、陆运车队与海岛驳船协同调度，杜绝环节脱节。"
-                    : locale === "en"
-                    ? "Customs governance, overland container haulage, and island marine vessels coordinated without handoff gaps."
-                    : "Liên kết trực tiếp giữa công ty mẹ và hai đơn vị vận tải thành viên giúp kiểm soát đồng bộ chất lượng, giá cước và tiến độ."}
-                </p>
-              </div>
-
-              <div className="lg:col-span-6">
-                <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-white/25 shadow-[0_24px_56px_rgba(4,12,26,0.65)] bg-slate-900">
-                  <Image
-                    src="/images/about/fleet_scale_wide.webp"
-                    alt="Quy mô phương tiện vận tải container và tàu sà lan Logistics GT"
-                    fill
-                    loading="lazy"
-                    className="object-cover object-center"
-                    sizes="(max-width: 1024px) 100vw, 48vw"
-                  />
-                </div>
-              </div>
+            <div className="max-w-3xl space-y-3">
+              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight drop-shadow-sm">
+                {locale === "zh"
+                  ? "三大核心实体组成的闭环生态"
+                  : locale === "en"
+                  ? "Three operating units in one closed-loop system"
+                  : "Hệ sinh thái tiếp vận khép kín 3 đơn vị"}
+              </h2>
+              <p className="text-slate-100/95 text-sm sm:text-base leading-relaxed drop-shadow-sm">
+                {locale === "zh"
+                  ? "关务统筹、陆运车队与海岛驳船协同调度，杜绝环节脱节。"
+                  : locale === "en"
+                  ? "Customs governance, overland container haulage, and island marine vessels coordinated without handoff gaps."
+                  : "Liên kết trực tiếp giữa công ty mẹ và hai đơn vị vận tải thành viên giúp kiểm soát đồng bộ chất lượng, giá cước và tiến độ."}
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/15">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/20">
               {ECOSYSTEM_UNITS.map((unit) => (
                 <div
                   key={unit.name}
-                  className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_18px_42px_-12px_rgba(4,12,26,0.35)]"
+                  className="rounded-2xl bg-[#041227]/72 hover:bg-[#061833]/84 backdrop-blur-md border border-white/20 p-6 space-y-4 flex flex-col justify-between transition-colors shadow-[0_20px_48px_-12px_rgba(4,12,26,0.52)]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">

@@ -133,11 +133,16 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
 
   return (
     <div className="flex flex-col">
-      {/* 1. HERO HEADER (Extends under fixed overlay navbar + Twin Ocean Wave) */}
-      <section className="relative bg-[#061C3B] text-white pt-28 pb-32 sm:pt-36 sm:pb-40 overflow-x-clip">
+      {/* 1. HERO HEADER (Extends under fixed overlay navbar + Gentle Gradient Transition to Page Canvas) */}
+      <section
+        className="relative text-white pt-28 pb-36 sm:pt-36 sm:pb-48 overflow-x-clip"
+        style={{
+          background: "linear-gradient(180deg, #061C3B 0%, #092650 56%, #103F79 84%, #1A5C9E 100%)",
+        }}
+      >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(0,91,158,0.34),_transparent_64%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(56,189,248,0.16),_transparent_64%)]"
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -151,59 +156,45 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
             </span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8 space-y-4">
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
-                {locale === "zh"
-                  ? "跨境通关、陆运车队与海岛船运服务"
-                  : locale === "en"
-                  ? "Customs Brokerage, Cross-Border Trucking & Island Barges"
-                  : "Dịch vụ thông quan cửa khẩu, vận tải container và tàu sà lan Cô Tô"}
-              </h1>
-              <p className="text-base sm:text-lg text-slate-200/95 leading-relaxed max-w-[62ch]">
-                {locale === "zh"
-                  ? "由 GT 物流与姑苏海运直接执行，消除多级代理加价与交接延误。"
-                  : locale === "en"
-                  ? "Executed directly by GT Logistics and Van Tai Co To without third-party brokerage delays."
-                  : "Triển khai trực tiếp bằng nhân sự và phương tiện của hệ sinh thái GT Logistics, không qua đơn vị trung gian."}
-              </p>
-            </div>
-
-            <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2">
-              {SERVICES.map((svc) => (
-                <a
-                  key={svc.slug}
-                  href={`#${svc.anchor}`}
-                  className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white transition-colors"
-                >
-                  {tLoc(svc.shortTitle, locale)}
-                </a>
-              ))}
-            </div>
+          <div className="max-w-3xl space-y-4">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.1] tracking-tight">
+              {locale === "zh"
+                ? "跨境通关、陆运车队与海岛船运服务"
+                : locale === "en"
+                ? "Customs Brokerage, Cross-Border Trucking & Island Barges"
+                : "Dịch vụ thông quan cửa khẩu, vận tải container và tàu sà lan Cô Tô"}
+            </h1>
+            <p className="text-base sm:text-lg text-slate-200/95 leading-relaxed max-w-[62ch]">
+              {locale === "zh"
+                ? "由 GT 物流与姑苏海运直接执行，消除多级代理加价与交接延误。"
+                : locale === "en"
+                ? "Executed directly by GT Logistics and Van Tai Co To without third-party brokerage delays."
+                : "Triển khai trực tiếp bằng nhân sự và phương tiện của hệ sinh thái GT Logistics, không qua đơn vị trung gian."}
+            </p>
           </div>
         </div>
 
-        <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" />
+        <OceanWaveDivider targetFill="#ffffff" tone="hero-gentle-fade" />
       </section>
 
-      {/* 2. 4 STAGGERED WORKFLOW STEPS + 4 ELEVATED OVERVIEW SERVICE CARDS */}
+      {/* 2. 4 STAGGERED DARK WORKFLOW CARDS + 4 ELEVATED OVERVIEW SERVICE CARDS */}
       <section className="relative bg-paper pb-16 sm:pb-24 border-b border-slate-200/80 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-          <div className="-mt-8 sm:-mt-10 relative z-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="-mt-10 sm:-mt-12 relative z-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {processSteps.map((s, idx) => (
               <div
                 key={s.step}
-                className={`surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-5 sm:p-6 space-y-2.5 ${
+                className={`surface-3d-card rounded-2xl bg-gradient-to-br from-[#061C3B] via-[#0B254A] to-[#0E3363] border border-sky-200/20 text-white p-5 sm:p-6 space-y-2.5 shadow-[0_24px_56px_-14px_rgba(6,19,38,0.46)] ${
                   idx % 2 === 1 ? "lg:translate-y-2" : ""
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#D95B00] text-white text-xs font-bold flex items-center justify-center tabular-nums shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-[#D95B00] text-white text-xs font-bold flex items-center justify-center tabular-nums shrink-0 ring-2 ring-amber-400/25">
                     {s.step}
                   </span>
-                  <h2 className="text-sm font-bold text-maritime leading-snug">{s.title}</h2>
+                  <h2 className="text-sm font-bold text-white leading-snug">{s.title}</h2>
                 </div>
-                <p className="text-xs sm:text-[13px] text-slateink leading-relaxed">{s.desc}</p>
+                <p className="text-xs sm:text-[13px] text-slate-200/90 leading-relaxed">{s.desc}</p>
               </div>
             ))}
           </div>
@@ -254,9 +245,9 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                   <a
                     key={svc.slug}
                     href={`#${svc.anchor}`}
-                    className="surface-3d-card pressable-card group relative flex flex-col justify-end h-[430px] sm:h-[450px] bg-paper rounded-2xl overflow-hidden border border-slate-200/95"
+                    className="surface-3d-card pressable-card group relative flex flex-col justify-end h-[480px] sm:h-[520px] bg-paper rounded-2xl overflow-hidden border border-slate-200/95 shadow-[0_24px_56px_-14px_rgba(6,19,38,0.22)] hover:shadow-[0_32px_70px_-12px_rgba(6,19,38,0.34)] transition-shadow"
                   >
-                    <div className="absolute top-0 inset-x-0 h-[72%] bg-slate-900 overflow-hidden">
+                    <div className="absolute top-0 inset-x-0 h-[78%] bg-slate-900 overflow-hidden">
                       <Image
                         src={cardMedia.src}
                         alt={svcTitle}
@@ -325,13 +316,13 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                 isEven ? "bg-mineral" : "bg-paper"
               }`}
             >
-              <SilkRibbonBackdrop flip={idx % 2 === 1} />
+              <SilkRibbonBackdrop flip={idx % 2 === 1} className="opacity-25" />
               <span id={svc.quoteKey} className="sr-only" aria-hidden="true" />
 
               <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-                  {/* Photo Column: Alternating 2 vs 3 Overlapping Captions-Free Photos */}
-                  <div className={`lg:col-span-5 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
+                  {/* Photo Column: Larger Photos + Deeper Elevated Shadows */}
+                  <div className={`lg:col-span-6 ${imageFirst ? "lg:order-1" : "lg:order-2"}`}>
                     <RevealFigure>
                       {(() => {
                         const photos = SERVICE_STACK_PHOTOS[svc.slug] || [
@@ -342,37 +333,37 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
 
                         if (isThree) {
                           return (
-                            <div className="relative pb-24 sm:pb-28 pr-2">
-                              <div className="relative w-[86%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-lg z-0 frame-3d-tilt-left">
+                            <div className="relative pb-28 sm:pb-32 pr-2">
+                              <div className="relative w-[90%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_24px_56px_-12px_rgba(6,19,38,0.30)] z-0 frame-3d-tilt-left">
                                 <Image
                                   src={photos[0].src}
                                   alt={photos[0].alt}
                                   fill
                                   loading={idx === 0 ? "eager" : "lazy"}
                                   className={`object-cover ${photos[0].pos || "object-center"}`}
-                                  sizes="(max-width: 1024px) 86vw, 38vw"
+                                  sizes="(max-width: 1024px) 90vw, 44vw"
                                 />
                               </div>
 
-                              <div className="absolute top-10 sm:top-12 right-0 w-[77%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_18px_42px_rgba(6,19,38,0.22)] z-10">
+                              <div className="absolute top-10 sm:top-14 right-0 w-[82%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_28px_64px_-12px_rgba(6,19,38,0.36)] z-10">
                                 <Image
                                   src={photos[1].src}
                                   alt={photos[1].alt}
                                   fill
                                   loading="lazy"
                                   className={`object-cover ${photos[1].pos || "object-center"}`}
-                                  sizes="(max-width: 1024px) 77vw, 34vw"
+                                  sizes="(max-width: 1024px) 82vw, 40vw"
                                 />
                               </div>
 
-                              <div className="absolute bottom-0 left-4 sm:left-6 w-[61%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_22px_50px_rgba(6,19,38,0.28)] z-20">
+                              <div className="absolute bottom-0 left-4 sm:left-6 w-[66%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_32px_72px_-12px_rgba(6,19,38,0.44)] z-20">
                                 <Image
                                   src={photos[2].src}
                                   alt={photos[2].alt}
                                   fill
                                   loading="lazy"
                                   className={`object-cover ${photos[2].pos || "object-center"}`}
-                                  sizes="(max-width: 1024px) 61vw, 28vw"
+                                  sizes="(max-width: 1024px) 66vw, 32vw"
                                 />
                               </div>
                             </div>
@@ -380,26 +371,26 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                         }
 
                         return (
-                          <div className="relative pb-14 sm:pb-16">
-                            <div className="relative w-[88%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-lg z-0 frame-3d-tilt-right">
+                          <div className="relative pb-16 sm:pb-20">
+                            <div className="relative w-[92%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-slate-200 shadow-[0_24px_56px_-12px_rgba(6,19,38,0.30)] z-0 frame-3d-tilt-right">
                               <Image
                                 src={photos[0].src}
                                 alt={photos[0].alt}
                                 fill
                                 loading={idx === 0 ? "eager" : "lazy"}
                                 className={`object-cover ${photos[0].pos || "object-center"}`}
-                                sizes="(max-width: 1024px) 88vw, 38vw"
+                                sizes="(max-width: 1024px) 92vw, 45vw"
                               />
                             </div>
 
-                            <div className="relative sm:absolute sm:top-14 lg:top-16 sm:right-0 -mt-10 sm:mt-0 ml-auto w-[80%] aspect-[4/3] rounded-2xl overflow-hidden border-[5px] border-white bg-slate-200 shadow-[0_22px_50px_rgba(6,19,38,0.26)] z-10">
+                            <div className="relative sm:absolute sm:top-14 lg:top-16 sm:right-0 -mt-10 sm:mt-0 ml-auto w-[84%] aspect-[4/3] rounded-2xl overflow-hidden border-[5px] border-white bg-slate-200 shadow-[0_32px_72px_-12px_rgba(6,19,38,0.42)] z-10">
                               <Image
                                 src={photos[1].src}
                                 alt={photos[1].alt}
                                 fill
                                 loading="lazy"
                                 className={`object-cover ${photos[1].pos || "object-center"}`}
-                                sizes="(max-width: 1024px) 80vw, 35vw"
+                                sizes="(max-width: 1024px) 84vw, 41vw"
                               />
                             </div>
                           </div>
@@ -408,15 +399,15 @@ export function ServicesView({ settings, dbServices, servicesDetails }: Services
                     </RevealFigure>
                   </div>
 
-                  {/* Open Editorial Specification Column with Giant Watermark Number Behind Title */}
+                  {/* Open Editorial Specification Column with Stronger Watermark Number Behind Title */}
                   <div
-                    className={`lg:col-span-7 relative pt-8 sm:pt-10 space-y-8 ${
+                    className={`lg:col-span-6 relative pt-8 sm:pt-10 space-y-8 ${
                       imageFirst ? "lg:order-2 lg:pl-4" : "lg:order-1 lg:pr-4"
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none select-none font-display text-[116px] sm:text-[148px] font-extrabold leading-none tracking-tighter text-maritime/[0.08] absolute -top-4 sm:-top-8 -left-1 z-0 tabular-nums"
+                      className="pointer-events-none select-none font-display text-[116px] sm:text-[148px] font-extrabold leading-none tracking-tighter text-[#0B254A]/[0.18] absolute -top-4 sm:-top-8 -left-1 z-0 tabular-nums"
                     >
                       {sectionIndexLabel}
                     </span>

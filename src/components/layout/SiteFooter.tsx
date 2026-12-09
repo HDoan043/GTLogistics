@@ -95,7 +95,7 @@ export function SiteFooter({
           <div className="lg:col-span-4 space-y-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-3 bg-white px-3.5 py-2 rounded-xl shadow-sm"
+              className="inline-flex items-center gap-3 group"
             >
               <Image
                 src="/images/gt_logo.webp"
@@ -103,8 +103,11 @@ export function SiteFooter({
                 width={180}
                 height={108}
                 loading="eager"
-                className="h-8 w-auto object-contain"
+                className="h-10 sm:h-11 w-auto object-contain drop-shadow-[0_2px_10px_rgba(4,12,26,0.55)]"
               />
+              <span translate="no" className="font-display font-extrabold text-sm tracking-tight text-white">
+                {displayCompany}
+              </span>
             </Link>
             <p className="text-sm text-slate-300 leading-relaxed max-w-sm">
               {locale === "zh"

@@ -85,18 +85,16 @@ export function SiteHeader({ companyName, tagline, hotline }: SiteHeaderProps) {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-        {/* Brand Block */}
+        {/* Brand Block (Transparent PNG/WebP Logo without Solid White Box) */}
         <Link href="/" className="flex items-center gap-3 shrink-0 min-w-0 group">
-          <span className="bg-white/95 rounded-lg px-2 py-1 shadow-sm inline-flex items-center shrink-0">
-            <Image
-              src="/images/gt_logo.webp"
-              alt="GT Logistics"
-              width={180}
-              height={108}
-              priority
-              className="h-9 sm:h-10 w-auto object-contain"
-            />
-          </span>
+          <Image
+            src="/images/gt_logo.webp"
+            alt="GT Logistics"
+            width={180}
+            height={108}
+            priority
+            className="h-10 sm:h-11 w-auto object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(4,12,26,0.55)]"
+          />
           <div className="hidden sm:flex flex-col min-w-0">
             <span
               translate="no"

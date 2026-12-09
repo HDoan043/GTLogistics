@@ -4,7 +4,7 @@ interface OceanWaveDividerProps {
   /** Color of the section directly beneath/outside the wave */
   targetFill?: "#ffffff" | "#f4f6f8" | "#f8fafc" | "#0b1f3a";
   /** Wave visual tone */
-  tone?: "hero-to-light" | "light-to-dark" | "soft-bridge";
+  tone?: "hero-to-light" | "light-to-dark" | "soft-bridge" | "hero-gentle-fade";
   /** Anchor position for dual-sided section bleed waves */
   edge?: "bottom" | "top";
   className?: string;
@@ -50,6 +50,55 @@ export function OceanWaveDivider({
           />
           <path
             d="M0,74 C310,112 590,28 910,66 C1160,96 1320,48 1440,38 L1440,120 L0,120 Z"
+            fill={targetFill}
+          />
+        </svg>
+      </div>
+    );
+  }
+
+  if (tone === "hero-gentle-fade") {
+    return (
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 ${
+          edge === "top" ? "top-0 rotate-180" : "bottom-0"
+        } z-10 overflow-hidden leading-none ${className}`}
+      >
+        <div
+          className="absolute inset-x-0 bottom-0 h-36 sm:h-48"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(26,92,158,0) 0%, rgba(71,136,199,0.28) 38%, rgba(186,230,253,0.44) 72%, rgba(255,255,255,0.92) 96%, #ffffff 100%)",
+          }}
+        />
+        <svg
+          viewBox="0 0 1440 200"
+          preserveAspectRatio="none"
+          className="relative block w-full h-28 sm:h-36 md:h-44"
+        >
+          <defs>
+            <linearGradient id={gradRearId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#124E8D" stopOpacity="0.24" />
+              <stop offset="55%" stopColor="#7DD3FC" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.90" />
+            </linearGradient>
+            <linearGradient id={gradFrontId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#BAE6FD" stopOpacity="0.34" />
+              <stop offset="48%" stopColor="#E0F2FE" stopOpacity="0.68" />
+              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.98" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,92 C230,22 460,152 720,122 C960,94 1140,26 1440,86 L1440,200 L0,200 Z"
+            fill={`url(#${gradRearId})`}
+          />
+          <path
+            d="M0,124 C250,156 490,46 740,76 C980,104 1170,152 1440,82 L1440,200 L0,200 Z"
+            fill={`url(#${gradFrontId})`}
+          />
+          <path
+            d="M0,156 C320,168 640,136 920,148 C1180,160 1310,142 1440,130 L1440,200 L0,200 Z"
             fill={targetFill}
           />
         </svg>

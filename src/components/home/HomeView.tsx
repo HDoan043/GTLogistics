@@ -695,30 +695,26 @@ export function HomeView({
       {/* 3. INTERACTIVE BORDER GATE CORRIDOR SELECTOR */}
       <CorridorSelector borderGatesData={borderGatesData} />
 
-      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND (Hidden Gradient Underlay Bleeding Top & Bottom with Wavy Gradient Borders) */}
+      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND (Clearer Fleet Background + Open Pipeline Left + Dark Translucent Vertical Ecosystem Right + Dual Wavy Gradient Bleed) */}
       <section className="relative z-20 -mt-12 sm:-mt-16 -mb-12 sm:-mb-16 pt-32 sm:pt-40 pb-36 sm:pb-44 text-white overflow-x-clip">
-        {/* Background Hidden Underlay + Dual Gradient Wavy Top & Bottom Borders */}
+        {/* Background Fleet Photography (Clearer Depth) + Dual Wavy Gradient Borders */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-          style={{
-            background: "linear-gradient(150deg, #061833 0%, #0B254A 46%, #004E8A 100%)",
-          }}
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#061833]"
         >
-          {/* Underlay Real Fleet Photography softly recessed into gradient depth */}
           <Image
             src="/images/about/fleet_horizontal.jpg"
             alt=""
             fill
             loading="lazy"
-            className="object-cover object-center opacity-15 mix-blend-luminosity scale-105"
+            className="object-cover object-center opacity-35 scale-[1.03]"
             sizes="100vw"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(ellipse at top right, rgba(56,189,248,0.16), transparent 60%), linear-gradient(180deg, rgba(6,24,51,0.55) 0%, rgba(11,37,74,0.35) 50%, rgba(6,24,51,0.60) 100%)",
+                "linear-gradient(150deg, rgba(6,22,48,0.82) 0%, rgba(10,34,68,0.68) 48%, rgba(0,68,124,0.72) 100%)",
             }}
           />
 
@@ -729,116 +725,84 @@ export function HomeView({
           <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" edge="bottom" />
         </div>
 
-        {/* Elevated Foreground Copy & Cards Above Hidden Gradient Fleet Background */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-5 space-y-6">
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight drop-shadow-sm">
-                {locale === "zh"
-                  ? "自有车队与生态联运实力"
-                  : locale === "en"
-                  ? "Owned trucks, owned barges, single accountability"
-                  : "Chủ động đội 50 xe đầu kéo và tàu sà lan biển đảo"}
-              </h2>
-              <p className="text-slate-200/95 text-base leading-relaxed">
-                {locale === "zh"
-                  ? whyUsData?.descriptionZh ||
-                    "GT 物流全面整合口岸通关、集装箱车队直运与姑苏海运专班，实现直接把控时效、运价与货物安全。"
-                  : locale === "en"
-                  ? whyUsData?.descriptionEn ||
-                    "GT Logistics integrates border customs clearance, owned container trucking, and Co To Island marine barges as one closed-loop network."
-                  : whyUsData?.description ||
-                    "Hệ sinh thái Logistics GT kết nối đồng bộ thông quan cửa khẩu, đội xe đầu kéo container và Vận Tải Cô Tô từ cửa khẩu tới nhà máy hoặc bến đảo."}
-              </p>
+        {/* Two-Column Elevated Foreground: Left Connected Pipeline Directly on Background, Right Vertical Translucent Ecosystem Stack */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Column: Title + Connected Vertical Pipeline Directly on Fleet Background (No Cards) */}
+            <div className="lg:col-span-7 space-y-7">
+              <div className="space-y-3">
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight drop-shadow-[0_2px_12px_rgba(4,12,26,0.75)]">
+                  {locale === "zh"
+                    ? "自有车队与生态联运实力"
+                    : locale === "en"
+                    ? "Owned trucks, owned barges, single accountability"
+                    : "Chủ động đội 50 xe đầu kéo và tàu sà lan biển đảo"}
+                </h2>
+                <p className="text-slate-100/95 text-base leading-relaxed max-w-2xl drop-shadow-[0_1px_8px_rgba(4,12,26,0.65)]">
+                  {locale === "zh"
+                    ? whyUsData?.descriptionZh ||
+                      "GT 物流全面整合口岸通关、集装箱车队直运与姑苏海运专班，实现直接把控时效、运价与货物安全。"
+                    : locale === "en"
+                    ? whyUsData?.descriptionEn ||
+                      "GT Logistics integrates border customs clearance, owned container trucking, and Co To Island marine barges as one closed-loop network."
+                    : whyUsData?.description ||
+                      "Hệ sinh thái Logistics GT kết nối đồng bộ thông quan cửa khẩu, đội xe đầu kéo container và Vận Tải Cô Tô từ cửa khẩu tới nhà máy hoặc bến đảo."}
+                </p>
+              </div>
 
-              <ul className="space-y-3 pt-1">
+              {/* Connected Vertical Pipeline Directly Over Background Image */}
+              <ol className="relative pl-12 space-y-7 pt-1">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[17px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-[#D95B00] via-sky-300/80 to-[#D95B00]/50"
+                />
                 {proofPoints.map((pt, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-3 rounded-xl bg-white/[0.08] backdrop-blur-md border border-white/15 p-3.5 shadow-sm"
-                  >
-                    <span className="w-5 h-5 rounded-full bg-[#D95B00] text-white flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+                  <li key={idx} className="relative group">
+                    <span className="absolute -left-12 top-0.5 w-9 h-9 rounded-full bg-[#D95B00] text-white flex items-center justify-center shadow-[0_6px_18px_rgba(217,91,0,0.45)] ring-4 ring-[#061833]/85">
+                      <Check className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
                     </span>
-                    <div>
-                      <div className="text-sm font-bold text-white">{pt.title}</div>
-                      <div className="text-xs sm:text-sm text-slate-200/90 leading-relaxed mt-0.5">
+                    <div className="space-y-1">
+                      <h3 className="text-base sm:text-lg font-bold text-white drop-shadow-[0_1px_10px_rgba(4,12,26,0.85)]">
+                        {pt.title}
+                      </h3>
+                      <p className="text-sm text-slate-100/90 leading-relaxed drop-shadow-[0_1px_8px_rgba(4,12,26,0.75)]">
                         {pt.desc}
-                      </div>
+                      </p>
                     </div>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
 
-            <div className="lg:col-span-7 relative lg:py-4">
-              <div
-                aria-hidden="true"
-                className="hidden lg:block absolute -top-3 -right-3 left-8 bottom-3 rounded-2xl bg-blueprint-dots-dark border border-white/15 bg-white/[0.04]"
-              />
-              <RevealFigure>
-                <figure className="relative z-10 frame-3d-tilt-right border border-white/25 rounded-2xl overflow-hidden bg-slate-900 shadow-[0_28px_64px_-16px_rgba(3,10,22,0.80)]">
-                  <div className="relative aspect-[16/10] w-full">
-                    <Image
-                      src="/images/about/fleet_showcase_wide.webp"
-                      alt="Toàn cảnh đội xe đầu kéo container và đội ngũ lái xe Logistics GT"
-                      fill
-                      loading="lazy"
-                      className="object-cover object-center"
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                    />
-                  </div>
-                  <figcaption className="px-5 py-3.5 bg-[#07162b]/95 backdrop-blur-md border-t border-white/15 text-xs sm:text-sm text-slate-200 flex flex-wrap items-center justify-between gap-2">
-                    <span>
-                      {locale === "zh"
-                        ? "GT 物流自营集装箱车队与驾驶员团队集结实景"
-                        : locale === "en"
-                        ? "GT Logistics container tractor fleet and driver crew at staging depot"
-                        : "Đội ngũ lái xe và dàn đầu kéo container chính chủ tập kết tại bãi"}
+            {/* Right Column: Vertical Stack of 3 Darker Translucent Company Cards */}
+            <div className="lg:col-span-5 flex flex-col gap-4">
+              {ECOSYSTEM_UNITS.map((unit) => (
+                <div
+                  key={unit.name}
+                  className="rounded-2xl bg-[#041124]/75 hover:bg-[#051833]/85 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-2.5 transition-colors shadow-[0_20px_48px_-12px_rgba(2,8,20,0.6)]"
+                >
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
+                    <span className="text-xs font-semibold text-amber-300">
+                      {tLoc(unit.tag, locale)}
                     </span>
-                    <Link
-                      href="/about"
-                      className="pressable text-amber-300 hover:text-amber-200 font-semibold inline-flex items-center gap-1"
-                    >
-                      <span>
-                        {locale === "zh" ? "查看企业档案" : locale === "en" ? "Company profile" : "Hồ sơ năng lực"}
-                      </span>
-                      <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-                    </Link>
-                  </figcaption>
-                </figure>
-              </RevealFigure>
-            </div>
-          </div>
-
-          {/* 3-Entity Ecosystem Floating Glass Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/15">
-            {ECOSYSTEM_UNITS.map((unit) => (
-              <div
-                key={unit.name}
-                className="rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 p-6 space-y-3 transition-colors shadow-[0_18px_42px_-12px_rgba(4,12,26,0.35)]"
-              >
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/15">
-                  <span className="text-xs font-semibold text-amber-300">
-                    {tLoc(unit.tag, locale)}
-                  </span>
-                  <span className="font-display text-xl font-extrabold text-white tabular-nums">
-                    {unit.metric}
-                  </span>
-                </div>
-                <div>
-                  <h3 translate="no" className="text-base font-bold text-white">
-                    {unit.name}
-                  </h3>
-                  <p className="text-xs text-sky-300 font-medium mt-0.5">
-                    {tLoc(unit.role, locale)}
+                    <span className="font-display text-xl font-extrabold text-white tabular-nums">
+                      {unit.metric}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 translate="no" className="text-base font-bold text-white">
+                      {unit.name}
+                    </h3>
+                    <p className="text-xs text-sky-300 font-medium mt-0.5">
+                      {tLoc(unit.role, locale)}
+                    </p>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-200/95 leading-relaxed">
+                    {tLoc(unit.desc, locale)}
                   </p>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                  {tLoc(unit.desc, locale)}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </section>

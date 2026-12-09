@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Phone, Mail, Building2, FileText, UserCheck, MapPin, FileDown } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { COMPANY_INFO, OFFICE_STATIONS, tLoc, cleanTel } from "@/data/site-content";
-import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
+import { OceanWaveDivider } from "@/components/common/OceanWaveDivider";
 import { QuoteFormPanel } from "@/components/quote/QuoteFormPanel";
 
 interface ContactViewProps {
@@ -183,13 +183,21 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
 
           {/* Corporate Legal Ledger Cards */}
           <div className="space-y-6">
-            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-maritime tracking-tight">
-              {locale === "zh"
-                ? "工商注册与法人信息"
-                : locale === "en"
-                ? "Legal Entity Details"
-                : "Hồ sơ pháp nhân doanh nghiệp"}
-            </h2>
+            <div className="relative pt-8 sm:pt-10">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none select-none font-display text-[104px] sm:text-[132px] font-extrabold leading-none tracking-tighter text-[#0B254A]/[0.18] absolute -top-2 sm:-top-5 -left-1 z-0 tabular-nums"
+              >
+                01
+              </span>
+              <h2 className="relative z-10 font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-tight tracking-tight">
+                {locale === "zh"
+                  ? "工商注册与法人信息"
+                  : locale === "en"
+                  ? "Legal Entity Details"
+                  : "Hồ sơ pháp nhân doanh nghiệp"}
+              </h2>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-2 relative overflow-hidden">
@@ -250,108 +258,138 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
         </div>
       </section>
 
-      {/* 3. STATION NETWORK + OFFICE PHOTOGRAPHY (Boardroom Back + GT Brand Wall Front Uncovered) */}
+      {/* 3. STATION NETWORK + FULL-HEIGHT OFFICE PHOTOS (Left stretched to match content + 4-Step Pipeline directly over photo backdrop) */}
       <section className="relative bg-mineral py-16 sm:py-24 border-b border-slate-200/80 overflow-x-clip">
-        <SilkRibbonBackdrop flip />
+        {/* Background Office Photography Underlay for Pipeline Text-on-Image Clarity */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <Image
+            src="/images/vietphuc/hero_office_panoramic.webp"
+            alt=""
+            fill
+            loading="lazy"
+            className="object-cover object-center opacity-25 scale-[1.02]"
+            sizes="100vw"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(110deg, rgba(244,246,248,0.88) 0%, rgba(244,246,248,0.74) 48%, rgba(255,255,255,0.80) 100%)",
+            }}
+          />
+        </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Corner-overlapping 2 real office photos: boardroom back + illuminated GT wall front caption-free */}
-            <div className="lg:col-span-5">
-              <div className="relative pb-10 pr-4 sm:pb-14 sm:pr-6">
-                <div className="frame-3d-tilt-left relative w-[88%] aspect-[4/3] rounded-2xl overflow-hidden border-[4px] border-white bg-paper shadow-[0_20px_50px_-14px_rgba(11,31,58,0.2)] z-0">
-                  <Image
-                    src="/images/vietphuc/boardroom_conference.webp"
-                    alt="Phòng họp điều hành nghiệp vụ xuất nhập khẩu Logistics GT"
-                    fill
-                    loading="lazy"
-                    className="object-cover object-center"
-                    sizes="(max-width: 1024px) 88vw, 38vw"
-                  />
-                </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+            {/* Left Illustration Column: Stretched Vertically to Equal Full Height of Right Pipeline Content */}
+            <div className="lg:col-span-5 flex flex-col gap-5">
+              <div className="relative flex-1 min-h-[240px] rounded-2xl overflow-hidden shadow-[0_24px_56px_-14px_rgba(6,19,38,0.28)] bg-paper">
+                <Image
+                  src="/images/vietphuc/boardroom_conference.webp"
+                  alt="Phòng họp điều hành nghiệp vụ xuất nhập khẩu Logistics GT"
+                  fill
+                  loading="lazy"
+                  className="object-cover object-center"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                />
+              </div>
 
-                <div className="relative sm:absolute sm:bottom-0 sm:right-0 -mt-12 sm:mt-0 ml-auto w-[68%] aspect-[4/3] rounded-2xl border-[5px] border-white bg-paper shadow-[0_24px_56px_rgba(6,19,38,0.28)] overflow-hidden z-10">
-                  <Image
-                    src="/images/vietphuc/gt_brand_wall_illuminated.webp"
-                    alt="Biển hiệu văn phòng Công ty TNHH Logistics GT tại Móng Cái"
-                    fill
-                    loading="lazy"
-                    className="object-cover object-center"
-                    sizes="(max-width: 1024px) 68vw, 28vw"
-                  />
-                </div>
+              <div className="relative flex-1 min-h-[240px] rounded-2xl overflow-hidden shadow-[0_28px_64px_-14px_rgba(6,19,38,0.34)] bg-paper">
+                <Image
+                  src="/images/vietphuc/gt_brand_wall_illuminated.webp"
+                  alt="Biển hiệu văn phòng Công ty TNHH Logistics GT tại Móng Cái"
+                  fill
+                  loading="lazy"
+                  className="object-cover object-center"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                />
               </div>
             </div>
 
-            {/* Interactive 4-Station Directory */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-2">
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-maritime tracking-tight">
+            {/* Right Interactive 4-Station Pipeline Directly Over Photo Backdrop */}
+            <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+              <div className="relative pt-8 sm:pt-10 space-y-2">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none select-none font-display text-[104px] sm:text-[132px] font-extrabold leading-none tracking-tighter text-[#0B254A]/[0.18] absolute -top-2 sm:-top-5 -left-1 z-0 tabular-nums"
+                >
+                  02
+                </span>
+                <h2 className="relative z-10 font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-tight tracking-tight">
                   {locale === "zh"
                     ? "办公网点与口岸现场工作站"
                     : locale === "en"
                     ? "Offices & On-Site Field Stations"
                     : "Hệ thống văn phòng và điểm trực cửa khẩu"}
                 </h2>
-                <p className="text-sm sm:text-base text-slateink">
+                <p className="relative z-10 text-sm sm:text-base text-maritime/80 font-medium">
                   {locale === "zh"
-                    ? "点击查看各区域办公地址与现场受理职责。"
+                    ? "点击各站点节点查看详细办公地址与现场受理范围。"
                     : locale === "en"
-                    ? "Select a hub to inspect its street address and field scope."
-                    : "Chọn từng khu vực để xem địa chỉ cụ thể và phạm vi hỗ trợ trực tiếp."}
+                    ? "Select any pipeline station to inspect its street address and field scope."
+                    : "Chọn từng mốc trong hệ thống để xem địa chỉ cụ thể và phạm vi hỗ trợ trực tiếp."}
                 </p>
               </div>
 
-              <div className="surface-3d-card divide-y divide-slate-200/80 border border-slate-200/90 rounded-2xl overflow-hidden bg-paper">
-                {stations.map((station) => {
+              {/* 4 Connected Pipeline Steps Written Directly Over Background (No Heavy Box Cards) */}
+              <div className="relative pl-14 space-y-6 py-2">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-[19px] top-6 bottom-6 w-[2px] bg-gradient-to-b from-[#D95B00] via-cobalt/70 to-maritime/40"
+                />
+                {stations.map((station, idx) => {
                   const active = station.id === selectedStation.id;
+                  const stepLabel = `0${idx + 1}`;
                   return (
                     <button
                       key={station.id}
                       type="button"
                       aria-pressed={active}
                       onClick={() => handleSelectStation(station.id)}
-                      className={`pressable w-full text-left p-5 flex flex-col sm:flex-row sm:items-center gap-4 transition-colors ${
+                      className={`pressable relative w-full text-left group transition-all py-1.5 pl-4 border-l-2 ${
                         active
-                          ? "bg-maritime text-white"
-                          : "bg-paper text-maritime hover:bg-mineral/70"
+                          ? "border-l-[#D95B00]"
+                          : "border-l-transparent hover:border-l-cobalt/40"
                       }`}
                     >
-                      <div className="sm:w-44 shrink-0">
-                        <div className="flex items-center gap-2">
-                          <MapPin
-                            className={`w-4 h-4 shrink-0 ${
-                              active ? "text-amber-400" : "text-[#D95B00]"
-                            }`}
-                            strokeWidth={1.5}
-                            aria-hidden="true"
-                          />
-                          <span translate="no" className="font-bold text-base">
-                            {station.city}
-                          </span>
-                        </div>
-                        <div
-                          className={`text-xs mt-0.5 pl-6 ${
-                            active ? "text-amber-300" : "text-cobalt font-semibold"
-                          }`}
-                        >
-                          {tLoc(station.role, locale)}
-                        </div>
-                      </div>
-
-                      <div
-                        className={`flex-1 sm:border-l sm:pl-5 space-y-1 ${
-                          active ? "sm:border-white/20" : "sm:border-slate-200"
+                      <span
+                        className={`absolute -left-14 top-1 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center transition-all ${
+                          active
+                            ? "bg-[#D95B00] text-white shadow-[0_8px_20px_rgba(217,91,0,0.42)] ring-4 ring-white/90 scale-105"
+                            : "bg-white/95 text-maritime border-2 border-cobalt/45 group-hover:border-[#D95B00] shadow-sm"
                         }`}
                       >
-                        <div className="text-sm font-medium leading-snug">
+                        {stepLabel}
+                      </span>
+
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="inline-flex items-center gap-1.5">
+                            <MapPin
+                              className={`w-4 h-4 shrink-0 ${
+                                active ? "text-[#D95B00]" : "text-cobalt"
+                              }`}
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                            <span
+                              translate="no"
+                              className={`font-display font-extrabold text-base sm:text-lg ${
+                                active ? "text-[#B34A00]" : "text-maritime group-hover:text-cobalt"
+                              }`}
+                            >
+                              {station.city}
+                            </span>
+                          </span>
+                          <span className="text-xs font-bold uppercase tracking-wider text-cobalt">
+                            • {tLoc(station.role, locale)}
+                          </span>
+                        </div>
+
+                        <div className="text-sm font-semibold text-maritime leading-snug">
                           {tLoc(station.address, locale)}
                         </div>
-                        <div
-                          className={`text-xs leading-relaxed ${
-                            active ? "text-slate-300" : "text-slateink"
-                          }`}
-                        >
+                        <div className="text-xs sm:text-[13px] text-maritime/80 leading-relaxed">
                           {tLoc(station.note, locale)}
                         </div>
                       </div>
@@ -362,17 +400,17 @@ export function ContactView({ settings, contactData }: ContactViewProps) {
 
               <div
                 key={selectedStation.id}
-                className="panel-swap surface-3d-card rounded-xl bg-paper border border-slate-200/90 border-l-4 border-l-cobalt p-4 text-sm text-maritime flex flex-wrap items-center justify-between gap-3"
+                className="panel-swap border-t border-maritime/15 pt-4 text-sm text-maritime flex flex-wrap items-center justify-between gap-3"
               >
                 <div>
-                  <span translate="no" className="font-bold">
+                  <span translate="no" className="font-bold text-[#B34A00]">
                     {selectedStation.city}:{" "}
                   </span>
-                  <span className="text-slateink">{tLoc(selectedStation.note, locale)}</span>
+                  <span className="font-medium text-maritime/90">{tLoc(selectedStation.note, locale)}</span>
                 </div>
                 <a
                   href={`tel:${telHref}`}
-                  className="font-semibold text-cobalt hover:text-gantry tabular-nums"
+                  className="font-bold text-cobalt hover:text-gantry tabular-nums"
                 >
                   {displayHotline}
                 </a>

@@ -57,6 +57,11 @@ export function MediaPickerModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 15 * 1024 * 1024) {
+      setError("Dung lượng ảnh vượt quá giới hạn tối đa 15MB/file.");
+      return;
+    }
+
     setUploading(true);
     setError(null);
 
@@ -87,7 +92,7 @@ export function MediaPickerModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
       <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
@@ -148,7 +153,7 @@ export function MediaPickerModal({
           {activeTab === "library" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Nhấp vào ảnh để chọn:</span>
+                <span>Nhấp vào ảnh để chọn (bao gồm ảnh vừa tải lên &amp; kho ảnh hệ thống):</span>
                 <button
                   onClick={fetchLibrary}
                   className="flex items-center gap-1 hover:text-azure-400 transition-colors"
@@ -181,7 +186,7 @@ export function MediaPickerModal({
                           src={img.url}
                           alt={img.name}
                           fill
-                          unoptimized={img.url.startsWith("/uploads/")}
+                          unoptimized={img.url.startsWith("/uploads/") || img.url.endsWith(".svg")}
                           className="object-cover group-hover:scale-105 transition-transform duration-200"
                           sizes="(max-width: 768px) 50vw, 25vw"
                         />
@@ -254,13 +259,13 @@ export function MediaPickerModal({
                 />
               </div>
 
-              {manualUrl && (
+              {manualUrl && /^(\/(?!\/)|https?:\/\/)/i.test(manualUrl.trim()) && (
                 <div>
                   <span className="text-xs text-slate-400 block mb-1.5">Xem trước ảnh:</span>
                   <div className="relative aspect-video w-full max-w-sm rounded-xl overflow-hidden border border-slate-700">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={manualUrl}
+                      src={manualUrl.trim()}
                       alt="Preview"
                       className="w-full h-full object-cover"
                       onError={() => setError("Đường link ảnh không hợp lệ hoặc không tải được.")}
@@ -290,8 +295,13 @@ export function MediaPickerModal({
             </button>
             <button
               onClick={() => {
-                if (selectedUrl) {
-                  onSelect(selectedUrl);
+                const cleanSelected = selectedUrl.trim();
+                if (!/^(\/(?!\/)|https?:\/\/)/i.test(cleanSelected)) {
+                  setError("Đường dẫn ảnh phải bắt đầu bằng /, http:// hoặc https://.");
+                  return;
+                }
+                if (cleanSelected) {
+                  onSelect(cleanSelected);
                   onClose();
                 }
               }}

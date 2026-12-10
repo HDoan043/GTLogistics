@@ -1,4 +1,25 @@
 import { prisma } from "@/lib/db";
+import {
+  resolveAndVerifyPublicWebhookUrl,
+  validateTelegramBotToken,
+  validateTelegramChatId,
+} from "@/lib/security";
+
+const WEBHOOK_TIMEOUT_MS = 8000;
+
+async function safeWebhookPost(url: string, body: unknown): Promise<Response> {
+  const check = await resolveAndVerifyPublicWebhookUrl(url);
+  if (!check.valid || !check.normalized) {
+    throw new Error(`Blocked unsafe webhook URL: ${check.reason || "invalid"}`);
+  }
+  return fetch(check.normalized, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    redirect: "error",
+    signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+  });
+}
 
 export interface LeadNotificationPayload {
   id: string;
@@ -143,11 +164,7 @@ export async function sendLeadNotification(lead: LeadNotificationPayload): Promi
     if (discordUrl) {
       try {
         const payload = formatDiscordPayload(lead);
-        const res = await fetch(discordUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+        const res = await safeWebhookPost(discordUrl, payload);
 
         if (res.ok) {
           results.discord = { success: true };
@@ -166,6 +183,9 @@ export async function sendLeadNotification(lead: LeadNotificationPayload): Promi
       try {
         const token = config.notifyTelegramBotToken.trim();
         const chatId = config.notifyTelegramChatId.trim();
+        if (!validateTelegramBotToken(token) || !validateTelegramChatId(chatId)) {
+          throw new Error("Invalid Telegram Bot Token or Chat ID format");
+        }
         const tgUrl = `https://api.telegram.org/bot${token}/sendMessage`;
 
         const res = await fetch(tgUrl, {
@@ -176,6 +196,8 @@ export async function sendLeadNotification(lead: LeadNotificationPayload): Promi
             text: messageText,
             parse_mode: "HTML",
           }),
+          redirect: "error",
+          signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
         });
 
         if (res.ok) {
@@ -194,26 +216,22 @@ export async function sendLeadNotification(lead: LeadNotificationPayload): Promi
     if (config.notifyZaloWebhook) {
       try {
         const zaloUrl = config.notifyZaloWebhook.trim();
-        const res = await fetch(zaloUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            event_name: "new_lead_quote",
-            message: messageText,
-            lead: {
-              id: lead.id,
-              fullName: lead.fullName,
-              phone: lead.phone,
-              email: lead.email,
-              company: lead.company,
-              serviceType: lead.serviceType,
-              routeOrigin: lead.routeOrigin,
-              routeDestination: lead.routeDestination,
-              cargoDetails: lead.cargoDetails,
-              message: lead.message,
-              createdAt: lead.createdAt.toISOString(),
-            },
-          }),
+        const res = await safeWebhookPost(zaloUrl, {
+          event_name: "new_lead_quote",
+          message: messageText,
+          lead: {
+            id: lead.id,
+            fullName: lead.fullName,
+            phone: lead.phone,
+            email: lead.email,
+            company: lead.company,
+            serviceType: lead.serviceType,
+            routeOrigin: lead.routeOrigin,
+            routeDestination: lead.routeDestination,
+            cargoDetails: lead.cargoDetails,
+            message: lead.message,
+            createdAt: lead.createdAt.toISOString(),
+          },
         });
 
         if (res.ok) {
@@ -232,19 +250,15 @@ export async function sendLeadNotification(lead: LeadNotificationPayload): Promi
     if (config.notifyMessengerWebhook) {
       try {
         const messUrl = config.notifyMessengerWebhook.trim();
-        const res = await fetch(messUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            event_name: "new_lead_quote",
-            text: messageText,
-            lead: {
-              id: lead.id,
-              fullName: lead.fullName,
-              phone: lead.phone,
-              serviceType: lead.serviceType,
-            },
-          }),
+        const res = await safeWebhookPost(messUrl, {
+          event_name: "new_lead_quote",
+          text: messageText,
+          lead: {
+            id: lead.id,
+            fullName: lead.fullName,
+            phone: lead.phone,
+            serviceType: lead.serviceType,
+          },
         });
 
         if (res.ok) {
@@ -263,15 +277,11 @@ export async function sendLeadNotification(lead: LeadNotificationPayload): Promi
     if (config.notifyCustomWebhook) {
       try {
         const customUrl = config.notifyCustomWebhook.trim();
-        const res = await fetch(customUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            event: "lead.created",
-            lead,
-            formattedMessage: messageText,
-            source: "GT Logistics Corporate Web",
-          }),
+        const res = await safeWebhookPost(customUrl, {
+          event: "lead.created",
+          lead,
+          formattedMessage: messageText,
+          source: "GT Logistics Corporate Web",
         });
 
         if (res.ok) {

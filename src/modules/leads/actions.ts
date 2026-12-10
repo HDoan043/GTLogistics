@@ -20,8 +20,12 @@ export async function submitLead(rawInput: unknown, clientIp: string = "anon") {
   }
 
   // 2. Kiểm tra Rate Limit chống spam hợp nhất trên toàn bộ PM2 Cluster (tối đa 5 lần gửi / 2 phút)
-  const limiter = await checkClusterRateLimit(`lead_${clientIp}`, 5, 2 * 60 * 1000);
-  if (!limiter.success) {
+  const phoneKey = parsed.data.phone.replace(/[^\d+]/g, "") || "unknown";
+  const [ipLimiter, phoneLimiter] = await Promise.all([
+    checkClusterRateLimit(`lead_${clientIp}`, 5, 2 * 60 * 1000),
+    checkClusterRateLimit(`lead_phone_${phoneKey}`, 5, 2 * 60 * 1000),
+  ]);
+  if (!ipLimiter.success || !phoneLimiter.success) {
     return {
       success: false,
       rateLimited: true,
@@ -109,10 +113,26 @@ export async function updateLeadStatus(id: string, status: string, notes?: strin
     });
 
     revalidatePath("/admin/leads");
+    revalidatePath("/admin/dashboard");
     return { success: true, message: "Cập nhật trạng thái khách hàng thành công!" };
   } catch (error) {
     console.error("Lỗi cập nhật trạng thái Lead:", error);
     return { success: false, message: "Không thể cập nhật trạng thái." };
+  }
+}
+
+export async function deleteLead(id: string) {
+  const { admin } = await requireAdminRole(["ADMIN"]);
+  if (!admin) return { success: false, message: "Không có quyền quản trị." };
+
+  try {
+    await prisma.lead.delete({ where: { id } });
+    revalidatePath("/admin/leads");
+    revalidatePath("/admin/dashboard");
+    return { success: true, message: "Đã xóa yêu cầu báo giá thành công." };
+  } catch (error) {
+    console.error("Lỗi xóa Lead:", error);
+    return { success: false, message: "Không thể xóa yêu cầu báo giá." };
   }
 }
 

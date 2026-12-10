@@ -16,7 +16,7 @@ export default async function NewPostPage() {
           Tạo Bài Viết Tin Tức Mới
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Đăng bài viết mới lên website và tối ưu tiêu chuẩn SEO cho Google.
+          Soạn thảo tiêu đề, nội dung đa ngôn ngữ và chọn ảnh bìa bài viết hiển thị lên website.
         </p>
       </div>
 

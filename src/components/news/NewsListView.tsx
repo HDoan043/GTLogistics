@@ -2,22 +2,37 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Calendar } from "lucide-react";
+import { ArrowUpRight, Calendar, ExternalLink } from "lucide-react";
 import { useLanguage, formatDisplayDate } from "@/lib/i18n/context";
-import { localizeCategory } from "@/data/site-content";
+import { localizeCategory, tLoc } from "@/data/site-content";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import type { SerializedPostSummary } from "@/components/home/HomeView";
+import { buildDefaultVisualStudioBundle } from "@/modules/content/defaults";
+import type { VisualStudioBundle } from "@/modules/content/types";
+import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
+import { EditableText } from "@/components/visual-editor/EditableText";
 
-export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
+interface NewsListViewProps {
+  posts: SerializedPostSummary[];
+  bundle?: VisualStudioBundle;
+}
+
+export function NewsListView({ posts, bundle }: NewsListViewProps) {
   const { locale } = useLanguage();
+  const { isEditing, bundle: studioBundle, updateBundle } = useVisualEdit();
+
+  const activeBundle: VisualStudioBundle =
+    (isEditing && studioBundle) || bundle || buildDefaultVisualStudioBundle();
+  const np = activeBundle.newsPage;
+
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const categories = useMemo(() => {
     const unique = new Map<string, { key: string; label: string }>();
     unique.set("all", {
       key: "all",
-      label: locale === "zh" ? "全部文章" : locale === "en" ? "All updates" : "Tất cả",
+      label: tLoc(np.allCategoryLabel, locale),
     });
     posts.forEach((a) => {
       if (a.category) {
@@ -28,7 +43,7 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
       }
     });
     return Array.from(unique.values());
-  }, [locale, posts]);
+  }, [locale, posts, np.allCategoryLabel]);
 
   useEffect(() => {
     try {
@@ -43,6 +58,7 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
 
   const handleSelectCategory = (key: string) => {
     setSelectedCategory(key);
+    if (isEditing) return;
     try {
       const url = new URL(window.location.href);
       if (key === "all") {
@@ -80,24 +96,45 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
             </Link>
             <span>/</span>
             <span className="text-amber-300 font-semibold">
-              {locale === "zh" ? "行业资讯" : locale === "en" ? "Updates" : "Tin tức"}
+              <EditableText
+                value={np.breadcrumb}
+                label="Breadcrumb trang Tin tức"
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) => ({
+                    ...prev,
+                    newsPage: { ...prev.newsPage, breadcrumb: val },
+                  }))
+                }
+              />
             </span>
           </nav>
 
           <div className="space-y-3 max-w-3xl">
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
-              {locale === "zh"
-                ? "通关指南、口岸新闻与实务动态"
-                : locale === "en"
-                ? "Customs Guides & Border Trade Updates"
-                : "Tin tức cửa khẩu và cẩm nang xuất nhập khẩu"}
+              <EditableText
+                value={np.heroTitle}
+                label="Tiêu đề chính Hero Tin tức"
+                multiline
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) => ({
+                    ...prev,
+                    newsPage: { ...prev.newsPage, heroTitle: val },
+                  }))
+                }
+              />
             </h1>
             <p className="text-base sm:text-lg text-slate-200/95 leading-relaxed">
-              {locale === "zh"
-                ? "分享芒街、友谊关、新清、峙马最新通关实务、海运驳船调度经验与政策变化。"
-                : locale === "en"
-                ? "Field notes on VNACCS filings, northern expressway transit, fabric inspections, and Co To barge operations."
-                : "Chia sẻ kinh nghiệm thông quan thực địa, chính sách biên mậu Việt – Trung và lịch trình tàu sà lan biển đảo."}
+              <EditableText
+                value={np.heroSubtitle}
+                label="Mô tả Hero Tin tức"
+                multiline
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) => ({
+                    ...prev,
+                    newsPage: { ...prev.newsPage, heroSubtitle: val },
+                  }))
+                }
+              />
             </p>
           </div>
         </div>
@@ -110,8 +147,7 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
         <SilkRibbonBackdrop />
 
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          {/* Elevated Filter Bar tucked cleanly below Hero waves */}
-          <div className="-mt-6 sm:-mt-8 flex justify-start">
+          <div className="-mt-6 sm:-mt-8 flex flex-wrap items-center justify-between gap-3">
             <div
               className="surface-3d-card inline-flex flex-wrap gap-2 bg-paper border border-slate-200/90 rounded-2xl p-2"
               role="group"
@@ -131,11 +167,35 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
                         : "bg-mineral text-maritime hover:bg-slate-200/70"
                     }`}
                   >
-                    {cat.label}
+                    {cat.key === "all" ? (
+                      <EditableText
+                        value={np.allCategoryLabel}
+                        label="Nhãn tab Tất cả bài viết"
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) => ({
+                            ...prev,
+                            newsPage: { ...prev.newsPage, allCategoryLabel: val },
+                          }))
+                        }
+                      />
+                    ) : (
+                      cat.label
+                    )}
                   </button>
                 );
               })}
             </div>
+
+            {isEditing && (
+              <Link
+                href="/admin/posts"
+                data-studio-allow-nav="true"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#D95B00] hover:bg-[#B34A00] text-white text-xs font-bold shadow-md transition-colors"
+              >
+                <span>Quản lý / Đăng / Sửa / Xóa bài viết</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
 
           <div key={selectedCategory} className="panel-swap space-y-12">
@@ -205,7 +265,16 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
                   <div className="pt-4 border-t border-slate-200/80 flex items-center justify-end text-sm font-semibold text-[#D95B00]">
                     <span className="inline-flex items-center gap-1.5">
                       <span>
-                        {locale === "zh" ? "阅读全文" : locale === "en" ? "Read article" : "Đọc bài viết"}
+                        <EditableText
+                          value={np.readMoreLabel}
+                          label="Nhãn Đọc bài viết"
+                          onSaveLocalized={(val) =>
+                            updateBundle((prev) => ({
+                              ...prev,
+                              newsPage: { ...prev.newsPage, readMoreLabel: val },
+                            }))
+                          }
+                        />
                       </span>
                       <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
                     </span>
@@ -265,9 +334,7 @@ export function NewsListView({ posts }: { posts: SerializedPostSummary[] }) {
                         </div>
                       </div>
                       <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#D95B00]">
-                        <span>
-                          {locale === "zh" ? "阅读全文" : locale === "en" ? "Read article" : "Đọc chi tiết"}
-                        </span>
+                        <span>{tLoc(np.readMoreLabel, locale)}</span>
                         <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
                       </div>
                     </Link>

@@ -38,7 +38,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: "healthy",
-        service: "htc-logistics-web",
+        service: "logistics-gt-web",
         timestamp: new Date().toISOString(),
         database: "connected",
       },

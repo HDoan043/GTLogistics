@@ -8,6 +8,12 @@ import { Menu, X, ChevronDown, Phone } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import type { Locale } from "@/lib/i18n/types";
 import { COMPANY_INFO, SERVICES, tLoc, cleanTel } from "@/data/site-content";
+import { DEFAULT_GLOBAL_CONFIG } from "@/modules/content/defaults";
+import { applyGlobalConfigToBundle } from "@/modules/content/sync";
+import type { GlobalCompanyConfig, LocalizedText } from "@/modules/content/types";
+import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
+import { EditableText } from "@/components/visual-editor/EditableText";
+import { EditableImageOverlay } from "@/components/visual-editor/EditableImageOverlay";
 
 const NAV_ITEMS = [
   { href: "/", label: { vi: "Trang chủ", en: "Home", zh: "首页" } },
@@ -24,15 +30,33 @@ const LOCALES: Array<{ code: Locale; label: string }> = [
   { code: "zh", label: "中文" },
 ];
 
+export interface HeaderServiceNavItem {
+  slug: string;
+  anchor: string;
+  shortTitle: LocalizedText;
+  shortDesc: LocalizedText;
+}
+
 interface SiteHeaderProps {
   companyName?: string;
   tagline?: string;
   hotline?: string;
+  globalConfig?: GlobalCompanyConfig;
+  servicesNav?: HeaderServiceNavItem[];
+  embeddedInStudio?: boolean;
 }
 
-export function SiteHeader({ companyName, tagline, hotline }: SiteHeaderProps) {
+export function SiteHeader({
+  companyName,
+  tagline,
+  hotline,
+  globalConfig,
+  servicesNav,
+  embeddedInStudio = false,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const { locale, setLocale } = useLanguage();
+  const { isEditing, bundle, updateBundle } = useVisualEdit();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -63,22 +87,49 @@ export function SiteHeader({ companyName, tagline, hotline }: SiteHeaderProps) {
     );
   }, [locale]);
 
-  if (pathname?.startsWith("/admin")) {
+  if (!embeddedInStudio && pathname?.startsWith("/admin")) {
     return null;
   }
 
-  const displayHotline = hotline || COMPANY_INFO.hotline;
+  const activeConfig: GlobalCompanyConfig =
+    (isEditing && bundle?.globalConfig) ||
+    globalConfig || {
+      ...DEFAULT_GLOBAL_CONFIG,
+      ...(companyName ? { companyName } : {}),
+      ...(tagline ? { tagline } : {}),
+      ...(hotline ? { hotline } : {}),
+    };
+
+  const activeServices: HeaderServiceNavItem[] =
+    (isEditing && bundle?.servicesPage?.items) ||
+    servicesNav ||
+    SERVICES.map((s) => ({
+      slug: s.slug,
+      anchor: s.anchor,
+      shortTitle: s.shortTitle,
+      shortDesc: s.shortDesc,
+    }));
+
+  const displayHotline = activeConfig.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
-  const displayCompany =
-    locale === "vi" && companyName
-      ? companyName
-      : tLoc(COMPANY_INFO.companyName, locale);
-  const displayTagline =
-    locale === "vi" && tagline ? tagline : tLoc(COMPANY_INFO.slogan, locale);
+
+  const companyLoc: LocalizedText = {
+    vi: activeConfig.companyName || COMPANY_INFO.companyName.vi,
+    en: activeConfig.companyNameEn || COMPANY_INFO.companyName.en,
+    zh: activeConfig.companyNameZh || COMPANY_INFO.companyName.zh,
+  };
+  const taglineLoc: LocalizedText = {
+    vi: activeConfig.tagline || COMPANY_INFO.slogan.vi,
+    en: activeConfig.taglineEn || COMPANY_INFO.slogan.en,
+    zh: activeConfig.taglineZh || COMPANY_INFO.slogan.zh,
+  };
+  const displayLogo = activeConfig.logoUrl || "/images/gt_logo.webp";
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`${
+        embeddedInStudio ? "relative -mb-20 z-40" : "fixed top-0 inset-x-0 z-50"
+      } transition-all duration-300 ${
         scrolled || mobileOpen
           ? "bg-[#061C3B]/90 backdrop-blur-md border-b border-white/10 shadow-[0_12px_32px_rgba(4,12,26,0.28)]"
           : "bg-gradient-to-b from-[#051326]/70 via-[#051326]/35 to-transparent"
@@ -86,27 +137,69 @@ export function SiteHeader({ companyName, tagline, hotline }: SiteHeaderProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         {/* Brand Block (Transparent PNG/WebP Logo without Solid White Box) */}
-        <Link href="/" className="flex items-center gap-3 shrink-0 min-w-0 group">
-          <Image
-            src="/images/gt_logo.webp"
-            alt="GT Logistics"
-            width={180}
-            height={108}
-            priority
-            className="h-10 sm:h-11 w-auto object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(4,12,26,0.55)]"
-          />
-          <div className="hidden sm:flex flex-col min-w-0">
+        <div className="relative flex items-center gap-2.5 shrink-0 min-w-0 group">
+          <Link href="/" className="block shrink-0">
+            <Image
+              src={displayLogo}
+              alt="GT Logistics"
+              width={180}
+              height={108}
+              priority
+              unoptimized={displayLogo.startsWith("/uploads/") || displayLogo.endsWith(".svg")}
+              className="h-10 sm:h-11 w-auto object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(4,12,26,0.55)]"
+            />
+          </Link>
+          {isEditing && (
+            <div className="relative shrink-0 w-[72px] h-6 flex items-center justify-center">
+              <EditableImageOverlay
+                label="Đổi Logo"
+                currentUrl={displayLogo}
+                compact
+                position="center"
+                onSelect={(url) =>
+                  updateBundle((prev) => applyGlobalConfigToBundle(prev, { logoUrl: url }))
+                }
+              />
+            </div>
+          )}
+          <Link href="/" className="hidden sm:flex flex-col min-w-0">
             <span
               translate="no"
               className="font-display font-extrabold text-sm sm:text-[15px] tracking-tight text-white leading-tight truncate drop-shadow-sm"
             >
-              {displayCompany}
+              <EditableText
+                value={companyLoc}
+                label="Tên doanh nghiệp (Header)"
+                syncHint="Tên doanh nghiệp dùng chung — tự động đồng bộ Chân trang, Liên hệ, Giới thiệu & Hồ sơ PDF."
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) =>
+                    applyGlobalConfigToBundle(prev, {
+                      companyName: val.vi,
+                      companyNameEn: val.en,
+                      companyNameZh: val.zh,
+                    })
+                  )
+                }
+              />
             </span>
             <span className="text-[11px] font-medium text-sky-200/90 leading-tight truncate mt-0.5">
-              {displayTagline}
+              <EditableText
+                value={taglineLoc}
+                label="Khẩu hiệu / Slogan (Header)"
+                syncHint="Khẩu hiệu doanh nghiệp — đồng bộ toàn website & Hồ sơ PDF."
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) =>
+                    applyGlobalConfigToBundle(prev, {
+                      tagline: val.vi,
+                      taglineEn: val.en,
+                      taglineZh: val.zh,
+                    })
+                  )
+                }
+              />
             </span>
-          </div>
-        </Link>
+          </Link>
+        </div>
 
         {/* Primary Desktop Nav */}
         <nav className="hidden lg:flex items-center gap-1.5" aria-label="Main Navigation">
@@ -155,7 +248,7 @@ export function SiteHeader({ companyName, tagline, hotline }: SiteHeaderProps) {
                     className="nav-popover absolute left-0 top-full pt-2 w-[360px] z-50"
                   >
                     <div className="bg-paper/95 backdrop-blur-md border border-slate-200/85 shadow-[0_20px_50px_rgba(11,31,58,0.18)] rounded-xl p-2 divide-y divide-slate-100">
-                      {SERVICES.map((svc) => (
+                      {activeServices.map((svc) => (
                         <Link
                           key={svc.slug}
                           href={`/services#${svc.anchor}`}
@@ -194,45 +287,47 @@ export function SiteHeader({ companyName, tagline, hotline }: SiteHeaderProps) {
 
         {/* Right Controls: Frosted Language Switcher + CTA */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <div
-            ref={langContainerRef}
-            role="group"
-            aria-label="Language switcher"
-            className="relative inline-flex items-center border border-white/25 rounded-full bg-[#061326]/45 backdrop-blur-md p-0.5 select-none"
-          >
-            {LOCALES.map((loc, idx) => (
-              <button
-                key={loc.code}
-                ref={(el) => {
-                  langButtonRefs.current[idx] = el;
-                }}
-                type="button"
-                aria-pressed={locale === loc.code}
-                onClick={() => setLocale(loc.code)}
-                className="pressable relative z-10 px-2.5 py-1 text-xs font-semibold text-white/85 hover:text-white rounded-full whitespace-nowrap"
-              >
-                {loc.label}
-              </button>
-            ))}
-
+          {!embeddedInStudio && (
             <div
-              aria-hidden="true"
-              style={{
-                clipPath: clipInset,
-                transition: "clip-path 220ms cubic-bezier(0.23, 1, 0.32, 1)",
-              }}
-              className="pointer-events-none absolute inset-0.5 z-20 inline-flex items-center bg-white text-maritime rounded-full shadow-sm"
+              ref={langContainerRef}
+              role="group"
+              aria-label="Language switcher"
+              className="relative inline-flex items-center border border-white/25 rounded-full bg-[#061326]/45 backdrop-blur-md p-0.5 select-none"
             >
-              {LOCALES.map((loc) => (
-                <span
+              {LOCALES.map((loc, idx) => (
+                <button
                   key={loc.code}
-                  className="px-2.5 py-1 text-xs font-bold whitespace-nowrap"
+                  ref={(el) => {
+                    langButtonRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  aria-pressed={locale === loc.code}
+                  onClick={() => setLocale(loc.code)}
+                  className="pressable relative z-10 px-2.5 py-1 text-xs font-semibold text-white/85 hover:text-white rounded-full whitespace-nowrap"
                 >
                   {loc.label}
-                </span>
+                </button>
               ))}
+
+              <div
+                aria-hidden="true"
+                style={{
+                  clipPath: clipInset,
+                  transition: "clip-path 220ms cubic-bezier(0.23, 1, 0.32, 1)",
+                }}
+                className="pointer-events-none absolute inset-0.5 z-20 inline-flex items-center bg-white text-maritime rounded-full shadow-sm"
+              >
+                {LOCALES.map((loc) => (
+                  <span
+                    key={loc.code}
+                    className="px-2.5 py-1 text-xs font-bold whitespace-nowrap"
+                  >
+                    {loc.label}
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <Link
             href="/quote"

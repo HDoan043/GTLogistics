@@ -1,26 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import QRCode from "qrcode";
-import { prisma } from "@/lib/db";
+import { unstable_noStore as noStore } from "next/cache";
 import { getSiteSettings } from "@/modules/settings/actions";
-import { getPageSectionContent } from "@/modules/content/actions";
-import {
-  DEFAULT_ABOUT_CONTENT,
-  DEFAULT_BORDER_GATES,
-  DEFAULT_CONTACT_CONTENT,
-  DEFAULT_HOME_HERO,
-  DEFAULT_HOME_STATS,
-  DEFAULT_HOME_WHY_US,
-} from "@/modules/content/constants";
-import {
-  BORDER_GATES,
-  COMPANY_INFO,
-  ECOSYSTEM_UNITS,
-  OFFICE_STATIONS,
-  SERVICES,
-  tLoc,
-} from "@/data/site-content";
-import { DEFAULT_COMPANY_INFO } from "@/lib/constants";
+import { COMPANY_INFO, OFFICE_STATIONS, tLoc } from "@/data/site-content";
+import type { IconKey } from "./icons";
+import { getCompanyProfileBundle } from "./actions";
 
 export type BrochureLocale = "vi" | "en" | "zh";
 
@@ -78,7 +63,6 @@ export interface BrochureAssets {
   openLetterPort: string;
   brandWallClose: string;
   officeWorkstations: string;
-  receptionLobby: string;
   teamDetermination: string;
   officePerspective: string;
   directorLeadership: string;
@@ -86,16 +70,18 @@ export interface BrochureAssets {
   documentReview: string;
   fleetHorizontal: string;
   boardroomConference: string;
+  missionMedallion: string;
+  whyBottomPanorama: string;
+  qmCenterLogo: string;
+  qmBottomBg: string;
+  eqWatermark: string;
   fleetScaleWide: string;
-  ferryVehicles: string;
-  cotoBargeCement: string;
-  cotoBargeDeck: string;
-  specialistCustoms: string;
   fleetShowcaseWide: string;
   fleetVertical: string;
-  cictSupervision: string;
+  fleetVerticalSvc2: string;
   cotoSeaBarge: string;
   cotoIslandFreight: string;
+  cotoBargeCement: string;
   customs1: string;
   customs2: string;
   customs3: string;
@@ -106,7 +92,20 @@ export interface BrochureAssets {
   oog5: string;
   dkkdPage1: string;
   dkkdPage2: string;
+  partnersBanner: string;
+  backCoverFleet: string;
   qrSvg: string;
+}
+
+export interface BrochureCustomPageData {
+  id: string;
+  pageNumber: number;
+  pageTitle: string;
+  subtitle: string;
+  layout: "diagram" | "gallery";
+  summary: string;
+  steps: Array<{ num: string; title: string; desc: string }>;
+  images: Array<{ src: string; caption: string }>;
 }
 
 export interface BrochureData {
@@ -127,19 +126,160 @@ export interface BrochureData {
   branchLangSon: string;
   branchHaiPhong: string;
   branchCoTo: string;
-  heroSubHeadline: string;
+
+  // Running & cover
+  runningHeaderBrand: string;
+  runningHeaderTitle: string;
+  coverYearPrefix: string;
+  coverH1Solid: string;
+  coverH1Stroke: string;
+  coverMetaRight: string;
+
+  // Page 02 TOC
+  tocTitle: string;
+  tocSub: string;
+  tocHeroCaption: string;
+  tocEntries: Array<{ label: string; sub: string; page: string }>;
+
+  // Page 03 Open Letter
+  openLetterTitle: string;
+  openLetterSub: string;
+  openLetterSalutation: string;
+  openLetterGreeting: string;
   openLetterParagraphs: string[];
+  openLetterHighlightTail: string;
+  openLetterClosing: string;
+  openLetterSignOff: string;
+  openLetterRole: string;
+
+  // Page 04 Company Info
+  companyInfoTitle: string;
+  companyFields: {
+    nameTitle: string;
+    tradeNameLabel: string;
+    taxLabel: string;
+    hqTitle: string;
+    hqLabel: string;
+    gatesLabel: string;
+    hotlineTitle: string;
+    dispatchLabel: string;
+    portalTitle: string;
+    portsTitle: string;
+    haiPhongLabel: string;
+    coToLabel: string;
+    repTitle: string;
+    directorLabel: string;
+    ecosystemLabel: string;
+    ecosystemValue: string;
+  };
+  legalBadgeEyebrow: string;
+  legalBadgeNote: string;
+
+  // Page 05 DKKD
+  dkkdTitle: string;
+  dkkdSubPrefix: string;
+
+  // Page 06 Ecosystem
+  ecosystemHeading: string;
+  ecosystemDesc: string;
+  ecosystem: BrochureEcosystemUnit[];
+  ecoHubCapsule: string;
+  ecoLowerRibbon: string;
+  ecoQuoteSub: string;
+
+  // Page 07 KPI & Pillars
+  stats: BrochureStat[];
+  pillarsTitle: string;
+  pillarsSubtitle: string;
+  pillarsBadge: string;
+  pillars: Array<{ title: string; bullets: string[] }>;
+
+  // Page 08 Vision Mission & Strategy
+  vmHeadingLead: string;
+  vmHeadingAccent: string;
   visionTitle: string;
   visionText: string;
   missionTitle: string;
   missionText: string;
-  stats: BrochureStat[];
+  vmStrategyTitle: string;
+  vmStrategies: Array<{ title: string; desc: string }>;
+
+  // Page 09 Core Values
+  coreValuesTitle: string;
+  coreValues: Array<{ icon: IconKey; title: string; desc: string }>;
+
+  // Page 10 Why Us
   whyUsTitle: string;
   whyUsDescription: string;
-  whyUsItems: Array<{ title: string; desc: string }>;
-  ecosystemHeading: string;
-  ecosystemDesc: string;
-  ecosystem: BrochureEcosystemUnit[];
+  whyUsMatrixItems: Array<{ icon: IconKey; title: string; desc: string }>;
+
+  // Page 11 Process Flow
+  qmHeading: string;
+  qmSteps: Array<{ num: string; title: string; desc: string }>;
+  qmQuotePrimary: string;
+  qmQuoteSecondary: string;
+
+  // Page 12 Org Chart
+  orgHeading: string;
+  orgDirectorTitle: string;
+  orgDirectorSubTail: string;
+  orgDepts: Array<{ name: string; sub1: string; sub2: string }>;
+  orgStats: Array<{ num: string; desc: string }>;
+  orgBannerTitle: string;
+  orgBannerBullets: string[];
+  orgBannerClosing: string;
+
+  // Page 13 Fleet & Equipment
+  eqTitle: string;
+  eqDesc: string;
+  eqRings: Array<{ icon: IconKey; label: string }>;
+  eqGallery: Array<{ image: string; caption: string }>;
+
+  // Page 14-17 Services & Gates
+  svc1Eyebrow: string;
+  svc1Heading: string;
+  svc1GatesTitle: string;
+  svc1GatesRegion: string;
+  borderGates: BrochureGate[];
+
+  svc2Eyebrow: string;
+  svc2Heading: string;
+  svc2Specs: Array<{ val: string; lbl: string }>;
+  svc2FooterRoute: string;
+  svc2FooterWorkshop: string;
+
+  svc3Eyebrow: string;
+  svc3Heading: string;
+  svc3Photo1Caption: string;
+  svc3Photo2Caption: string;
+
+  svc4Tag: string;
+  svc4Eyebrow: string;
+  svc4Heading: string;
+  svc4MidRibbon: string;
+
+  services: BrochureService[];
+
+  // Page 18 Partners & Appreciation
+  partnersTitle: string;
+  partners: BrochurePartner[];
+  thanksHeading: string;
+  thanksPara1Suffix: string;
+  thanksPara2: string;
+  thanksHotlineTitle: string;
+
+  // Page 19 Back Cover
+  backCoverTitleLight: string;
+  backCoverTitleBold: string;
+  backLabels: {
+    hq: string;
+    gates: string;
+    hotline: string;
+    tax: string;
+    email: string;
+    website: string;
+  };
+
   officeStations: Array<{
     id: string;
     city: string;
@@ -147,12 +287,9 @@ export interface BrochureData {
     address: string;
     note: string;
   }>;
-  borderGatesHeading: string;
-  borderGatesDesc: string;
-  borderGates: BrochureGate[];
-  services: BrochureService[];
-  partners: BrochurePartner[];
-  pillars: Array<{ title: string; bullets: string[] }>;
+
+  customPages: BrochureCustomPageData[];
+
   generatedYear: string;
   assets: BrochureAssets;
 }
@@ -187,33 +324,43 @@ function resolveDiskPath(assetRef: string): string {
 }
 
 export function resolveAssetDataUri(assetRef: string, fallbackRef?: string): string {
-  const cached = assetCache.get(assetRef);
-  if (cached) return cached;
+  const normalizedRef =
+    assetRef && /^https?:\/\//i.test(assetRef) && fallbackRef ? fallbackRef : assetRef;
 
-  // Prefer native JPEG twin over WebP so Chromium PDF embeds compact DCTDecode streams
-  const jpgTwin = assetRef.toLowerCase().endsWith(".webp")
-    ? assetRef.replace(/\.webp$/i, ".jpg")
+  const jpgTwin = normalizedRef.toLowerCase().endsWith(".webp")
+    ? normalizedRef.replace(/\.webp$/i, ".jpg")
     : "";
 
   let diskPath = jpgTwin ? resolveDiskPath(jpgTwin) : "";
   if (!diskPath) {
-    diskPath = resolveDiskPath(assetRef);
+    diskPath = resolveDiskPath(normalizedRef);
   }
   if (!diskPath && fallbackRef) {
-    diskPath = resolveDiskPath(fallbackRef);
+    const fbTwin = fallbackRef.toLowerCase().endsWith(".webp")
+      ? fallbackRef.replace(/\.webp$/i, ".jpg")
+      : "";
+    diskPath = (fbTwin ? resolveDiskPath(fbTwin) : "") || resolveDiskPath(fallbackRef);
   }
   if (!diskPath) {
     throw new Error(`Missing brochure asset: ${assetRef}`);
   }
 
+  const stat = fs.statSync(diskPath);
+  const mtimeKey = `${diskPath}:${stat.mtimeMs}`;
+  const cached = assetCache.get(mtimeKey);
+  if (cached) return cached;
+
   const mime = getMimeType(diskPath);
   const base64 = fs.readFileSync(diskPath).toString("base64");
   const uri = `data:${mime};base64,${base64}`;
-  assetCache.set(assetRef, uri);
+  if (assetCache.size > 120) {
+    assetCache.clear();
+  }
+  assetCache.set(mtimeKey, uri);
   return uri;
 }
 
-const LIVE_FALLBACK_SITE_URL = "http://160.191.46.105";
+const LIVE_FALLBACK_SITE_URL = "https://logisticsgt.vn";
 
 function sanitizeWorkingHours(locale: BrochureLocale): string {
   if (locale === "en") return "24/7 Border Gate & Dispatch Field Operations";
@@ -225,7 +372,7 @@ function isUsablePublicUrl(candidate?: string): string {
   const trimmed = (candidate || "").trim().replace(/\/+$/, "");
   if (!trimmed || !/^https?:\/\//i.test(trimmed)) return "";
   if (
-    /htc-logistics|logisticshtc|vercel\.app|logisticsgt\.vn|localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(
+    /htc-logistics|logisticshtc|vercel\.app|160\.191\.46\.105|localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(
       trimmed
     )
   ) {
@@ -252,147 +399,63 @@ function normalizeWebsite(
   };
 }
 
-function extractBullets(block: any, fallback: string[]): string[] {
-  if (!block || typeof block !== "object") return fallback;
-  const list = Array.isArray(block.bullets)
-    ? block.bullets
-    : Array.isArray(block.items)
-    ? block.items
-    : null;
-  if (!list || list.length === 0) return fallback;
-  const cleaned = list
-    .map((item: unknown) => (typeof item === "string" ? item.trim() : ""))
-    .filter(Boolean);
-  return cleaned.length > 0 ? cleaned.slice(0, 4) : fallback;
-}
-
-function sanitizePdfText(input: unknown): string {
-  let out = String(input ?? "").trim();
-  out = out
-    .replace(/Thông qua (?:đơn vị thành viên|công ty thành viên)\s*Việt Phúc Logistics,?\s*/gi, "")
-    .replace(/Through (?:member unit|affiliate)\s*Viet Phuc Logistics,?\s*/gi, "")
-    .replace(/依托成员企业\s*越福物流(?:（Viet Phuc Logistics）)?[，,]?\s*/gi, "")
-    .replace(/Việt Phúc Logistics/gi, "Khối Vận Tải Đường Bộ GT")
-    .replace(/VIỆT PHÚC LOGISTICS/g, "KHỐI VẬN TẢI ĐƯỜNG BỘ GT")
-    .replace(/Việt Phúc/gi, "Logistics GT")
-    .replace(/Viet Phuc/gi, "GT Logistics")
-    .replace(/越福物流/gi, "GT 物流车队")
-    .replace(/50 辆集装箱甩挂车队与海运驳船/g, "自营集装箱甩挂车队与海运驳船")
-    .replace(/50 辆自营集装箱车队及/g, "自营集装箱车队及")
-    .replace(/50 辆自营集装箱牵引车/g, "自营集装箱牵引车")
-    .replace(/50 辆集装箱牵引车/g, "自营集装箱牵引车")
-    .replace(/50 辆现代化集装箱牵引车/g, "现代化集装箱牵引车")
-    .replace(/50 辆集装箱车队/g, "自营集装箱车队")
-    .replace(/Direct Ownership of 50 Container Trucks/gi, "Owned Container Tractor Fleet")
-    .replace(/fleet of 50 container trucks/gi, "dedicated container fleet")
-    .replace(/dispatches 50 modern container tractors/gi, "dispatches modern container tractors")
-    .replace(/dispatches 50 container tractors/gi, "dispatches owned container tractors")
-    .replace(/50 Directly Owned Tractor Units/gi, "Directly Owned Container Tractors")
-    .replace(/50 container tractors/gi, "owned container tractors")
-    .replace(/50 Container Fleet/gi, "Owned Container Fleet")
-    .replace(/hơn\s+50\s+(xe\s+)?đầu kéo/gi, "đội xe đầu kéo")
-    .replace(/đội\s+xe\s+50\s+(chiếc\s+|xe\s+)?đầu kéo/gi, "đội xe đầu kéo")
-    .replace(/đội\s+xe\s+50\s+(chiếc\s+|xe\s+)?container/gi, "đội xe container")
-    .replace(/đội\s+50\s+(xe\s+)?đầu kéo/gi, "đội xe đầu kéo")
-    .replace(/50\+\s*(xe\s+)?đầu kéo/gi, "Đội xe đầu kéo")
-    .replace(/^50\s+(?:xe\s+)?Đầu kéo/g, "Đội xe đầu kéo")
-    .replace(/50\s+(xe\s+)?đầu kéo/gi, "đội xe đầu kéo")
-    .replace(/50\s+xe\s+container/gi, "đội xe container")
-    .replace(/năng lực\s+50\s+/gi, "năng lực đội ")
-    .replace(/50\+/g, "24/7")
-    .replace(/,\s*thợ cẩu/gi, "")
-    .replace(/,\s*bãi sang tải cẩu trục 30 tấn Vinalift/gi, "")
-    .replace(/dưới giàn cẩu(?: trục)?\s*30\s*tấn\s*Vinalift/gi, "sẵn sàng trực tuyến liên vận")
-    .replace(/dưới cẩu Vinalift/gi, "chính ngạch tại bãi")
-    .replace(/,\s*xe cẩu(?: và|,)?/gi, " và")
-    .replace(/Bốc xếp cẩu nặng và\s*/gi, "")
-    .replace(/cẩu bốc xếp/gi, "xếp dỡ đồng bộ")
-    .replace(/Cẩu Nặng Hai Đầu Bến/gi, "Xếp Dỡ Bến Bãi Đồng Bộ")
-    .replace(/cẩu bãi/gi, "thiết bị xếp dỡ")
-    .replace(/bãi cầu trục 30 tấn/gi, "bãi kiểm hóa tiêu chuẩn")
-    .replace(/Vinalift/gi, "GT Logistics")
-    .replace(/\s{2,}/g, " ");
-  return out.trim();
-}
-
 export async function loadBrochureData(options?: {
   requestOrigin?: string;
   locale?: BrochureLocale;
 }): Promise<BrochureData> {
+  noStore();
   const locale: BrochureLocale =
     options?.locale === "en" || options?.locale === "zh" ? options.locale : "vi";
-  const [
-    settings,
-    heroData,
-    statsData,
-    whyUsData,
-    aboutData,
-    borderGatesData,
-    contactData,
-    servicesDetails,
-    dbServices,
-  ] = await Promise.all([
+
+  const [settings, studioBundle] = await Promise.all([
     getSiteSettings(),
-    getPageSectionContent<Record<string, any>>("content_home_hero", DEFAULT_HOME_HERO),
-    getPageSectionContent("content_home_stats", DEFAULT_HOME_STATS),
-    getPageSectionContent<Record<string, any>>("content_home_why_us", DEFAULT_HOME_WHY_US),
-    getPageSectionContent<Record<string, any>>("content_about", DEFAULT_ABOUT_CONTENT),
-    getPageSectionContent<Record<string, any>>("content_border_gates", DEFAULT_BORDER_GATES),
-    getPageSectionContent<Record<string, any>>("content_contact", DEFAULT_CONTACT_CONTENT),
-    getPageSectionContent<Array<{ features?: Array<{ title?: string; desc?: string }> }> | null>(
-      "content_services_details",
-      null
-    ),
-    prisma.service
-      .findMany({ orderBy: { sortOrder: "asc" } })
-      .catch(() => []),
+    getCompanyProfileBundle(),
   ]);
 
+  const g = studioBundle.globalConfig;
+  const p = studioBundle.profile;
+  const stations = studioBundle.contactStations;
+
   const companyName =
-    locale === "en"
-      ? COMPANY_INFO.companyName.en
-      : locale === "zh"
-      ? COMPANY_INFO.companyName.zh
-      : settings.companyName || contactData?.companyName || COMPANY_INFO.companyName.vi;
+    locale === "en" ? g.companyNameEn : locale === "zh" ? g.companyNameZh : g.companyName;
   const shortName = settings.shortName || COMPANY_INFO.shortName;
-  const tagline =
+  const tagline = locale === "en" ? g.taglineEn : locale === "zh" ? g.taglineZh : g.tagline;
+  const taxCode = g.taxCode;
+  const legalRep =
     locale === "en"
-      ? heroData?.sloganEn || COMPANY_INFO.slogan.en
+      ? g.legalRepEn || g.legalRep
       : locale === "zh"
-      ? heroData?.sloganZh || COMPANY_INFO.slogan.zh
-      : settings.tagline || heroData?.slogan || COMPANY_INFO.slogan.vi;
-  const taxCode = settings.taxCode || contactData?.taxCode || COMPANY_INFO.taxCode;
-  const legalRep = settings.legalRep || contactData?.legalRep || COMPANY_INFO.legalRep;
-  const hotline = settings.hotline || contactData?.hotline || COMPANY_INFO.hotline;
-  const email = settings.email || contactData?.email || COMPANY_INFO.email;
+      ? g.legalRepZh || g.legalRep
+      : g.legalRep;
+  const hotline = g.hotline;
+  const email = g.email;
+  const workingHours =
+    locale === "en"
+      ? g.workingHoursEn || sanitizeWorkingHours("en")
+      : locale === "zh"
+      ? g.workingHoursZh || sanitizeWorkingHours("zh")
+      : g.workingHours || sanitizeWorkingHours("vi");
+
   const headquarters =
-    locale === "vi"
-      ? settings.headquarters ||
-        (typeof contactData?.headquarters === "string"
-          ? contactData.headquarters
-          : contactData?.headquarters?.address) ||
-        COMPANY_INFO.headquarters.vi
-      : tLoc(COMPANY_INFO.headquarters, locale);
+    locale === "en" ? g.headquartersEn : locale === "zh" ? g.headquartersZh : g.headquarters;
   const branchLangSon =
-    locale === "vi"
-      ? settings.branchLangSon ||
-        settings.borderHuuNghiTanThanh ||
-        contactData?.branchLangSon ||
-        DEFAULT_COMPANY_INFO.borderHuuNghiTanThanh
-      : tLoc(OFFICE_STATIONS[1].address, locale);
+    locale === "en"
+      ? g.branchLangSonEn || tLoc(stations[1]?.address || OFFICE_STATIONS[1].address, "en")
+      : locale === "zh"
+      ? g.branchLangSonZh || tLoc(stations[1]?.address || OFFICE_STATIONS[1].address, "zh")
+      : g.branchLangSon;
   const branchHaiPhong =
-    locale === "vi"
-      ? settings.branchHaiPhong ||
-        contactData?.branchHaiPhong ||
-        DEFAULT_COMPANY_INFO.branchHaiPhong
-      : tLoc(OFFICE_STATIONS[2].address, locale);
+    locale === "en"
+      ? g.branchHaiPhongEn || tLoc(stations[2]?.address || OFFICE_STATIONS[2].address, "en")
+      : locale === "zh"
+      ? g.branchHaiPhongZh || tLoc(stations[2]?.address || OFFICE_STATIONS[2].address, "zh")
+      : g.branchHaiPhong;
   const branchCoTo =
-    locale === "vi"
-      ? settings.branchCoTo ||
-        settings.portCoTo ||
-        contactData?.branchCoTo ||
-        DEFAULT_COMPANY_INFO.portCoTo
-      : tLoc(OFFICE_STATIONS[3].address, locale);
+    locale === "en"
+      ? g.branchCoToEn || tLoc(stations[3]?.address || OFFICE_STATIONS[3].address, "en")
+      : locale === "zh"
+      ? g.branchCoToZh || tLoc(stations[3]?.address || OFFICE_STATIONS[3].address, "zh")
+      : g.branchCoTo;
 
   const { url: websiteUrl, display: websiteDisplay, short: websiteShort } = normalizeWebsite(
     settings.websiteUrl,
@@ -411,359 +474,54 @@ export async function loadBrochureData(options?: {
     },
   });
 
-  const stats: BrochureStat[] = (
-    Array.isArray(statsData) && statsData.length >= 4
-      ? statsData.slice(0, 4)
-      : DEFAULT_HOME_STATS
-  ).map((s: any, idx: number) => {
-    const def = DEFAULT_HOME_STATS[idx];
-    const rawNum = String(s?.num || def.num).trim();
-    if (idx === 1) {
-      if (locale === "en") {
-        return {
-          num: "OWNED",
-          unit: "TRACTORS",
-          label: "Container Fleet",
-          sub: "20ft/40ft/45ft boxes, flatbeds & lowboys for direct Door-to-Door haulage",
-        };
-      }
-      if (locale === "zh") {
-        return {
-          num: "自营车队",
-          unit: "牵引重卡",
-          label: "集装箱牵引车队",
-          sub: "20/40/45尺柜车、重型平板与低平板直发，门到门准时交付",
-        };
-      }
-      return {
-        num: "CHÍNH CHỦ",
-        unit: "ĐẦU KÉO",
-        label: "Đầu Kéo Container",
-        sub: "Đáp ứng đủ vỏ 20ft/40ft/45ft, moóc sàn, moóc lùn giao thẳng Door-to-Door",
-      };
-    }
-    if (locale === "en") {
-      const enNum = idx === 2 ? "Co To" : idx === 3 ? "Transit" : rawNum;
-      return {
-        num: enNum,
-        unit: idx === 0 ? "GATES" : idx === 2 ? "BARGES" : "SEALED",
-        label: sanitizePdfText(def.labelEn || def.label),
-        sub: sanitizePdfText(def.subEn || def.sub),
-      };
-    }
-    if (locale === "zh") {
-      const zhNum = idx === 2 ? "姑苏海运" : idx === 3 ? "合规过境" : rawNum;
-      return {
-        num: zhNum,
-        unit: idx === 0 ? "口岸" : idx === 2 ? "驳船" : "封条",
-        label: sanitizePdfText(def.labelZh || def.label),
-        sub: sanitizePdfText(def.subZh || def.sub),
-      };
-    }
-    const num = idx === 2 && rawNum === "ĐỘI TÀU" ? "Cô Tô" : rawNum;
-    return {
-      num,
-      unit: sanitizePdfText(s?.unit || def.unit),
-      label: sanitizePdfText(s?.label || def.label),
-      sub: sanitizePdfText(s?.sub || def.sub),
-    };
-  });
-
-  const rawGates = Array.isArray(borderGatesData?.gates)
-    ? borderGatesData.gates
-    : [];
-  const borderGates: BrochureGate[] = BORDER_GATES.map((base, idx) => {
-    const dynamicGate = rawGates[idx];
-    if (locale === "vi") {
-      return {
-        code: base.code,
-        province: String(dynamicGate?.province || base.province.vi).trim(),
-        name: String(dynamicGate?.name || base.name.vi).trim(),
-        corridor: base.corridor.vi,
-        clearanceTime: base.clearanceTime.vi,
-        cargoFocus: sanitizePdfText(base.cargoFocus.vi),
-        summary: sanitizePdfText(dynamicGate?.desc || base.summary.vi),
-        highwayLink: base.highwayLink.vi,
-      };
-    }
-    return {
-      code: base.code,
-      province: tLoc(base.province, locale),
-      name: tLoc(base.name, locale),
-      corridor: tLoc(base.corridor, locale),
-      clearanceTime: tLoc(base.clearanceTime, locale),
-      cargoFocus: sanitizePdfText(tLoc(base.cargoFocus, locale)),
-      summary: sanitizePdfText(tLoc(base.summary, locale)),
-      highwayLink: tLoc(base.highwayLink, locale),
-    };
-  });
-
-  const localizedEcoNames: Record<BrochureLocale, string[]> = {
-    vi: ["CÔNG TY TNHH LOGISTICS GT", "KHỐI VẬN TẢI ĐƯỜNG BỘ GT", "VẬN TẢI CÔ TÔ"],
-    en: ["GT LOGISTICS CO., LTD", "GT ROAD FLEET DIVISION", "VAN TAI CO TO MARINE"],
-    zh: ["GT 物流有限责任公司", "GT 公路集装箱车队", "姑苏海运成员企业"],
-  };
-
-  const ecosystem: BrochureEcosystemUnit[] = ECOSYSTEM_UNITS.map((unit, idx) => {
-    const dyn = Array.isArray(aboutData?.ecosystem)
-      ? aboutData.ecosystem[idx]
-      : null;
-    const rawName =
-      locale === "vi"
-        ? sanitizePdfText(dyn?.unit || unit.name)
-        : localizedEcoNames[locale][idx] || unit.name;
-    const metric = idx === 1 ? "24/7" : unit.metric;
-    const metricLabel =
-      idx === 1
-        ? locale === "en"
-          ? "Owned container tractors"
-          : locale === "zh"
-          ? "全天候调度自有集装箱车队"
-          : "Đầu kéo container chính chủ"
-        : sanitizePdfText(tLoc(unit.metricLabel, locale));
-    return {
-      tag: sanitizePdfText(locale === "vi" ? dyn?.tag || unit.tag.vi : tLoc(unit.tag, locale)),
-      name: rawName,
-      role: sanitizePdfText(locale === "vi" ? dyn?.role || unit.role.vi : tLoc(unit.role, locale)),
-      desc: sanitizePdfText(locale === "vi" ? dyn?.desc || unit.desc.vi : tLoc(unit.desc, locale)),
-      metric,
-      metricLabel,
-    };
-  });
-
-  const services: BrochureService[] = SERVICES.map((svc, idx) => {
-    const dbMatch = dbServices.find((d) => d.slug === svc.slug);
-    const customFeatures = Array.isArray(servicesDetails?.[idx]?.features)
-      ? servicesDetails[idx]?.features
-      : null;
-    return {
-      indexLabel: `0${idx + 1}`,
-      slug: svc.slug,
-      shortTitle: sanitizePdfText(tLoc(svc.shortTitle, locale)),
-      title: sanitizePdfText(locale === "vi" ? dbMatch?.title || svc.title.vi : tLoc(svc.title, locale)),
-      shortDesc: sanitizePdfText(
-        locale === "vi" ? dbMatch?.shortDesc || svc.shortDesc.vi : tLoc(svc.shortDesc, locale)
-      ),
-      lead: sanitizePdfText(tLoc(svc.lead, locale)),
-      capabilities: svc.capabilities.map((cap, cIdx) => ({
-        title: sanitizePdfText(
-          locale === "vi"
-            ? customFeatures?.[cIdx]?.title || cap.title.vi
-            : tLoc(cap.title, locale)
-        ),
-        desc: sanitizePdfText(
-          locale === "vi"
-            ? customFeatures?.[cIdx]?.desc || cap.desc.vi
-            : tLoc(cap.desc, locale)
-        ),
-      })),
-      highlights: svc.highlights.map((h) => sanitizePdfText(tLoc(h, locale))),
-      image: svc.image,
-      imageCaption: sanitizePdfText(tLoc(svc.imageCaption, locale)),
-    };
-  });
-
-  const whyUsItems: Array<{ title: string; desc: string }> =
-    locale === "vi"
-      ? (Array.isArray(whyUsData?.items) && whyUsData.items.length >= 4
-          ? whyUsData.items.slice(0, 4)
-          : DEFAULT_HOME_WHY_US.items
-        ).map((it: any) => ({
-          title: sanitizePdfText(it.title || ""),
-          desc: sanitizePdfText(it.desc || ""),
-        }))
-      : DEFAULT_HOME_WHY_US.items.slice(0, 4).map((it) => ({
-          title: sanitizePdfText(locale === "en" ? it.titleEn : it.titleZh),
-          desc: sanitizePdfText(locale === "en" ? it.descEn : it.descZh),
-        }));
-
-  const p1 = sanitizePdfText(
-    locale === "en"
-      ? aboutData?.paragraphs?.[0]?.en || DEFAULT_ABOUT_CONTENT.paragraphs[0].en
-      : locale === "zh"
-      ? aboutData?.paragraphs?.[0]?.zh || DEFAULT_ABOUT_CONTENT.paragraphs[0].zh
-      : aboutData?.p1 || aboutData?.paragraphs?.[0]?.vi || DEFAULT_ABOUT_CONTENT.paragraphs[0].vi
-  );
-  const p2 = sanitizePdfText(
-    locale === "en"
-      ? aboutData?.paragraphs?.[1]?.en || DEFAULT_ABOUT_CONTENT.paragraphs[1].en
-      : locale === "zh"
-      ? aboutData?.paragraphs?.[1]?.zh || DEFAULT_ABOUT_CONTENT.paragraphs[1].zh
-      : aboutData?.p2 || aboutData?.paragraphs?.[1]?.vi || DEFAULT_ABOUT_CONTENT.paragraphs[1].vi
-  );
-
-  const openLetterParagraphs =
-    locale === "en"
-      ? [
-          p1,
-          p2,
-          "With our integrated ecosystem uniting GT Logistics (parent customs hub), GT Road Fleet Division (owned container tractors), and Van Tai Co To (marine vessels & deck barges), we control every link from HS classification and C/O Form E auditing to VNACCS filing, Door-to-Door trucking, and Co To island barge deliveries.",
-          "Our steadfast commitment is 100% official customs compliance, same-day vehicle release, transparent VAT invoicing, and 24/7 field readiness across Mong Cai, Huu Nghi, Tan Thanh, Chi Ma, and Hai Phong Port. We look forward to partnering in your sustainable growth!",
-        ]
-      : locale === "zh"
-      ? [
-          p1,
-          p2,
-          "依托 GT 物流母公司（关务与总运营中心）、GT 公路集装箱车队（自营现代牵引车队）与姑苏海运（海岛货轮及驳船）三大板块协同闭环，我们全面掌控从 HS 归类筹划、Form E 原产地证审核、VNACCS 报关到门到门陆运及姑苏海岛交付的每一项环节。",
-          "GT 物流始终坚守 100% 正贸合规通关、当天查验放行、价格体系透明以及全天候驻守芒街、友谊关、新清、峙马与海防港区的服务承诺，期待成为贵司值得信赖的长期跨境供应链合作伙伴！",
-        ]
-      : [
-          p1,
-          p2,
-          "Với hệ sinh thái khép kín gồm Công ty mẹ Logistics GT, Khối Vận Tải Đường Bộ GT (đội xe đầu kéo container chính chủ) và đơn vị hàng hải Vận Tải Cô Tô (đội tàu biển & sà lan chuyên tuyến đảo), chúng tôi kiểm soát trọn vẹn từ khâu tư vấn HS Code, xin cấp C/O Form E, thông quan VNACCS tới giao nhận Door-to-Door và vận chuyển ra quần đảo Cô Tô.",
-          "Cam kết nhất quán của GT Logistics là 100% nghiệp vụ chính ngạch, giải phóng phương tiện ngay trong ngày, minh bạch chi phí và trực chiến 24/7 tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma cùng Cụm cảng Hải Phòng. Rất hân hạnh được trở thành đối tác tin cậy đồng hành cùng sự phát triển bền vững của Quý doanh nghiệp!",
-        ];
-
-  const rawPartners =
-    Array.isArray(aboutData?.partners) && aboutData.partners.some((pt: any) => pt?.logo)
-      ? aboutData.partners
-      : DEFAULT_ABOUT_CONTENT.partners;
-
-  const partners: BrochurePartner[] = rawPartners.slice(0, 24).map((pt: any, idx: number) => {
-    const defPt = DEFAULT_ABOUT_CONTENT.partners[idx];
-    const fallbackLogo = defPt?.logo || "/images/partners/neo-neon.png";
-    const logoPath = pt?.logo || fallbackLogo;
-    return {
-      name: String(pt?.name || defPt?.name || "").trim(),
-      category: String(pt?.category || defPt?.category || "").trim(),
-      logo: resolveAssetDataUri(logoPath, fallbackLogo),
-    };
-  });
-
-  const pillars =
-    locale === "en"
-      ? [
-          {
-            title: "4 Border Gates & Island Reach",
-            bullets: [
-              "Mong Cai Gate (Bac Luan 2 & Ka Long) linked straight to Dongxing and Van Don Expressway.",
-              "Huu Nghi Gate (Lang Son): industrial machinery, high-tech electronics & ASEAN bonded transit.",
-              "Tan Thanh & Chi Ma Gates: green-lane agricultural quarantine & garment fabric compliance.",
-              "Dedicated cargo vessels & barges from Van Don / Cam Pha to every Co To island pier.",
-            ],
-          },
-          {
-            title: "Owned Truck Fleet & Marine Barges",
-            bullets: [
-              "Directly owned container tractors (20ft/40ft/45ft), flatbeds, lowboys & high-side rigs.",
-              "Direct Door-to-Door gate-to-factory delivery with zero intermediate transshipment.",
-              "Co To vessels & barges hauling sand, stone, cement, steel rebar & heavy earthmovers.",
-              "24/7 live GPS telemetry paired with 100% comprehensive cargo liability coverage.",
-            ],
-          },
-          {
-            title: "Official Customs & Complex Cargo",
-            bullets: [
-              "100% legal Vietnam–China trade compliance with verified VAT invoicing & C/O Form E.",
-              "Out-of-gauge project machinery & electronically sealed cross-border transit cargo.",
-              "Precursor chemical permits, MSDS audits & National Single Window regulatory filings.",
-              "Expedited Formaldehyde & aromatic amine lab testing for hundreds of textile containers.",
-            ],
-          },
-        ]
-      : locale === "zh"
-      ? [
-          {
-            title: "四大战略口岸与海岛全覆盖",
-            bullets: [
-              "芒街国际口岸（北仑二桥及卡隆）直连东兴与云屯高速动脉。",
-              "友谊关国际口岸（谅山）：工业生产线、电子器件及东盟保税过境专线。",
-              "新清与峙马口岸：生鲜果蔬绿色检疫通道及服装面料快速查验通关。",
-              "云屯/锦普陆港直达姑苏大岛、小岛、清麟岛的全航线自航驳船。",
-            ],
-          },
-          {
-            title: "自营集卡车队与姑苏海运运力",
-            bullets: [
-              "直营 20/40/45 尺集装箱牵引车及平板、低平板、高栏等全套半挂特种车。",
-              "口岸查验放行后门到门直抵客户厂区仓库，彻底消除二次倒箱损耗。",
-              "姑苏货轮与工程驳船稳健承运砂石、水泥、钢材及挖掘机等重型机械。",
-              "全车船 24/7 实时 GPS 轨迹监控，全额投保货物运输责任险。",
-            ],
-          },
-          {
-            title: "正贸清关与疑难特种货专精",
-            bullets: [
-              "严格遵循中越正贸法规，足额开具增值税发票并高效审理 Form E 优惠原产地证。",
-              "实战精通超限大件工程机械（OOG）及海关电子封条监管跨境转关运输。",
-              "专业代办前体化学品审批、MSDS 合规审核与国家单一窗口申报流程。",
-              "高效跟进服装面料甲醛与芳香胺快检出证，月均放行数百个纺织货柜。",
-            ],
-          },
-        ]
-      : [
-          {
-            title: sanitizePdfText(aboutData?.scope?.heading || "Phạm vi phủ sóng 4 Cửa khẩu & Biển đảo"),
-            bullets: extractBullets(aboutData?.scope, [
-              "Cửa khẩu Quốc tế Móng Cái (Bắc Luân 2 & Ka Long) nối thẳng Đông Hưng & cao tốc Vân Đồn.",
-              "Cửa khẩu Quốc tế Hữu Nghị (Lạng Sơn): máy móc công nghiệp, điện tử & quá cảnh ASEAN.",
-              "Cửa khẩu Tân Thanh & Chi Ma: luồng xanh kiểm dịch nông sản & kiểm định vải dệt may.",
-              "Chuyên tuyến tàu biển & sà lan từ Vân Đồn / Cẩm Phả ra toàn bộ quần đảo Cô Tô.",
-            ]).map(sanitizePdfText),
-          },
-          {
-            title: sanitizePdfText(aboutData?.fleetScale?.heading || "Quy mô Đội Xe Đầu Kéo & Tàu Sà Lan"),
-            bullets: extractBullets(aboutData?.fleetScale, [
-              "Trực tiếp sở hữu đội xe đầu kéo container 20ft, 40ft, 45ft, moóc sàn, moóc lùn và moóc rào.",
-              "Kéo thẳng Door-to-Door từ bãi cửa khẩu về kho nhà máy, không qua sang tải trung gian.",
-              "Đội tàu & sà lan Cô Tô chở cát đá, xi măng, sắt thép và máy xúc công trình.",
-              "Giám sát hành trình GPS 24/7 kết hợp bảo hiểm trách nhiệm hàng hóa 100%.",
-            ]).map(sanitizePdfText),
-          },
-          {
-            title: sanitizePdfText(aboutData?.customsCapability?.heading || "Thông quan chính ngạch & Hàng đặc thù"),
-            bullets: extractBullets(aboutData?.customsCapability, [
-              "100% chính ngạch theo pháp luật Việt – Trung, xuất hóa đơn GTGT và C/O Form E chuẩn xác.",
-              "Xử lý hàng quá khổ quá tải (OOG), hàng quá cảnh kẹp chì điện tử xuyên biên giới.",
-              "Tư vấn giấy phép tiền chất, kiểm tra MSDS và khai báo hóa chất trên Cổng một cửa.",
-              "Kiểm định nhanh Formaldehyt & amin thơm cho hàng trăm container vải may mặc mỗi tháng.",
-            ]).map(sanitizePdfText),
-          },
-        ];
+  const a = p.assets;
+  const logoSource =
+    a.logoTransparent && a.logoTransparent !== "/images/gt_logo.png"
+      ? a.logoTransparent
+      : g.logoUrl && g.logoUrl !== "/images/gt_logo.webp"
+      ? g.logoUrl
+      : "/images/gt_logo.png";
 
   const assets: BrochureAssets = {
-    logoTransparent: resolveAssetDataUri("/images/gt_logo.png"),
-    logoWhiteBg: resolveAssetDataUri("/images/gt_logo_white_bg.png"),
-    coverFleet: resolveAssetDataUri("/images/about/fleet_scale_wide.webp"),
-    tocOfficeWide: resolveAssetDataUri("/images/vietphuc/hero_office_panoramic.jpg"),
-    openLetterPort: resolveAssetDataUri("/images/hero/hero-port-poster.webp"),
-    brandWallClose: resolveAssetDataUri("/images/vietphuc/hero_fleet_6k3a8950.jpg"),
-    officeWorkstations: resolveAssetDataUri("/images/vietphuc/office_workstations_wide.jpg"),
-    receptionLobby: resolveAssetDataUri("/images/vietphuc/reception_lobby_wide.jpg"),
-    teamDetermination: resolveAssetDataUri("/images/about/team_determination.webp"),
-    officePerspective: resolveAssetDataUri("/images/vietphuc/office_perspective.jpg"),
-    directorLeadership: resolveAssetDataUri("/images/vietphuc/director_leadership.jpg"),
-    officeMainFloor: resolveAssetDataUri("/images/vietphuc/office_main_floor.jpg"),
-    documentReview: resolveAssetDataUri("/images/vietphuc/customs_document_review.jpg"),
-    fleetHorizontal: resolveAssetDataUri("/images/about/fleet_horizontal.jpg"),
-    boardroomConference: resolveAssetDataUri("/images/vietphuc/boardroom_conference.jpg"),
-    fleetScaleWide: resolveAssetDataUri("/images/about/fleet_scale_wide.webp"),
-    ferryVehicles: resolveAssetDataUri("/images/about/coto_island_freight.webp"),
-    cotoBargeCement: resolveAssetDataUri("/images/about/coto_sea_barge.webp"),
-    cotoBargeDeck: resolveAssetDataUri("/images/about/coto_island_freight.webp"),
-    specialistCustoms: resolveAssetDataUri("/images/vietphuc/specialist_operations.jpg"),
-    fleetShowcaseWide: resolveAssetDataUri("/images/about/fleet_showcase_wide.jpg"),
-    fleetVertical: resolveAssetDataUri("/images/about/fleet_vertical.jpg"),
-    cictSupervision: resolveAssetDataUri("/images/services/oog-1.jpg"),
-    cotoSeaBarge: resolveAssetDataUri("/images/about/coto_sea_barge.webp"),
-    cotoIslandFreight: resolveAssetDataUri("/images/about/coto_island_freight.webp"),
-    customs1: resolveAssetDataUri("/images/services/customs-1.jpg"),
-    customs2: resolveAssetDataUri("/images/services/customs-2.jpg"),
-    customs3: resolveAssetDataUri("/images/services/customs-3.jpg"),
-    oog1: resolveAssetDataUri("/images/services/oog-1.jpg"),
-    oog2: resolveAssetDataUri("/images/services/oog-2.jpg"),
-    oog3: resolveAssetDataUri("/images/services/oog-3.jpg"),
-    oog4: resolveAssetDataUri("/images/services/oog-4.jpg"),
-    oog5: resolveAssetDataUri("/images/services/oog-5.jpg"),
-    dkkdPage1: resolveAssetDataUri("/images/profile/dkkd-page1.jpg"),
-    dkkdPage2: resolveAssetDataUri("/images/profile/dkkd-page2.jpg"),
+    logoTransparent: resolveAssetDataUri(logoSource, "/images/gt_logo.png"),
+    logoWhiteBg: resolveAssetDataUri(a.logoWhiteBg, "/images/gt_logo_white_bg.png"),
+    coverFleet: resolveAssetDataUri(a.coverFleet, "/images/about/fleet_scale_wide.webp"),
+    tocOfficeWide: resolveAssetDataUri(a.tocOfficeWide, "/images/vietphuc/hero_office_panoramic.jpg"),
+    openLetterPort: resolveAssetDataUri(a.openLetterPort, "/images/hero/hero-port-poster.webp"),
+    brandWallClose: resolveAssetDataUri(a.brandWallClose, "/images/vietphuc/hero_fleet_6k3a8950.jpg"),
+    officeWorkstations: resolveAssetDataUri(a.officeWorkstations, "/images/vietphuc/office_workstations_wide.jpg"),
+    teamDetermination: resolveAssetDataUri(a.teamDetermination, "/images/about/team_determination.webp"),
+    officePerspective: resolveAssetDataUri(a.officePerspective, "/images/vietphuc/office_perspective.jpg"),
+    directorLeadership: resolveAssetDataUri(a.directorLeadership, "/images/vietphuc/director_leadership.jpg"),
+    officeMainFloor: resolveAssetDataUri(a.officeMainFloor, "/images/vietphuc/office_main_floor.jpg"),
+    documentReview: resolveAssetDataUri(a.documentReview, "/images/vietphuc/customs_document_review.jpg"),
+    fleetHorizontal: resolveAssetDataUri(a.fleetHorizontal, "/images/about/fleet_horizontal.jpg"),
+    boardroomConference: resolveAssetDataUri(a.boardroomConference, "/images/vietphuc/boardroom_conference.jpg"),
+    missionMedallion: resolveAssetDataUri(a.missionMedallion, "/images/vietphuc/office_workstations_wide.jpg"),
+    whyBottomPanorama: resolveAssetDataUri(a.whyBottomPanorama, "/images/about/fleet_horizontal.jpg"),
+    qmCenterLogo: resolveAssetDataUri(a.qmCenterLogo, "/images/gt_logo_white_bg.png"),
+    qmBottomBg: resolveAssetDataUri(a.qmBottomBg, "/images/vietphuc/boardroom_conference.jpg"),
+    eqWatermark: resolveAssetDataUri(a.eqWatermark, "/images/about/fleet_scale_wide.webp"),
+    fleetScaleWide: resolveAssetDataUri(a.fleetScaleWide, "/images/about/fleet_scale_wide.webp"),
+    fleetShowcaseWide: resolveAssetDataUri(a.fleetShowcaseWide, "/images/about/fleet_showcase_wide.jpg"),
+    fleetVertical: resolveAssetDataUri(a.fleetVertical, "/images/about/fleet_vertical.jpg"),
+    fleetVerticalSvc2: resolveAssetDataUri(a.fleetVerticalSvc2, "/images/about/fleet_vertical.jpg"),
+    cotoSeaBarge: resolveAssetDataUri(a.cotoSeaBarge, "/images/about/coto_sea_barge.webp"),
+    cotoIslandFreight: resolveAssetDataUri(a.cotoIslandFreight, "/images/about/coto_island_freight.webp"),
+    cotoBargeCement: resolveAssetDataUri(a.cotoBargeCement, "/images/about/coto_sea_barge.webp"),
+    customs1: resolveAssetDataUri(a.customs1, "/images/services/customs-1.jpg"),
+    customs2: resolveAssetDataUri(a.customs2, "/images/services/customs-2.jpg"),
+    customs3: resolveAssetDataUri(a.customs3, "/images/services/customs-3.jpg"),
+    oog1: resolveAssetDataUri(a.oog1, "/images/services/oog-1.jpg"),
+    oog2: resolveAssetDataUri(a.oog2, "/images/services/oog-2.jpg"),
+    oog3: resolveAssetDataUri(a.oog3, "/images/services/oog-3.jpg"),
+    oog4: resolveAssetDataUri(a.oog4, "/images/services/oog-4.jpg"),
+    oog5: resolveAssetDataUri(a.oog5, "/images/services/oog-5.jpg"),
+    dkkdPage1: resolveAssetDataUri(a.dkkdPage1, "/images/profile/dkkd-page1.jpg"),
+    dkkdPage2: resolveAssetDataUri(a.dkkdPage2, "/images/profile/dkkd-page2.jpg"),
+    partnersBanner: resolveAssetDataUri(a.partnersBanner, "/images/about/team_determination.webp"),
+    backCoverFleet: resolveAssetDataUri(a.backCoverFleet, "/images/about/fleet_scale_wide.webp"),
     qrSvg,
-  };
-
-  const localizedCities: Record<BrochureLocale, string[]> = {
-    vi: OFFICE_STATIONS.map((s) => s.city),
-    en: ["Mong Cai", "Lang Son & Gates", "Hai Phong", "Co To Island"],
-    zh: ["芒街总部", "谅山四大口岸", "海防港口", "姑苏群岛"],
   };
 
   return {
@@ -771,7 +529,7 @@ export async function loadBrochureData(options?: {
     companyName,
     shortName,
     tagline,
-    taglineEn: COMPANY_INFO.slogan.en,
+    taglineEn: g.taglineEn,
     taxCode,
     legalRep,
     hotline,
@@ -779,112 +537,255 @@ export async function loadBrochureData(options?: {
     websiteUrl,
     websiteDisplay,
     websiteShort,
-    workingHours: sanitizeWorkingHours(locale),
+    workingHours,
     headquarters,
     branchLangSon,
     branchHaiPhong,
     branchCoTo,
-    heroSubHeadline: sanitizePdfText(
-      locale === "en"
-        ? heroData?.subHeadlineEn || DEFAULT_HOME_HERO.subHeadlineEn
-        : locale === "zh"
-        ? heroData?.subHeadlineZh || DEFAULT_HOME_HERO.subHeadlineZh
-        : heroData?.subHeadline || DEFAULT_HOME_HERO.subHeadline
-    ),
-    openLetterParagraphs,
-    visionTitle:
-      locale === "en"
-        ? "STRATEGIC VISION"
-        : locale === "zh"
-        ? "战略愿景规划"
-        : aboutData?.visionTitle || "TẦM NHÌN CHIẾN LƯỢC",
-    visionText: sanitizePdfText(
-      locale === "en"
-        ? "To become Northern Vietnam's premier multimodal logistics enterprise, seamlessly bridging cross-border Vietnam–China trucking with Co To island marine freight."
-        : locale === "zh"
-        ? "立志成为越南北部领先的多式联运综合供应链企业，完美衔接中越跨境陆运干线与北部湾海岛船运服务。"
-        : aboutData?.visionMission?.vision ||
-            aboutData?.visionText ||
-            DEFAULT_ABOUT_CONTENT.visionText
-    ),
-    missionTitle:
-      locale === "en"
-        ? "CORE MISSION"
-        : locale === "zh"
-        ? "企业核心使命"
-        : aboutData?.missionTitle || "SỨ MỆNH PHỤNG SỰ",
-    missionText: sanitizePdfText(
-      locale === "en"
-        ? "To simplify complex customs rules and deliver dependable specialized cargo and island barge solutions that lower freight costs and drive partner growth."
-        : locale === "zh"
-        ? "化繁为简打通各类海关申报难点，凭借强韧的陆海运力护航特种货物与海岛建设工程，助推合作客户降本增效。"
-        : aboutData?.visionMission?.mission ||
-            aboutData?.missionText ||
-            DEFAULT_ABOUT_CONTENT.missionText
-    ),
-    stats,
-    whyUsTitle: sanitizePdfText(
-      locale === "en"
-        ? DEFAULT_HOME_WHY_US.titleEn
-        : locale === "zh"
-        ? DEFAULT_HOME_WHY_US.titleZh
-        : whyUsData?.heading || whyUsData?.title || DEFAULT_HOME_WHY_US.title
-    ),
-    whyUsDescription: sanitizePdfText(
-      locale === "en"
-        ? DEFAULT_HOME_WHY_US.descriptionEn
-        : locale === "zh"
-        ? DEFAULT_HOME_WHY_US.descriptionZh
-        : whyUsData?.description || DEFAULT_HOME_WHY_US.description
-    ),
-    whyUsItems,
-    ecosystemHeading: sanitizePdfText(
-      locale === "en"
-        ? "GT Closed-Loop Logistics Ecosystem"
-        : locale === "zh"
-        ? "GT 一体化闭合跨境物流生态链"
-        : aboutData?.ecosystemHeading || DEFAULT_ABOUT_CONTENT.ecosystemHeading
-    ),
-    ecosystemDesc: sanitizePdfText(
-      locale === "en"
-        ? "Close coordination across three core units delivers end-to-end control from northern land borders to offshore islands."
-        : locale === "zh"
-        ? "三大核心专业板块紧密联动形成合力，实现从北部陆路口岸到偏远海岛全链条自主可控。"
-        : aboutData?.ecosystemDesc || DEFAULT_ABOUT_CONTENT.ecosystemDesc
-    ),
-    ecosystem,
-    officeStations: OFFICE_STATIONS.map((station, idx) => ({
-      id: station.id,
-      city: localizedCities[locale][idx] || station.city,
-      role: tLoc(station.role, locale),
-      address:
-        locale === "vi" && idx === 0
-          ? contactData?.offices?.[0]?.address || headquarters
-          : locale === "vi" && idx === 1
-          ? contactData?.offices?.[1]?.address || branchLangSon
-          : locale === "vi" && idx === 2
-          ? contactData?.offices?.[2]?.address || branchHaiPhong
-          : locale === "vi" && idx === 3
-          ? contactData?.offices?.[3]?.address || branchCoTo
-          : tLoc(station.address, locale),
-      note: tLoc(station.note, locale),
+
+    runningHeaderBrand: tLoc(p.runningHeaderBrand, locale),
+    runningHeaderTitle: tLoc(p.runningHeaderTitle, locale),
+    coverYearPrefix: tLoc(p.coverYearPrefix, locale),
+    coverH1Solid: tLoc(p.coverH1Solid, locale),
+    coverH1Stroke: tLoc(p.coverH1Stroke, locale),
+    coverMetaRight: tLoc(p.coverMetaRight, locale),
+
+    tocTitle: tLoc(p.tocTitle, locale),
+    tocSub: tLoc(p.tocSub, locale),
+    tocHeroCaption: tLoc(p.tocHeroCaption, locale),
+    tocEntries: p.tocEntries.map((it) => ({
+      label: tLoc(it.label, locale),
+      sub: tLoc(it.sub, locale),
+      page: it.page,
     })),
-    borderGatesHeading:
-      locale === "en"
-        ? DEFAULT_BORDER_GATES.headingEn
-        : locale === "zh"
-        ? DEFAULT_BORDER_GATES.headingZh
-        : borderGatesData?.heading || DEFAULT_BORDER_GATES.heading,
-    borderGatesDesc:
-      locale === "en"
-        ? DEFAULT_BORDER_GATES.descriptionEn
-        : locale === "zh"
-        ? DEFAULT_BORDER_GATES.descriptionZh
-        : borderGatesData?.description || DEFAULT_BORDER_GATES.description,
-    borderGates,
-    services,
-    partners,
-    pillars,
+
+    openLetterTitle: tLoc(p.openLetterTitle, locale),
+    openLetterSub: tLoc(p.openLetterSub, locale),
+    openLetterSalutation: tLoc(p.openLetterSalutation, locale),
+    openLetterGreeting: tLoc(p.openLetterGreeting, locale),
+    openLetterParagraphs: p.openLetterParagraphs.map((para) => tLoc(para, locale)),
+    openLetterHighlightTail: tLoc(p.openLetterHighlightTail, locale),
+    openLetterClosing: tLoc(p.openLetterClosing, locale),
+    openLetterSignOff: tLoc(p.openLetterSignOff, locale),
+    openLetterRole: tLoc(p.openLetterRole, locale),
+
+    companyInfoTitle: tLoc(p.companyInfoTitle, locale),
+    companyFields: {
+      nameTitle: tLoc(p.companyFields.nameTitle, locale),
+      tradeNameLabel: tLoc(p.companyFields.tradeNameLabel, locale),
+      taxLabel: tLoc(p.companyFields.taxLabel, locale),
+      hqTitle: tLoc(p.companyFields.hqTitle, locale),
+      hqLabel: tLoc(p.companyFields.hqLabel, locale),
+      gatesLabel: tLoc(p.companyFields.gatesLabel, locale),
+      hotlineTitle: tLoc(p.companyFields.hotlineTitle, locale),
+      dispatchLabel: tLoc(p.companyFields.dispatchLabel, locale),
+      portalTitle: tLoc(p.companyFields.portalTitle, locale),
+      portsTitle: tLoc(p.companyFields.portsTitle, locale),
+      haiPhongLabel: tLoc(p.companyFields.haiPhongLabel, locale),
+      coToLabel: tLoc(p.companyFields.coToLabel, locale),
+      repTitle: tLoc(p.companyFields.repTitle, locale),
+      directorLabel: tLoc(p.companyFields.directorLabel, locale),
+      ecosystemLabel: tLoc(p.companyFields.ecosystemLabel, locale),
+      ecosystemValue: tLoc(p.companyFields.ecosystemValue, locale),
+    },
+    legalBadgeEyebrow: tLoc(p.legalBadgeEyebrow, locale),
+    legalBadgeNote: tLoc(p.legalBadgeNote, locale),
+
+    dkkdTitle: tLoc(p.dkkdTitle, locale),
+    dkkdSubPrefix: tLoc(p.dkkdSubPrefix, locale),
+
+    ecosystemHeading: tLoc(p.ecoTitle, locale),
+    ecosystemDesc: tLoc(p.ecoDesc, locale),
+    ecosystem: p.ecosystem.map((u) => ({
+      tag: tLoc(u.tag, locale),
+      name: tLoc(u.name, locale),
+      role: tLoc(u.role, locale),
+      desc: tLoc(u.desc, locale),
+      metric: u.metric,
+      metricLabel: tLoc(u.metricLabel, locale),
+    })),
+    ecoHubCapsule: tLoc(p.ecoHubCapsule, locale),
+    ecoLowerRibbon: tLoc(p.ecoLowerRibbon, locale),
+    ecoQuoteSub: tLoc(p.ecoQuoteSub, locale),
+
+    stats: p.stats.map((s) => ({
+      num: tLoc(s.num, locale),
+      unit: tLoc(s.unit, locale),
+      label: tLoc(s.label, locale),
+      sub: tLoc(s.sub, locale),
+    })),
+    pillarsTitle: tLoc(p.pillarsTitle, locale),
+    pillarsSubtitle: tLoc(p.pillarsSubtitle, locale),
+    pillarsBadge: tLoc(p.pillarsBadge, locale),
+    pillars: p.pillars.map((pl) => ({
+      title: tLoc(pl.title, locale),
+      bullets: pl.bullets.map((b) => tLoc(b, locale)),
+    })),
+
+    vmHeadingLead: tLoc(p.vmHeadingLead, locale),
+    vmHeadingAccent: tLoc(p.vmHeadingAccent, locale),
+    visionTitle: tLoc(p.visionTitle, locale),
+    visionText: tLoc(p.visionText, locale),
+    missionTitle: tLoc(p.missionTitle, locale),
+    missionText: tLoc(p.missionText, locale),
+    vmStrategyTitle: tLoc(p.vmStrategyTitle, locale),
+    vmStrategies: p.vmStrategies.map((st) => ({
+      title: tLoc(st.title, locale),
+      desc: tLoc(st.desc, locale),
+    })),
+
+    coreValuesTitle: tLoc(p.coreValuesTitle, locale),
+    coreValues: p.coreValues.map((cv) => ({
+      icon: cv.icon,
+      title: tLoc(cv.title, locale),
+      desc: tLoc(cv.desc, locale),
+    })),
+
+    whyUsTitle: tLoc(p.whyUsHeading, locale),
+    whyUsDescription: tLoc(p.whyUsDescription, locale),
+    whyUsMatrixItems: p.whyMatrixItems.map((wm) => ({
+      icon: wm.icon,
+      title: tLoc(wm.title, locale),
+      desc: tLoc(wm.desc, locale),
+    })),
+
+    qmHeading: tLoc(p.qmHeading, locale),
+    qmSteps: p.qmSteps.map((st) => ({
+      num: st.num,
+      title: tLoc(st.title, locale),
+      desc: tLoc(st.desc, locale),
+    })),
+    qmQuotePrimary: tLoc(p.qmQuotePrimary, locale),
+    qmQuoteSecondary: tLoc(p.qmQuoteSecondary, locale),
+
+    orgHeading: tLoc(p.orgHeading, locale),
+    orgDirectorTitle: tLoc(p.orgDirectorTitle, locale),
+    orgDirectorSubTail: tLoc(p.orgDirectorSubTail, locale),
+    orgDepts: p.orgDepts.map((dp) => ({
+      name: tLoc(dp.name, locale),
+      sub1: tLoc(dp.sub1, locale),
+      sub2: tLoc(dp.sub2, locale),
+    })),
+    orgStats: p.orgStats.map((os) => ({
+      num: os.num,
+      desc: tLoc(os.desc, locale),
+    })),
+    orgBannerTitle: tLoc(p.orgBannerTitle, locale),
+    orgBannerBullets: p.orgBannerBullets.map((b) => tLoc(b, locale)),
+    orgBannerClosing: tLoc(p.orgBannerClosing, locale),
+
+    eqTitle: tLoc(p.eqTitle, locale),
+    eqDesc: tLoc(p.eqDesc, locale),
+    eqRings: p.eqRings.map((r) => ({
+      icon: r.icon,
+      label: tLoc(r.label, locale),
+    })),
+    eqGallery: p.eqGallery.map((gItem) => ({
+      image: resolveAssetDataUri(gItem.image, "/images/about/fleet_horizontal.jpg"),
+      caption: tLoc(gItem.caption, locale),
+    })),
+
+    svc1Eyebrow: tLoc(p.svc1Eyebrow, locale),
+    svc1Heading: tLoc(p.svc1Heading, locale),
+    svc1GatesTitle: tLoc(p.svc1GatesTitle, locale),
+    svc1GatesRegion: tLoc(p.svc1GatesRegion, locale),
+    borderGates: p.borderGates.map((gt) => ({
+      code: gt.code,
+      province: tLoc(gt.province, locale),
+      name: tLoc(gt.name, locale),
+      corridor: tLoc(gt.corridor, locale),
+      clearanceTime: tLoc(gt.clearanceTime, locale),
+      cargoFocus: tLoc(gt.cargoFocus, locale),
+      summary: tLoc(gt.summary, locale),
+      highwayLink: tLoc(gt.highwayLink, locale),
+    })),
+
+    svc2Eyebrow: tLoc(p.svc2Eyebrow, locale),
+    svc2Heading: tLoc(p.svc2Heading, locale),
+    svc2Specs: p.svc2Specs.map((sp) => ({
+      val: tLoc(sp.val, locale),
+      lbl: tLoc(sp.lbl, locale),
+    })),
+    svc2FooterRoute: tLoc(p.svc2FooterRoute, locale),
+    svc2FooterWorkshop: tLoc(p.svc2FooterWorkshop, locale),
+
+    svc3Eyebrow: tLoc(p.svc3Eyebrow, locale),
+    svc3Heading: tLoc(p.svc3Heading, locale),
+    svc3Photo1Caption: tLoc(p.svc3Photo1Caption, locale),
+    svc3Photo2Caption: tLoc(p.svc3Photo2Caption, locale),
+
+    svc4Tag: tLoc(p.svc4Tag, locale),
+    svc4Eyebrow: tLoc(p.svc4Eyebrow, locale),
+    svc4Heading: tLoc(p.svc4Heading, locale),
+    svc4MidRibbon: tLoc(p.svc4MidRibbon, locale),
+
+    services: p.services.map((svc, idx) => ({
+      indexLabel: `0${idx + 1}`,
+      slug: svc.slug,
+      shortTitle: tLoc(svc.shortTitle, locale),
+      title: tLoc(svc.title, locale),
+      shortDesc: tLoc(svc.shortDesc, locale),
+      lead: tLoc(svc.lead, locale),
+      capabilities: svc.capabilities.map((cap) => ({
+        title: tLoc(cap.title, locale),
+        desc: tLoc(cap.desc, locale),
+      })),
+      highlights: svc.highlights.map((h) => tLoc(h, locale)),
+      image: svc.cardImage || svc.image,
+      imageCaption: tLoc(svc.imageCaption, locale),
+    })),
+
+    partnersTitle: tLoc(p.partnersTitle, locale),
+    partners: p.partners.map((pt) => {
+      const fallbackLogo = "/images/partners/neo-neon.png";
+      return {
+        name: String(pt.name || "").trim(),
+        category: String(pt.category || "").trim(),
+        logo: resolveAssetDataUri(pt.logo || fallbackLogo, fallbackLogo),
+      };
+    }),
+    thanksHeading: tLoc(p.thanksHeading, locale),
+    thanksPara1Suffix: tLoc(p.thanksPara1Suffix, locale),
+    thanksPara2: tLoc(p.thanksPara2, locale),
+    thanksHotlineTitle: tLoc(p.thanksHotlineTitle, locale),
+
+    backCoverTitleLight: tLoc(p.backCoverTitleLight, locale),
+    backCoverTitleBold: tLoc(p.backCoverTitleBold, locale),
+    backLabels: {
+      hq: tLoc(p.backLabels.hq, locale),
+      gates: tLoc(p.backLabels.gates, locale),
+      hotline: tLoc(p.backLabels.hotline, locale),
+      tax: tLoc(p.backLabels.tax, locale),
+      email: tLoc(p.backLabels.email, locale),
+      website: tLoc(p.backLabels.website, locale),
+    },
+
+    officeStations: stations.map((st) => ({
+      id: st.id,
+      city: tLoc(st.city, locale),
+      role: tLoc(st.role, locale),
+      address: tLoc(st.address, locale),
+      note: tLoc(st.note, locale),
+    })),
+
+    customPages: p.customPages.map((cp, idx) => ({
+      id: cp.id,
+      pageNumber: 19 + idx,
+      pageTitle: tLoc(cp.pageTitle, locale),
+      subtitle: tLoc(cp.subtitle, locale),
+      layout: cp.layout,
+      summary: tLoc(cp.summary, locale),
+      steps: cp.steps.map((s) => ({
+        num: s.num,
+        title: tLoc(s.title, locale),
+        desc: tLoc(s.desc, locale),
+      })),
+      images: cp.images.map((im) => ({
+        src: resolveAssetDataUri(im.src, "/images/about/fleet_horizontal.jpg"),
+        caption: tLoc(im.caption, locale),
+      })),
+    })),
+
     generatedYear: String(new Date().getFullYear()),
     assets,
   };

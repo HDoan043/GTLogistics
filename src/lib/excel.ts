@@ -6,9 +6,13 @@
  */
 export function sanitizeExcelField(text: unknown): string {
   if (text === null || text === undefined) return "-";
-  const str = String(text).trim();
+  // Strip leading zero-width / control characters and neutralize multi-line or leading formula triggers
+  const str = String(text)
+    .replace(/^[\u200B-\u200D\uFEFF\s]+/, "")
+    .trim()
+    .replace(/([\r\n]+)([=+\-@])/g, "$1'$2");
   if (!str) return "-";
-  if (/^[=+\-@\t\r]/.test(str)) {
+  if (/^[=+\-@\t\r\n]/.test(str)) {
     return `'${str}`;
   }
   return str;

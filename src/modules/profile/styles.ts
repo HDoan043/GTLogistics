@@ -31,7 +31,7 @@ html, body {
   width: 210mm;
   background: var(--surface-paper);
   color: var(--ink-navy);
-  font-family: "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-family: "Be Vietnam Pro", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
   font-size: 9.5pt;
   line-height: 1.56;
   -webkit-font-smoothing: antialiased;
@@ -39,7 +39,7 @@ html, body {
 }
 
 h1, h2, h3, h4, .font-display {
-  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
   letter-spacing: -0.025em;
 }
 
@@ -323,6 +323,7 @@ img.logo-img {
 
 .cover-title-group {
   flex: 1;
+  min-width: 0;
 }
 
 .cover-kicker {
@@ -342,17 +343,19 @@ img.logo-img {
   line-height: 0.94;
   color: var(--ink-navy);
   letter-spacing: -0.025em;
+  overflow-wrap: break-word;
 }
 
 .cover-h1-stroke {
   font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
-  font-size: 46pt;
+  font-size: 44pt;
   line-height: 0.98;
   color: transparent;
   -webkit-text-stroke: 2px var(--hero-gantry);
   letter-spacing: 0.01em;
   margin-top: 1.5mm;
+  overflow-wrap: break-word;
 }
 
 .cover-rule {
@@ -903,7 +906,8 @@ img.logo-img {
 .eco-hub-zone {
   position: relative;
   margin: 5mm 16mm 0;
-  height: 102mm;
+  min-height: 102mm;
+  padding-bottom: 2mm;
   z-index: 2;
 }
 
@@ -919,17 +923,18 @@ img.logo-img {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7mm;
   padding-top: 6mm;
 }
 
 .eco-card {
   position: relative;
+  min-width: 0;
   background: rgba(244, 246, 248, 0.96);
   border: 1px solid var(--rule-grid);
   border-radius: 14px;
-  padding: 7.5mm 4.5mm 4.5mm;
+  padding: 7mm 3.2mm 4mm;
   text-align: center;
   box-shadow: var(--shadow-soft);
   min-height: 49mm;
@@ -977,10 +982,11 @@ img.logo-img {
 .eco-card-name {
   font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
-  font-size: 8.1pt;
+  font-size: 7.7pt;
+  line-height: 1.25;
   color: var(--ink-navy);
   margin-top: 1.5mm;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .eco-card-role {
@@ -1003,9 +1009,10 @@ img.logo-img {
   border-top: 1px dashed var(--rule-grid);
   font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-weight: 800;
-  font-size: 7.8pt;
+  font-size: 7.4pt;
+  line-height: 1.3;
   color: var(--ink-navy);
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .eco-circuit-svg {
@@ -3197,4 +3204,177 @@ img.logo-img {
   flex-shrink: 0;
   margin-top: 1px;
 }
+
+/* =========================================================
+   DYNAMIC CUSTOM PAGES (APPENDIX DIAGRAMS & PHOTO GALLERIES)
+   ========================================================= */
+.cp-header {
+  padding: 23mm 16mm 5mm;
+}
+
+.cp-eyebrow {
+  font-size: 7.5pt;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hero-gantry);
+  margin-bottom: 1.5mm;
+}
+
+.cp-title {
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 21pt;
+  font-weight: 800;
+  color: var(--ink-navy);
+  line-height: 1.15;
+}
+
+.cp-subtitle {
+  margin-top: 2mm;
+  font-size: 9pt;
+  color: var(--ink-slate);
+  line-height: 1.48;
+}
+
+.cp-summary-box {
+  margin: 0 16mm 6mm;
+  padding: 4.5mm 5.5mm;
+  background: var(--canvas-mineral);
+  border-left: 3.5px solid var(--hero-gantry);
+  border-radius: 0 10px 10px 0;
+  font-size: 8.8pt;
+  color: var(--ink-navy);
+  line-height: 1.55;
+}
+
+.cp-diagram-grid {
+  padding: 0 16mm;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5.5mm;
+}
+
+.cp-step-card {
+  position: relative;
+  background: var(--surface-paper);
+  border: 1px solid var(--rule-grid);
+  border-top: 3px solid var(--cobalt-gt);
+  border-radius: 10px;
+  padding: 4.5mm 5mm;
+  box-shadow: var(--shadow-soft);
+}
+
+.cp-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8mm;
+  height: 6.5mm;
+  padding: 0 2mm;
+  border-radius: 6px;
+  background: var(--ink-navy);
+  color: #FFFFFF;
+  font-family: "Archivo", "Be Vietnam Pro", sans-serif;
+  font-weight: 800;
+  font-size: 8.5pt;
+  margin-bottom: 2mm;
+}
+
+.cp-step-title {
+  font-size: 10pt;
+  font-weight: 800;
+  color: var(--ink-navy);
+  margin-bottom: 1.5mm;
+}
+
+.cp-step-desc {
+  font-size: 8.4pt;
+  color: var(--ink-slate);
+  line-height: 1.5;
+}
+
+.cp-gallery-grid {
+  padding: 0 16mm;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5.5mm;
+}
+
+.cp-gallery-card {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--rule-grid);
+  background: var(--surface-paper);
+  box-shadow: var(--shadow-soft);
+}
+
+.cp-gallery-photo {
+  position: relative;
+  height: 52mm;
+  background: #0B1F3A;
+}
+
+.cp-gallery-cap {
+  padding: 3mm 4mm;
+  font-size: 8.2pt;
+  font-weight: 600;
+  color: var(--ink-navy);
+}
 `;
+
+export function getScopedStudioBrochureCss(): string {
+  const withoutHeader = BROCHURE_CSS.replace(
+    /^[\s\S]*?(?=\.sheet\s*\{)/m,
+    `
+.brochure-studio-canvas {
+  --ink-navy: #0B1F3A;
+  --hero-abyss: #061326;
+  --cobalt-gt: #005B9E;
+  --gantry-amber: #B34A00;
+  --hero-gantry: #D95B00;
+  --sky-accent: #38BDF8;
+  --surface-paper: #FFFFFF;
+  --canvas-mineral: #F4F6F8;
+  --ink-slate: #44556B;
+  --rule-grid: #CBD5E1;
+  --shadow-arch: 0 18px 40px -12px rgba(6, 19, 38, 0.24), 0 6px 16px -6px rgba(6, 19, 38, 0.12);
+  --shadow-soft: 0 10px 26px -8px rgba(6, 19, 38, 0.14), 0 3px 10px -4px rgba(6, 19, 38, 0.08);
+  width: 210mm;
+  color: var(--ink-navy);
+  font-family: "Be Vietnam Pro", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.56;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.brochure-studio-canvas h1,
+.brochure-studio-canvas h2,
+.brochure-studio-canvas h3,
+.brochure-studio-canvas h4,
+.brochure-studio-canvas .font-display {
+  font-family: "Archivo", "Be Vietnam Pro", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+.brochure-studio-canvas .tabular {
+  font-variant-numeric: tabular-nums;
+}
+.brochure-studio-canvas img:not([data-studio-img]) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.brochure-studio-canvas img.logo-img {
+  object-fit: contain;
+}
+`
+  );
+
+  return `${withoutHeader}
+.brochure-studio-canvas .sheet {
+  box-shadow: 0 22px 54px -14px rgba(6, 19, 38, 0.22);
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+`;
+}

@@ -6,8 +6,149 @@ export interface LocalizedText {
   zh: string;
 }
 
-export function tLoc(text: LocalizedText, locale: Locale): string {
-  return text[locale] || text.vi;
+export function tLoc(text: LocalizedText | string | undefined, locale: Locale): string {
+  if (!text) return "";
+  if (typeof text === "string") return text;
+  return text[locale] || text.vi || text.en || text.zh || "";
+}
+
+const PARTNER_CATEGORY_MAP: Record<string, LocalizedText> = {
+  "Chiếu Sáng & Thiết Bị Điện": {
+    vi: "Chiếu Sáng & Thiết Bị Điện",
+    en: "Lighting & Electrical Equipment",
+    zh: "照明与电气设备",
+  },
+  "Sản Xuất & Gia Công": {
+    vi: "Sản Xuất & Gia Công",
+    en: "Manufacturing & Processing",
+    zh: "制造与精密加工",
+  },
+  "Cơ Khí Chính Xác CNC": {
+    vi: "Cơ Khí Chính Xác CNC",
+    en: "Precision CNC Engineering",
+    zh: "精密数控机械制造",
+  },
+  "Năng Lượng & Công Nghệ Xanh": {
+    vi: "Năng Lượng & Công Nghệ Xanh",
+    en: "Clean Energy & Green Tech",
+    zh: "新能源与绿色科技",
+  },
+  "Điện Tử & Tự Động Hóa": {
+    vi: "Điện Tử & Tự Động Hóa",
+    en: "Electronics & Automation",
+    zh: "电子电器与工业自动化",
+  },
+  "Linh Kiện & Bo Mạch Điện Tử": {
+    vi: "Linh Kiện & Bo Mạch Điện Tử",
+    en: "Electronics & PCB Components",
+    zh: "电子元器件与印制电路板",
+  },
+  "Thiết Bị & Vật Tư Công Nghiệp": {
+    vi: "Thiết Bị & Vật Tư Công Nghiệp",
+    en: "Industrial Supplies & Hardware",
+    zh: "工业设备与生产耗材",
+  },
+  "Thiết Bị Thông Minh Toàn Cầu": {
+    vi: "Thiết Bị Thông Minh Toàn Cầu",
+    en: "Global Smart Devices",
+    zh: "全球智能终端设备",
+  },
+  "Công Nghệ & Điện Tử Tiêu Dùng": {
+    vi: "Công Nghệ & Điện Tử Tiêu Dùng",
+    en: "Consumer Tech & Electronics",
+    zh: "智能科技与消费电子",
+  },
+  "Tập Đoàn Điện Tử & Công Nghệ": {
+    vi: "Tập Đoàn Điện Tử & Công Nghệ",
+    en: "Global Electronics Group",
+    zh: "全球知名电子科技集团",
+  },
+  "Nguyên Liệu & Công Nghiệp Nhẹ": {
+    vi: "Nguyên Liệu & Công Nghiệp Nhẹ",
+    en: "Industrial Materials & Light Industry",
+    zh: "工业原材料与轻工制造",
+  },
+  "Thương Mại & Xuất Nhập Khẩu": {
+    vi: "Thương Mại & Xuất Nhập Khẩu",
+    en: "International Trade & Import/Export",
+    zh: "国际商贸与进出口",
+  },
+  "Linh Kiện & Cáp Kết Nối Chính Xác": {
+    vi: "Linh Kiện & Cáp Kết Nối Chính Xác",
+    en: "Precision Interconnects & Components",
+    zh: "精密电子连接与线缆组件",
+  },
+  "Âm Thanh & Vi Điện Tử": {
+    vi: "Âm Thanh & Vi Điện Tử",
+    en: "Acoustics & Microelectronics",
+    zh: "精密声学与微电子器件",
+  },
+  "Tập Đoàn Máy Móc & Thương Mại": {
+    vi: "Tập Đoàn Máy Móc & Thương Mại",
+    en: "Machinery & Industrial Commerce Group",
+    zh: "机械设备与大型商贸集团",
+  },
+  "Thiết Bị Di Động Thông Minh": {
+    vi: "Thiết Bị Di Động Thông Minh",
+    en: "Smart Mobile Devices",
+    zh: "智能手机与智能终端",
+  },
+  "Hạ Tầng Viễn Thông & ICT": {
+    vi: "Hạ Tầng Viễn Thông & ICT",
+    en: "ICT Infrastructure & Telecom",
+    zh: "信息通信与 ICT 基础设施",
+  },
+  "Thời Trang Thể Thao Quốc Tế": {
+    vi: "Thời Trang Thể Thao Quốc Tế",
+    en: "International Sportswear",
+    zh: "国际运动鞋服品牌",
+  },
+  "Thương Hiệu Thể Thao Toàn Cầu": {
+    vi: "Thương Hiệu Thể Thao Toàn Cầu",
+    en: "Global Athletic Footwear & Apparel",
+    zh: "全球体育用品领军品牌",
+  },
+  "Giày Dép & May Mặc Xuất Khẩu": {
+    vi: "Giày Dép & May Mặc Xuất Khẩu",
+    en: "Footwear & Apparel Manufacturing",
+    zh: "鞋履与服装出口制造",
+  },
+  "Điều Khiển Thông Minh & Bo Mạch": {
+    vi: "Điều Khiển Thông Minh & Bo Mạch",
+    en: "Intelligent Controllers & PCBA",
+    zh: "智能控制器与精密主板",
+  },
+  "Thiết Bị Gia Dụng & Vật Tư": {
+    vi: "Thiết Bị Gia Dụng & Vật Tư",
+    en: "Home Appliances & Components",
+    zh: "智能家居卫浴与五金配件",
+  },
+  "Tập Đoàn Dệt Sợi & Vải May Mặc": {
+    vi: "Tập Đoàn Dệt Sợi & Vải May Mặc",
+    en: "Textile & Garment Fabrics Group",
+    zh: "大型纺织纱线与面料集团",
+  },
+  "Sản xuất công nghiệp": {
+    vi: "Sản xuất công nghiệp",
+    en: "Industrial Manufacturing",
+    zh: "工业制造",
+  },
+  "Đối tác doanh nghiệp": {
+    vi: "Đối tác doanh nghiệp",
+    en: "Enterprise Partner",
+    zh: "企业战略客户",
+  },
+};
+
+export function localizePartnerCategory(category: string | undefined, locale: Locale): string {
+  const raw = (category || "").trim();
+  if (!raw) return "";
+  const matched = PARTNER_CATEGORY_MAP[raw];
+  if (matched) return tLoc(matched, locale);
+  if (locale !== "vi" && /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i.test(raw)) {
+    return locale === "zh" ? "战略制造合作伙伴" : "Enterprise Manufacturing Partner";
+  }
+  return raw;
 }
 
 export const COMPANY_INFO = {
@@ -24,6 +165,11 @@ export const COMPANY_INFO = {
   },
   taxCode: "5701750095",
   legalRep: "Lê Thanh Tâm",
+  legalRepLoc: {
+    vi: "Lê Thanh Tâm",
+    en: "Le Thanh Tam",
+    zh: "黎清心",
+  } as LocalizedText,
   hotline: "0904.382.777",
   hotlineTel: "0904382777",
   zaloUrl: "https://zalo.me/0904382777",
@@ -43,6 +189,7 @@ export const COMPANY_INFO = {
 export interface BorderGate {
   id: string;
   code: string;
+  shortName?: LocalizedText;
   province: LocalizedText;
   name: LocalizedText;
   corridor: LocalizedText;
@@ -56,6 +203,7 @@ export const BORDER_GATES: BorderGate[] = [
   {
     id: "mong-cai",
     code: "MC-BL2",
+    shortName: { vi: "Móng Cái", en: "Mong Cai", zh: "芒街" },
     province: { vi: "Quảng Ninh", en: "Quang Ninh", zh: "广宁省" },
     name: {
       vi: "Cửa khẩu Quốc tế Móng Cái (Bắc Luân 2 & Ka Long)",
@@ -91,6 +239,7 @@ export const BORDER_GATES: BorderGate[] = [
   {
     id: "huu-nghi",
     code: "LS-HN",
+    shortName: { vi: "Hữu Nghị", en: "Huu Nghi", zh: "友谊关" },
     province: { vi: "Lạng Sơn", en: "Lang Son", zh: "谅山省" },
     name: {
       vi: "Cửa khẩu Quốc tế Hữu Nghị",
@@ -126,6 +275,7 @@ export const BORDER_GATES: BorderGate[] = [
   {
     id: "tan-thanh",
     code: "LS-TT",
+    shortName: { vi: "Tân Thanh", en: "Tan Thanh", zh: "新清" },
     province: { vi: "Lạng Sơn", en: "Lang Son", zh: "谅山省" },
     name: {
       vi: "Cửa khẩu Tân Thanh",
@@ -161,6 +311,7 @@ export const BORDER_GATES: BorderGate[] = [
   {
     id: "chi-ma",
     code: "LS-CM",
+    shortName: { vi: "Chi Ma", en: "Chi Ma", zh: "峙马" },
     province: { vi: "Lạng Sơn", en: "Lang Son", zh: "谅山省" },
     name: {
       vi: "Cửa khẩu Chi Ma",
@@ -671,7 +822,7 @@ export const SERVICES: ServiceDetail[] = [
 
 export interface EcosystemUnit {
   tag: LocalizedText;
-  name: string;
+  name: LocalizedText;
   role: LocalizedText;
   desc: LocalizedText;
   metric: string;
@@ -681,7 +832,11 @@ export interface EcosystemUnit {
 export const ECOSYSTEM_UNITS: EcosystemUnit[] = [
   {
     tag: { vi: "Công ty mẹ", en: "Parent Company", zh: "母公司" },
-    name: "CÔNG TY TNHH LOGISTICS GT",
+    name: {
+      vi: "CÔNG TY TNHH LOGISTICS GT",
+      en: "GT LOGISTICS CO., LTD",
+      zh: "GT 物流有限责任公司",
+    },
     role: {
       vi: "Trung tâm Điều hành & Thủ tục Hải quan",
       en: "Operations Hub & Customs Brokerage",
@@ -697,7 +852,11 @@ export const ECOSYSTEM_UNITS: EcosystemUnit[] = [
   },
   {
     tag: { vi: "Bộ phận trực thuộc", en: "Fleet Division", zh: "直属车队部门" },
-    name: "KHỐI VẬN TẢI ĐƯỜNG BỘ GT",
+    name: {
+      vi: "KHỐI VẬN TẢI ĐƯỜNG BỘ GT",
+      en: "GT ROAD FREIGHT DIVISION",
+      zh: "GT 公路集装箱运输部",
+    },
     role: {
       vi: "Vận tải Đường bộ Liên vận & Nội địa",
       en: "Cross-Border & Domestic Trucking",
@@ -713,7 +872,11 @@ export const ECOSYSTEM_UNITS: EcosystemUnit[] = [
   },
   {
     tag: { vi: "Công ty thành viên", en: "Member Entity", zh: "成员企业" },
-    name: "VẬN TẢI CÔ TÔ",
+    name: {
+      vi: "VẬN TẢI CÔ TÔ",
+      en: "VAN TAI CO TO MARINE",
+      zh: "姑苏海运与驳船公司",
+    },
     role: {
       vi: "Đội Tàu Biển & Sà Lan Chuyên Tuyến Đảo",
       en: "Island Sea Vessels & Deck Barges",
@@ -731,7 +894,7 @@ export const ECOSYSTEM_UNITS: EcosystemUnit[] = [
 
 export interface OfficeStation {
   id: string;
-  city: string;
+  city: LocalizedText;
   role: LocalizedText;
   address: LocalizedText;
   note: LocalizedText;
@@ -741,7 +904,7 @@ export interface OfficeStation {
 export const OFFICE_STATIONS: OfficeStation[] = [
   {
     id: "mong-cai",
-    city: "Móng Cái",
+    city: { vi: "Móng Cái", en: "Mong Cai", zh: "芒街" },
     role: { vi: "Trụ sở điều hành chính", en: "Headquarters", zh: "总运营指挥部" },
     address: {
       vi: "Căn ĐLTC 39-41, KĐT Vinhomes Golden Avenue, Cửa khẩu Bắc Luân 2, Phường Hải Hòa, TP. Móng Cái, Tỉnh Quảng Ninh",
@@ -757,7 +920,7 @@ export const OFFICE_STATIONS: OfficeStation[] = [
   },
   {
     id: "lang-son",
-    city: "Lạng Sơn & Cửa khẩu",
+    city: { vi: "Lạng Sơn & Cửa khẩu", en: "Lang Son & Border Gates", zh: "谅山及各大口岸" },
     role: { vi: "Điểm trực cửa khẩu", en: "Border Gate Field Desks", zh: "口岸现场驻点" },
     address: {
       vi: "Cửa khẩu Quốc tế Móng Cái (Quảng Ninh) & Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh, Chi Ma (Tỉnh Lạng Sơn)",
@@ -772,7 +935,7 @@ export const OFFICE_STATIONS: OfficeStation[] = [
   },
   {
     id: "hai-phong",
-    city: "Hải Phòng",
+    city: { vi: "Hải Phòng", en: "Hai Phong", zh: "海防港" },
     role: { vi: "Văn phòng cụm cảng", en: "Seaport Operations Office", zh: "海防深水港办事处" },
     address: {
       vi: "Khu vực Cụm Cảng Đình Vũ, Phường Đông Hải 2, Quận Hải An, TP. Hải Phòng",
@@ -787,7 +950,7 @@ export const OFFICE_STATIONS: OfficeStation[] = [
   },
   {
     id: "co-to",
-    city: "Cô Tô",
+    city: { vi: "Cô Tô", en: "Co To Island", zh: "姑苏群岛" },
     role: { vi: "Đầu mối tàu & sà lan", en: "Island Barge Terminal", zh: "海岛船运与驳船枢纽" },
     address: {
       vi: "Khu vực cảng bến đất liền Vân Đồn / Cẩm Phả & Huyện đảo Cô Tô, Tỉnh Quảng Ninh",

@@ -29,7 +29,11 @@ export function SafeMediaImage({
   width,
   height,
 }: SafeMediaImageProps) {
-  const cleanSrc = src && src.trim().length > 0 ? src : "/images/about/fleet_horizontal.jpg";
+  const trimmed = (src || "").trim();
+  const cleanSrc =
+    trimmed && /^(\/(?!\/)|https?:\/\/)/i.test(trimmed)
+      ? trimmed
+      : "/images/about/fleet_horizontal.jpg";
 
   if (!ALLOWED_REMOTE.test(cleanSrc)) {
     return (

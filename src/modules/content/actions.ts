@@ -15,28 +15,18 @@ import {
   DEFAULT_CONTACT_CONTENT,
 } from "./constants";
 
-const getCachedPageSectionRaw = unstable_cache(
-  async (key: string) => {
+export async function getPageSectionContent<T>(key: string, defaultValue: T): Promise<T> {
+  try {
+    const { unstable_noStore: noStore } = await import("next/cache");
+    noStore();
     const setting = await prisma.siteSetting.findUnique({
       where: { key },
       select: { value: true },
     });
-    return setting?.value ?? null;
-  },
-  ["page-section-content"],
-  { revalidate: 300, tags: ["content", "settings"] }
-);
-
-// Hàm lấy nội dung một section (kèm fallback mặc định) - Dùng L1 cache + tag để phản ánh thay đổi ngay sau khi Admin lưu
-export async function getPageSectionContent<T>(key: string, defaultValue: T): Promise<T> {
-  try {
-    return await cachedL1(`section:${key}`, ["content", "settings"], 120_000, async () => {
-      const rawValue = await getCachedPageSectionRaw(key);
-      if (!rawValue) {
-        return defaultValue;
-      }
-      return JSON.parse(rawValue) as T;
-    });
+    if (!setting?.value) {
+      return defaultValue;
+    }
+    return JSON.parse(setting.value) as T;
   } catch (err) {
     console.error(`Lỗi đọc section ${key}:`, err);
     return defaultValue;
@@ -87,6 +77,9 @@ export async function savePageSectionContent<T>(
       revalidateTag("settings");
     }
 
+    const { clearProfilePdfCache } = await import("@/modules/profile/pdf");
+    clearProfilePdfCache();
+
     invalidateL1Tags("content", "settings", "services");
     revalidateTag("content");
     revalidateTag("settings");
@@ -135,4 +128,305 @@ export async function getAllPageContents() {
   ]);
 
   return { hero, whyUs, stats, about, banners, homeServices, borderGates, contact, servicesDetails };
+}
+
+export async function getVisualStudioBundle(): Promise<import("@/modules/content/types").VisualStudioBundle> {
+  const { unstable_noStore: noStore } = await import("next/cache");
+  noStore();
+
+  const {
+    CMS_KEYS,
+    buildGlobalConfigFromSettings,
+    mergeAboutCms,
+    mergeBorderGatesCms,
+    mergeContactCms,
+    mergeEcosystemUnitsCms,
+    mergeHomeHeroCms,
+    mergeHomeNewsCms,
+    mergeHomeServicesCms,
+    mergeHomeWhyUsCms,
+    mergeNewsPageCms,
+    mergeQuotePageCms,
+    mergeQuotePanelCms,
+    mergeServicesPageCms,
+  } = await import("@/modules/content/defaults");
+
+  const allKeys = [
+    CMS_KEYS.homeHero,
+    CMS_KEYS.homeStats,
+    CMS_KEYS.homeServices,
+    CMS_KEYS.borderGates,
+    CMS_KEYS.homeWhyUs,
+    CMS_KEYS.ecosystem,
+    CMS_KEYS.homeNews,
+    CMS_KEYS.quotePanel,
+    CMS_KEYS.about,
+    CMS_KEYS.servicesPage,
+    CMS_KEYS.servicesDetails,
+    CMS_KEYS.newsPage,
+    CMS_KEYS.quotePage,
+    CMS_KEYS.contact,
+    CMS_KEYS.banners,
+    "content_profile_version",
+  ];
+
+  const [settingRows, contentRows] = await Promise.all([
+    prisma.siteSetting.findMany({
+      where: { NOT: { key: { startsWith: "content_" } } },
+    }).catch(() => []),
+    prisma.siteSetting.findMany({
+      where: { key: { in: allKeys } },
+    }).catch(() => []),
+  ]);
+
+  const settings: Record<string, string> = {};
+  for (const r of settingRows) {
+    settings[r.key] = r.value;
+  }
+
+  const rawMap: Record<string, any> = {};
+  for (const r of contentRows) {
+    if (r.key === "content_profile_version") {
+      settings.content_profile_version = r.value;
+      continue;
+    }
+    try {
+      rawMap[r.key] = JSON.parse(r.value);
+    } catch {
+      rawMap[r.key] = null;
+    }
+  }
+
+  return {
+    globalConfig: buildGlobalConfigFromSettings(settings),
+    homeHero: mergeHomeHeroCms(rawMap[CMS_KEYS.homeHero], rawMap[CMS_KEYS.homeStats]),
+    homeServices: mergeHomeServicesCms(rawMap[CMS_KEYS.homeServices]),
+    borderGates: mergeBorderGatesCms(rawMap[CMS_KEYS.borderGates]),
+    homeWhyUs: mergeHomeWhyUsCms(rawMap[CMS_KEYS.homeWhyUs]),
+    ecosystemUnits: mergeEcosystemUnitsCms(
+      rawMap[CMS_KEYS.ecosystem],
+      rawMap[CMS_KEYS.about]?.ecosystem
+    ),
+    homeNews: mergeHomeNewsCms(rawMap[CMS_KEYS.homeNews]),
+    quotePanel: mergeQuotePanelCms(rawMap[CMS_KEYS.quotePanel]),
+    about: mergeAboutCms(rawMap[CMS_KEYS.about]),
+    servicesPage: mergeServicesPageCms(
+      rawMap[CMS_KEYS.servicesPage],
+      rawMap[CMS_KEYS.servicesDetails]
+    ),
+    newsPage: mergeNewsPageCms(rawMap[CMS_KEYS.newsPage], rawMap[CMS_KEYS.banners]),
+    quotePage: mergeQuotePageCms(rawMap[CMS_KEYS.quotePage], rawMap[CMS_KEYS.banners]),
+    contact: mergeContactCms(rawMap[CMS_KEYS.contact], settings),
+  };
+}
+
+export async function saveVisualStudioBundle(
+  bundle: import("@/modules/content/types").VisualStudioBundle
+): Promise<{ success: boolean; message: string; hasBackup?: boolean }> {
+  const { admin } = await requireAdminRole(["ADMIN", "EDITOR"]);
+  if (!admin) {
+    return { success: false, message: "Phiên đăng nhập đã hết hạn hoặc không có quyền chỉnh sửa." };
+  }
+
+  try {
+    const { CMS_KEYS } = await import("@/modules/content/defaults");
+    const {
+      applyGlobalConfigToBundle,
+      bundleToSiteSettingsRecords,
+    } = await import("@/modules/content/sync");
+    const { revalidatePath, revalidateTag } = await import("next/cache");
+
+    // 1. Auto-save safety snapshot before overwriting
+    const previousBundle = await getVisualStudioBundle();
+    const syncedBundle = applyGlobalConfigToBundle(bundle, bundle.globalConfig);
+
+    const contentPairs: Array<{ key: string; value: string; description: string }> = [
+      {
+        key: CMS_KEYS.backupLatest,
+        value: JSON.stringify(previousBundle),
+        description: "Bản sao lưu gần nhất trước khi xuất bản Visual Studio",
+      },
+      {
+        key: CMS_KEYS.homeHero,
+        value: JSON.stringify(syncedBundle.homeHero),
+        description: "Visual CMS Hero Trang Chủ",
+      },
+      {
+        key: CMS_KEYS.homeServices,
+        value: JSON.stringify(syncedBundle.homeServices),
+        description: "Visual CMS Dịch Vụ Trang Chủ",
+      },
+      {
+        key: CMS_KEYS.borderGates,
+        value: JSON.stringify(syncedBundle.borderGates),
+        description: "Visual CMS 4 Cửa Khẩu",
+      },
+      {
+        key: CMS_KEYS.homeWhyUs,
+        value: JSON.stringify(syncedBundle.homeWhyUs),
+        description: "Visual CMS Năng Lực Đội Xe",
+      },
+      {
+        key: CMS_KEYS.ecosystem,
+        value: JSON.stringify(syncedBundle.ecosystemUnits),
+        description: "Visual CMS Hệ Sinh Thái 3 Đơn Vị",
+      },
+      {
+        key: CMS_KEYS.homeNews,
+        value: JSON.stringify(syncedBundle.homeNews),
+        description: "Visual CMS Tin Tức Trang Chủ",
+      },
+      {
+        key: CMS_KEYS.quotePanel,
+        value: JSON.stringify(syncedBundle.quotePanel),
+        description: "Visual CMS Khung Báo Giá",
+      },
+      {
+        key: CMS_KEYS.about,
+        value: JSON.stringify(syncedBundle.about),
+        description: "Visual CMS Trang Giới Thiệu",
+      },
+      {
+        key: CMS_KEYS.servicesPage,
+        value: JSON.stringify(syncedBundle.servicesPage),
+        description: "Visual CMS Trang Dịch Vụ",
+      },
+      {
+        key: CMS_KEYS.newsPage,
+        value: JSON.stringify(syncedBundle.newsPage),
+        description: "Visual CMS Trang Tin Tức",
+      },
+      {
+        key: CMS_KEYS.quotePage,
+        value: JSON.stringify(syncedBundle.quotePage),
+        description: "Visual CMS Trang Báo Giá",
+      },
+      {
+        key: CMS_KEYS.contact,
+        value: JSON.stringify(syncedBundle.contact),
+        description: "Visual CMS Trang Liên Hệ",
+      },
+    ];
+
+    const settingPairs = bundleToSiteSettingsRecords(syncedBundle.globalConfig);
+    const nextVersion = String(Date.now());
+
+    await prisma.$transaction([
+      prisma.siteSetting.upsert({
+        where: { key: "content_profile_version" },
+        update: { value: nextVersion, description: "Phiên bản cache-busting PDF Hồ sơ năng lực" },
+        create: {
+          key: "content_profile_version",
+          value: nextVersion,
+          description: "Phiên bản cache-busting PDF Hồ sơ năng lực",
+        },
+      }),
+      ...contentPairs.map((pair) =>
+        prisma.siteSetting.upsert({
+          where: { key: pair.key },
+          update: { value: pair.value, description: pair.description },
+          create: pair,
+        })
+      ),
+      ...settingPairs.map((pair) =>
+        prisma.siteSetting.upsert({
+          where: { key: pair.key },
+          update: { value: pair.value, description: pair.description },
+          create: pair,
+        })
+      ),
+      // Sync service titles/descriptions/banners into prisma.service where matching slug exists
+      ...syncedBundle.servicesPage.items.map((svc, idx) =>
+        prisma.service.upsert({
+          where: { slug: svc.slug },
+          update: {
+            title: svc.title.vi,
+            titleEn: svc.title.en,
+            titleZh: svc.title.zh,
+            shortDesc: svc.shortDesc.vi,
+            shortDescEn: svc.shortDesc.en,
+            shortDescZh: svc.shortDesc.zh,
+            bannerImage: svc.cardImage || svc.image,
+            sortOrder: idx + 1,
+          },
+          create: {
+            slug: svc.slug,
+            title: svc.title.vi,
+            titleEn: svc.title.en,
+            titleZh: svc.title.zh,
+            shortDesc: svc.shortDesc.vi,
+            shortDescEn: svc.shortDesc.en,
+            shortDescZh: svc.shortDesc.zh,
+            fullContent: `<p>${svc.lead.vi}</p>`,
+            fullContentEn: `<p>${svc.lead.en}</p>`,
+            fullContentZh: `<p>${svc.lead.zh}</p>`,
+            iconName: svc.iconName,
+            bannerImage: svc.cardImage || svc.image,
+            sortOrder: idx + 1,
+            isFeatured: true,
+          },
+        })
+      ),
+    ]);
+
+    const { clearProfilePdfCache } = await import("@/modules/profile/pdf");
+    clearProfilePdfCache();
+
+    invalidateL1Tags("content", "settings", "services");
+    revalidateTag("content");
+    revalidateTag("settings");
+    revalidateTag("services");
+    revalidatePath("/", "layout");
+    revalidatePath("/");
+    revalidatePath("/about");
+    revalidatePath("/services");
+    revalidatePath("/news");
+    revalidatePath("/quote");
+    revalidatePath("/contact");
+    revalidatePath("/admin/settings");
+    revalidatePath("/admin/content");
+
+    return {
+      success: true,
+      message: "Đã lưu và cập nhật trực tiếp lên toàn bộ Website!",
+      hasBackup: true,
+    };
+  } catch (error) {
+    console.error("Lỗi lưu Visual Studio bundle:", error);
+    return {
+      success: false,
+      message: "Không thể lưu thay đổi. Vui lòng thử lại.",
+    };
+  }
+}
+
+export async function restoreVisualStudioBackup(): Promise<{
+  success: boolean;
+  message: string;
+  bundle?: import("@/modules/content/types").VisualStudioBundle;
+}> {
+  const { admin } = await requireAdminRole(["ADMIN", "EDITOR"]);
+  if (!admin) {
+    return { success: false, message: "Phiên đăng nhập đã hết hạn." };
+  }
+  try {
+    const { CMS_KEYS } = await import("@/modules/content/defaults");
+    const rec = await prisma.siteSetting.findUnique({ where: { key: CMS_KEYS.backupLatest } });
+    if (!rec?.value) {
+      return { success: false, message: "Chưa có bản sao lưu nào trước đó." };
+    }
+    const backup = JSON.parse(rec.value) as import("@/modules/content/types").VisualStudioBundle;
+    const saved = await saveVisualStudioBundle(backup);
+    if (!saved.success) {
+      return { success: false, message: saved.message };
+    }
+    return {
+      success: true,
+      message: "Đã khôi phục lại phiên bản trước khi lưu gần nhất!",
+      bundle: backup,
+    };
+  } catch (error) {
+    console.error("Lỗi khôi phục backup:", error);
+    return { success: false, message: "Lỗi khi khôi phục bản sao lưu." };
+  }
 }

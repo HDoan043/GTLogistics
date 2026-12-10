@@ -1,50 +1,34 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, FileDown, Phone, ShieldCheck, Truck, FileCheck, Ship, Check } from "lucide-react";
+import { ArrowUpRight, FileDown, Phone, Check, Video, ExternalLink } from "lucide-react";
 import { useLanguage, formatDisplayDate } from "@/lib/i18n/context";
 import {
   COMPANY_INFO,
-  SERVICES,
-  ECOSYSTEM_UNITS,
   tLoc,
   localizeCategory,
   cleanTel,
+  type EcosystemUnit,
 } from "@/data/site-content";
 import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { CorridorSelector } from "@/components/home/CorridorSelector";
 import { QuoteFormPanel } from "@/components/quote/QuoteFormPanel";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
-
-const ICON_MAP = {
-  FileCheck,
-  Truck,
-  ShieldCheck,
-  Ship,
-};
-
-const SERVICE_SECONDARY_IMAGES: Record<string, { src: string; alt: string; position?: string }> = {
-  "khai-bao-hai-quan-thong-quan": {
-    src: "/images/vietphuc/customs_document_review.webp",
-    alt: "Chuyên viên GT Logistics kiểm tra hồ sơ C/O Form E và tờ khai VNACCS",
-    position: "object-[50%_35%]",
-  },
-  "van-tai-duong-bo-viet-trung": {
-    src: "/images/about/sitrak_crossborder_truck.webp",
-    alt: "Xe đầu kéo container chính chủ GT Logistics vận hành tuyến biên mậu",
-    position: "object-[50%_58%]",
-  },
-  "van-chuyen-hang-dac-thu": {
-    src: "/images/services/oog-3.webp",
-    alt: "Vận chuyển thiết bị công trình và hàng quá khổ quá tải bằng moóc lùn",
-  },
-  "van-tai-bien-dao-co-to": {
-    src: "/images/about/coto_island_freight.webp",
-    alt: "Hoạt động tiếp nhận và xếp dỡ hàng hóa công trình ra đảo Cô Tô",
-  },
-};
+import { buildDefaultVisualStudioBundle } from "@/modules/content/defaults";
+import {
+  applyGlobalConfigToBundle,
+  syncServiceItemAcrossBundle,
+} from "@/modules/content/sync";
+import type { HeroMetricCard, HomeServiceBullet, VisualStudioBundle } from "@/modules/content/types";
+import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
+import { EditableText } from "@/components/visual-editor/EditableText";
+import { EditableImageOverlay } from "@/components/visual-editor/EditableImageOverlay";
+import {
+  EditableAddButton,
+  EditableItemActions,
+} from "@/components/visual-editor/EditableListControls";
 
 export interface SerializedPostSummary {
   id: string;
@@ -73,27 +57,35 @@ export interface SerializedService {
 }
 
 interface HomeViewProps {
-  settings: Record<string, string>;
-  heroData: any;
-  statsData: any[];
-  whyUsData: any;
-  borderGatesData: any;
-  dbServices: SerializedService[];
+  bundle?: VisualStudioBundle;
+  settings?: Record<string, string>;
+  heroData?: any;
+  statsData?: any[];
+  whyUsData?: any;
+  borderGatesData?: any;
+  dbServices?: SerializedService[];
   latestPosts: SerializedPostSummary[];
 }
 
 export function HomeView({
-  settings,
-  heroData,
-  statsData,
-  whyUsData,
-  borderGatesData,
-  dbServices,
+  bundle,
+  settings = {},
+  dbServices = [],
   latestPosts,
 }: HomeViewProps) {
   const { locale } = useLanguage();
+  const { isEditing, bundle: studioBundle, updateBundle, openStructuredEditor } = useVisualEdit();
   const heroVideoRef = useRef<HTMLVideoElement>(null);
-  const [activeSvcIdx, setActiveSvcIdx] = useState(0);
+
+  const activeBundle: VisualStudioBundle =
+    (isEditing && studioBundle) || bundle || buildDefaultVisualStudioBundle(settings);
+
+  const hero = activeBundle.homeHero;
+  const hs = activeBundle.homeServices;
+  const whyUs = activeBundle.homeWhyUs;
+  const ecoUnits = activeBundle.ecosystemUnits;
+  const homeNews = activeBundle.homeNews;
+  const globalCfg = activeBundle.globalConfig;
 
   useEffect(() => {
     const vid = heroVideoRef.current;
@@ -114,12 +106,14 @@ export function HomeView({
     return () => {
       vid.removeEventListener("canplay", startVideo);
     };
-  }, []);
+  }, [hero.videoWebm, hero.videoMp4, hero.posterImage]);
 
-  const displayHotline = settings.hotline || COMPANY_INFO.hotline;
+  const displayHotline = globalCfg.hotline || settings.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
+  const displayTaxCode = globalCfg.taxCode || settings.taxCode || COMPANY_INFO.taxCode;
 
-  const pdfHref = `/api/company-profile/pdf?download=1&lang=${locale}`;
+  const pdfVersionSuffix = globalCfg.profileVersion ? `&v=${encodeURIComponent(globalCfg.profileVersion)}` : "";
+  const pdfHref = `/api/company-profile/pdf?download=1&lang=${locale}${pdfVersionSuffix}`;
   const pdfDownloadName =
     locale === "zh"
       ? "GT物流企业能力手册.pdf"
@@ -127,176 +121,132 @@ export function HomeView({
       ? "GT Logistics Company Profile.pdf"
       : "Hồ sơ năng lực Logistics GT.pdf";
 
-  const defaultMetrics = [
-    {
-      value: "04",
-      label:
-        locale === "zh"
-          ? "北部战略口岸现场值守"
-          : locale === "en"
-          ? "Border gates staffed 24/7"
-          : "Cửa khẩu trọng điểm trực 24/7",
-    },
-    {
-      value: "50+",
-      label:
-        locale === "zh"
-          ? "自营集装箱牵引车"
-          : locale === "en"
-          ? "Owned container tractors"
-          : "Đầu kéo container chính chủ",
-    },
-    {
-      value:
-        locale === "zh" ? "姑苏海运" : locale === "en" ? "Co To Shipping" : "Vận tải Cô Tô",
-      label:
-        locale === "zh"
-          ? "货运轮船与工程驳船"
-          : locale === "en"
-          ? "Dedicated island barges"
-          : "Đội tàu & sà lan biển đảo",
-    },
-    {
-      value:
-        locale === "zh" ? "过境货物" : locale === "en" ? "Transit Cargo" : "Hàng quá cảnh",
-      label:
-        locale === "zh"
-          ? "电子封条与正贸清关"
-          : locale === "en"
-          ? "Sealed transit & official clearance"
-          : "Kẹp chì & thông quan chính ngạch",
-    },
-  ];
+  const handleEditHeroMedia = () => {
+    openStructuredEditor({
+      title: "Cập nhật Video & Ảnh bìa Hero Trang chủ",
+      subtitle: "Đường dẫn video nền (.webm / .mp4) và ảnh poster hiển thị khi tải trang.",
+      fields: [
+        { key: "posterImage", label: "Ảnh bìa Poster Hero", type: "image" },
+        { key: "videoWebm", label: "Link Video WebM (mặc định /videos/hero-logistics.webm)", type: "text" },
+        { key: "videoMp4", label: "Link Video MP4 (mặc định /videos/hero-logistics.mp4)", type: "text" },
+      ],
+      initialValue: {
+        posterImage: hero.posterImage,
+        videoWebm: hero.videoWebm,
+        videoMp4: hero.videoMp4,
+      },
+      onSave: (val) =>
+        updateBundle((prev) => ({
+          ...prev,
+          homeHero: {
+            ...prev.homeHero,
+            posterImage: val.posterImage,
+            videoWebm: val.videoWebm,
+            videoMp4: val.videoMp4,
+          },
+        })),
+    });
+  };
 
-  const heroMetrics = defaultMetrics.map((def, idx) => {
-    const stat = Array.isArray(statsData) ? statsData[idx] : null;
-    if (!stat) return def;
-
-    const rawNum = stat.num ? String(stat.num).trim() : def.value;
-    const normalizedLower = rawNum.toLowerCase();
-
-    if (
-      rawNum === "100%" ||
-      normalizedLower.includes("quá cảnh") ||
-      normalizedLower.includes("transit")
-    ) {
-      return {
-        value:
-          locale === "zh" ? "过境货物" : locale === "en" ? "Transit Cargo" : "Hàng quá cảnh",
-        label:
-          locale === "zh"
-            ? "电子封条与正贸清关"
-            : locale === "en"
-            ? "Sealed transit & official clearance"
-            : "Kẹp chì & thông quan chính ngạch",
-      };
-    }
-
-    if (
-      rawNum === "ĐỘI TÀU" ||
-      rawNum === "Cô Tô" ||
-      rawNum === "姑苏群岛" ||
-      normalizedLower.includes("cô tô") ||
-      normalizedLower.includes("co to")
-    ) {
-      return {
-        value:
-          locale === "zh" ? "姑苏海运" : locale === "en" ? "Co To Shipping" : "Vận tải Cô Tô",
-        label:
-          locale === "zh"
-            ? stat.labelZh || "货运轮船与工程驳船"
-            : locale === "en"
-            ? stat.labelEn || "Dedicated island barges"
-            : stat.label || "Đội tàu & sà lan biển đảo",
-      };
-    }
-
-    const customLabel =
-      locale === "zh"
-        ? stat.labelZh || def.label
-        : locale === "en"
-        ? stat.labelEn || def.label
-        : stat.label || def.label;
-
-    return { value: rawNum, label: customLabel };
-  });
-
-  const defaultProofPoints =
-    locale === "zh"
-      ? [
-          {
-            title: "自营 50 辆拖车与海运驳船",
-            desc: "自有运力直接派车，旺季运价稳定，杜绝中间倒手加价。",
-          },
-          {
-            title: "四大口岸实时协同分流",
-            desc: "根据查验排队动态在芒街、友谊关、新清、峙马间灵活调度。",
-          },
-          {
-            title: "专攻超限设备、过境与化工品",
-            desc: "成熟处理超限大件、电子封条过境、危化品单证及面料甲醛检测。",
-          },
-          {
-            title: "当天清关放行，点到点直发",
-            desc: "口岸放行后车辆直发客户工厂，大幅削减堆存与压夜成本。",
-          },
-        ]
-      : locale === "en"
-      ? [
-          {
-            title: "Direct ownership of 50 tractors and marine barges",
-            desc: "Full asset control keeps freight rates stable through peak season with zero broker layers.",
-          },
-          {
-            title: "Dynamic routing across four border gates",
-            desc: "Switch shipments cleanly between Mong Cai, Huu Nghi, Tan Thanh, and Chi Ma based on live lane queues.",
-          },
-          {
-            title: "Built for OOG machinery, transit, chemicals, and fabrics",
-            desc: "Proven field compliance on oversized lowboy rigs, sealed ASEAN transit, MSDS filings, and lab fabric tests.",
-          },
-          {
-            title: "Same-day customs release straight to your plant",
-            desc: "Containers clear border inspection and haul directly to destination warehouses without yard storage waste.",
-          },
-        ]
-      : [
-          {
-            title: "Chính chủ 50 xe container và đội tàu sà lan",
-            desc: "Chủ động hoàn toàn phương tiện đường bộ lẫn đường biển, giữ cước ổn định ngay cả mùa cao điểm.",
-          },
-          {
-            title: "Điều phối linh hoạt 4 cửa khẩu phía Bắc",
-            desc: "Chuyển luồng nhanh giữa Móng Cái, Hữu Nghị, Tân Thanh và Chi Ma tùy tình trạng thông quan thực tế.",
-          },
-          {
-            title: "Xử lý trọn gói hàng khó và hàng chuyên ngành",
-            desc: "Dày dạn kinh nghiệm với hàng quá khổ quá tải, quá cảnh kẹp chì, hóa chất MSDS và kiểm định vải dệt may.",
-          },
-          {
-            title: "Giải phóng xe trong ngày, kéo thẳng về kho",
-            desc: "Thông quan nhanh tại bãi cửa khẩu và giao Door-to-Door tới nhà máy, triệt tiêu phí lưu bãi.",
-          },
-        ];
-
-  const proofPoints = defaultProofPoints.map((def, idx) => {
-    const dbItem = Array.isArray(whyUsData?.items) ? whyUsData.items[idx] : null;
-    if (!dbItem) return def;
-    return {
-      title:
-        locale === "zh"
-          ? dbItem.titleZh || def.title
-          : locale === "en"
-          ? dbItem.titleEn || def.title
-          : dbItem.title || def.title,
-      desc:
-        locale === "zh"
-          ? dbItem.descZh || def.desc
-          : locale === "en"
-          ? dbItem.descEn || def.desc
-          : dbItem.desc || def.desc,
+  const handleAddMetric = () => {
+    const freshMetric: HeroMetricCard = {
+      id: `metric-${Date.now()}`,
+      value: { vi: "24/7", en: "24/7", zh: "24/7" },
+      label: { vi: "Chỉ số vận hành mới", en: "New operational metric", zh: "新增核心运营指标" },
     };
-  });
+    openStructuredEditor({
+      title: "Thêm thẻ chỉ số Hero mới",
+      fields: [
+        { key: "value", label: "Giá trị nổi bật (VD: 50+, Cô Tô)", type: "localized" },
+        { key: "label", label: "Mô tả ngắn bên dưới", type: "localized" },
+      ],
+      initialValue: freshMetric,
+      onSave: (val) =>
+        updateBundle((prev) => ({
+          ...prev,
+          homeHero: { ...prev.homeHero, metrics: [...prev.homeHero.metrics, val] },
+        })),
+    });
+  };
+
+  const handleAddHomeServiceBullet = () => {
+    const freshBullet: HomeServiceBullet = {
+      id: `home-svc-${Date.now()}`,
+      slug: "",
+      title: { vi: "Dịch vụ logistics mới", en: "New logistics service", zh: "新增物流服务" },
+      desc: { vi: "Mô tả phạm vi triển khai thực tế", en: "Operational scope summary", zh: "现场实施与承运说明" },
+      href: "/services",
+    };
+    openStructuredEditor({
+      title: "Thêm dòng dịch vụ nổi bật (Trang chủ)",
+      fields: [
+        { key: "title", label: "Tên dịch vụ", type: "localized" },
+        { key: "desc", label: "Mô tả ngắn", type: "localizedTextarea" },
+        { key: "href", label: "Đường dẫn khi bấm (VD: /services)", type: "text" },
+      ],
+      initialValue: freshBullet,
+      onSave: (val) =>
+        updateBundle((prev) => ({
+          ...prev,
+          homeServices: {
+            ...prev.homeServices,
+            bullets: [...prev.homeServices.bullets, val],
+          },
+        })),
+    });
+  };
+
+  const handleAddWhyUsPoint = () => {
+    openStructuredEditor({
+      title: "Thêm điểm mạnh đội xe & năng lực",
+      fields: [
+        { key: "title", label: "Tiêu đề điểm mạnh", type: "localized" },
+        { key: "desc", label: "Mô tả chi tiết", type: "localizedTextarea" },
+      ],
+      initialValue: {
+        id: `why-${Date.now()}`,
+        title: { vi: "Chủ động tuyến vận tải mới", en: "New capability point", zh: "新增核心运力优势" },
+        desc: { vi: "Cam kết tiến độ và chất lượng vận chuyển", en: "Committed schedule & integrity", zh: "稳定保障时效与安全" },
+      },
+      onSave: (val) =>
+        updateBundle((prev) => ({
+          ...prev,
+          homeWhyUs: {
+            ...prev.homeWhyUs,
+            items: [...prev.homeWhyUs.items, val],
+          },
+        })),
+    });
+  };
+
+  const handleAddEcosystemUnit = () => {
+    const freshEco: EcosystemUnit = {
+      tag: { vi: "ĐƠN VỊ THÀNH VIÊN", en: "MEMBER UNIT", zh: "生态成员单位" },
+      name: { vi: "ĐƠN VỊ VẬN TẢI MỚI", en: "NEW TRANSPORT UNIT", zh: "新增物流成员单位" },
+      role: { vi: "Vai trò điều hành trong hệ sinh thái", en: "Ecosystem operational role", zh: "物流生态核心分工" },
+      desc: { vi: "Mô tả năng lực phương tiện và phạm vi phụ trách.", en: "Asset scope and execution coverage.", zh: "说明自营运力及业务职责。" },
+      metric: "100%",
+      metricLabel: { vi: "Kiểm soát chất lượng", en: "Direct SLA control", zh: "全程自控质量" },
+    };
+    openStructuredEditor({
+      title: "Thêm đơn vị vào Hệ sinh thái 3+ đơn vị",
+      subtitle: "Thông tin Hệ sinh thái được dùng chung giữa Trang chủ, Giới thiệu và Hồ sơ năng lực PDF.",
+      fields: [
+        { key: "tag", label: "Nhãn phân loại", type: "localized" },
+        { key: "metric", label: "Chỉ số nổi bật (VD: 50+, 24/7, 100%)", type: "text" },
+        { key: "metricLabel", label: "Chú thích chỉ số (hiển thị trang Giới thiệu & PDF)", type: "localized" },
+        { key: "name", label: "Tên đơn vị / công ty", type: "localized" },
+        { key: "role", label: "Vai trò chuyên trách", type: "localized" },
+        { key: "desc", label: "Mô tả chi tiết", type: "localizedTextarea" },
+      ],
+      initialValue: freshEco,
+      onSave: (val) =>
+        updateBundle((prev) => ({
+          ...prev,
+          ecosystemUnits: [...prev.ecosystemUnits, val],
+        })),
+    });
+  };
 
   return (
     <div className="flex flex-col">
@@ -307,32 +257,58 @@ export function HomeView({
           className="hero-media-enter pointer-events-none absolute inset-0 overflow-hidden"
         >
           <Image
-            src="/images/hero/hero-port-poster.webp"
+            src={hero.posterImage || "/images/hero/hero-port-poster.webp"}
             alt=""
             fill
             priority
             fetchPriority="high"
             quality={65}
             sizes="100vw"
+            unoptimized={(hero.posterImage || "").startsWith("/uploads/")}
             className="object-cover object-center scale-[1.02] saturate-[1.06] contrast-[1.04]"
           />
           <video
+            key={`${hero.videoWebm}-${hero.videoMp4}-${hero.posterImage}`}
             ref={heroVideoRef}
             autoPlay
             loop
             muted
             playsInline
             preload="auto"
-            poster="/images/hero/hero-port-poster.webp"
+            poster={hero.posterImage || "/images/hero/hero-port-poster.webp"}
             className="relative z-[1] h-full w-full object-cover object-center scale-[1.02] saturate-[1.06] contrast-[1.04]"
           >
-            <source src="/videos/hero-logistics.webm" type="video/webm" />
-            <source src="/videos/hero-logistics.mp4" type="video/mp4" />
+            <source src={hero.videoWebm || "/videos/hero-logistics.webm"} type="video/webm" />
+            <source src={hero.videoMp4 || "/videos/hero-logistics.mp4"} type="video/mp4" />
           </video>
         </div>
 
         {/* Thin uniform translucent blue glaze preserving full video clarity */}
         <div aria-hidden="true" className="hero-scrim-overlay pointer-events-none absolute inset-0 z-[2]" />
+
+        {isEditing && (
+          <div className="absolute top-24 right-4 sm:right-8 z-30 flex flex-wrap items-center gap-2 pointer-events-auto">
+            <EditableImageOverlay
+              label="Đổi ảnh bìa Hero"
+              currentUrl={hero.posterImage}
+              onSelect={(url) =>
+                updateBundle((prev) => ({
+                  ...prev,
+                  homeHero: { ...prev.homeHero, posterImage: url },
+                }))
+              }
+              position="top-right"
+            />
+            <button
+              type="button"
+              onClick={handleEditHeroMedia}
+              className="mt-10 sm:mt-0 sm:mr-36 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061C3B]/90 hover:bg-[#D95B00] text-white text-[11px] font-semibold border border-amber-300/75 shadow-lg backdrop-blur-sm transition-colors"
+            >
+              <Video className="w-3.5 h-3.5 text-amber-300" strokeWidth={2} />
+              <span>Cài đặt Video Hero</span>
+            </button>
+          </div>
+        )}
 
         {/* Foreground Content Container with top clearance under overlay navbar */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-32 sm:pt-36 sm:pb-40 lg:pb-48 min-h-0 lg:min-h-[700px] flex items-center">
@@ -343,30 +319,44 @@ export function HomeView({
                   translate="no"
                   className="hero-stagger-1 border-l-2 border-[#D95B00] pl-3 text-xs sm:text-sm font-medium text-sky-200/95 tracking-wide"
                 >
-                  {locale === "zh"
-                    ? "芒街 · 友谊关 · 新清 · 峙马 · 姑苏群岛"
-                    : locale === "en"
-                    ? "Mong Cai · Huu Nghi · Tan Thanh · Chi Ma · Co To Island"
-                    : "Móng Cái · Hữu Nghị · Tân Thanh · Chi Ma · Đảo Cô Tô"}
+                  <EditableText
+                    value={hero.corridorLine}
+                    label="Dòng cửa khẩu tuyến đầu Hero"
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeHero: { ...prev.homeHero, corridorLine: val },
+                      }))
+                    }
+                  />
                 </p>
 
                 <h1 className="hero-stagger-1 font-display text-3xl sm:text-5xl lg:text-[50px] font-extrabold text-white leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight drop-shadow-[0_2px_20px_rgba(6,19,38,0.72)]">
-                  {locale === "zh"
-                    ? "中越跨境公路运输、正规清关与姑苏海岛船运"
-                    : locale === "en"
-                    ? "Vietnam–China Cross-Border Freight & Co\u00A0To Island Shipping"
-                    : "Vận tải liên vận Việt – Trung, hải quan chính ngạch & tàu sà lan Cô\u00A0Tô"}
+                  <EditableText
+                    value={hero.headline}
+                    label="Tiêu đề chính Hero Trang chủ"
+                    multiline
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeHero: { ...prev.homeHero, headline: val },
+                      }))
+                    }
+                  />
                 </h1>
 
                 <p className="hero-stagger-2 text-base sm:text-lg text-slate-200 leading-relaxed max-w-[56ch] drop-shadow-[0_1px_12px_rgba(6,19,38,0.65)]">
-                  {locale === "zh"
-                    ? heroData?.subHeadlineZh ||
-                      "在芒街、友谊关、新清、峙马四大口岸提供正贸清关与自营 50 辆集装箱车队直达运输，并运营陆地直达姑苏群岛的重型驳船航线。"
-                    : locale === "en"
-                    ? heroData?.subHeadlineEn ||
-                      "Official customs clearance across Mong Cai, Huu Nghi, Tan Thanh, and Chi Ma paired with our 50-tractor container fleet and dedicated barges to Co To Island."
-                    : heroData?.subHeadline ||
-                      "Giải pháp thông quan trọn gói tại Móng Cái, Hữu Nghị, Tân Thanh, Chi Ma cùng đội xe 50 đầu kéo container chính chủ và tuyến tàu sà lan ra toàn bộ quần đảo Cô Tô."}
+                  <EditableText
+                    value={hero.subHeadline}
+                    label="Mô tả ngắn Hero Trang chủ"
+                    multiline
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeHero: { ...prev.homeHero, subHeadline: val },
+                      }))
+                    }
+                  />
                 </p>
               </div>
 
@@ -376,11 +366,16 @@ export function HomeView({
                   className="pressable group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-lg shadow-amber-950/40 transition-colors"
                 >
                   <span>
-                    {locale === "zh"
-                      ? heroData?.btnQuoteZh || "15分钟内获取运费报价"
-                      : locale === "en"
-                      ? heroData?.btnQuoteEn || "Get route quote in 15 mins"
-                      : heroData?.btnQuote || "Nhận báo giá trong 15 phút"}
+                    <EditableText
+                      value={hero.btnQuote}
+                      label="Nút báo giá Hero"
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeHero: { ...prev.homeHero, btnQuote: val },
+                        }))
+                      }
+                    />
                   </span>
                   <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
                 </Link>
@@ -391,11 +386,25 @@ export function HomeView({
                 >
                   <Phone className="w-4 h-4 text-amber-400" strokeWidth={1.5} aria-hidden="true" />
                   <span>
-                    {locale === "zh"
-                      ? `调度热线 ${displayHotline}`
-                      : locale === "en"
-                      ? `Call dispatch ${displayHotline}`
-                      : `Gọi điều vận ${displayHotline}`}
+                    <EditableText
+                      value={hero.btnCallPrefix}
+                      label="Nhãn gọi điều vận"
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeHero: { ...prev.homeHero, btnCallPrefix: val },
+                        }))
+                      }
+                    />{" "}
+                    <EditableText
+                      value={displayHotline}
+                      label="Hotline điều vận"
+                      plainText
+                      syncHint="Số Hotline dùng chung — tự động đồng bộ Header, Chân trang, Nút nổi, Báo giá, Liên hệ & PDF."
+                      onSavePlain={(val) =>
+                        updateBundle((prev) => applyGlobalConfigToBundle(prev, { hotline: val }))
+                      }
+                    />
                   </span>
                 </a>
 
@@ -406,302 +415,495 @@ export function HomeView({
                 >
                   <FileDown className="w-4 h-4 text-sky-300 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <span>
-                    {locale === "zh"
-                      ? "下载企业能力手册 (PDF)"
-                      : locale === "en"
-                      ? "Logistics GT Profile (PDF)"
-                      : "Hồ sơ năng lực Logistics GT"}
+                    <EditableText
+                      value={hero.btnProfile}
+                      label="Nhãn nút Hồ sơ năng lực PDF"
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeHero: { ...prev.homeHero, btnProfile: val },
+                        }))
+                      }
+                    />
                   </span>
                 </a>
               </div>
             </div>
 
-            {/* Right 4 Staggered 3D Hero Capability Cards (04, 50+, Vận tải Cô Tô, Hàng quá cảnh) */}
-            <div className="hero-stagger-4 lg:col-span-5 grid grid-cols-2 gap-3.5 sm:gap-4">
-              {heroMetrics.map((m, i) => {
-                const staggerClass =
-                  i === 0
-                    ? "lg:-translate-y-2 border-white/20"
-                    : i === 1
-                    ? "lg:translate-y-2 border-amber-300/35"
-                    : i === 2
-                    ? "lg:-translate-y-1 border-white/20"
-                    : "lg:translate-y-3 border-amber-300/35";
-                return (
-                  <div
-                    key={i}
-                    className={`rounded-xl bg-[#07182f]/80 hover:bg-[#0a2346]/90 backdrop-blur-md border p-4 sm:p-5 shadow-[0_22px_48px_-14px_rgba(4,12,26,0.72)] transition-all ${staggerClass}`}
-                  >
+            {/* Right Staggered 3D Hero Capability Cards */}
+            <div className="hero-stagger-4 lg:col-span-5 space-y-3">
+              <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+                {hero.metrics.map((m, i) => {
+                  const staggerClass =
+                    i % 4 === 0
+                      ? "lg:-translate-y-2 border-white/20"
+                      : i % 4 === 1
+                      ? "lg:translate-y-2 border-amber-300/35"
+                      : i % 4 === 2
+                      ? "lg:-translate-y-1 border-white/20"
+                      : "lg:translate-y-3 border-amber-300/35";
+                  const valText = tLoc(m.value, locale);
+                  return (
                     <div
-                      className={`font-display font-extrabold tracking-tight tabular-nums leading-snug ${
-                        m.value.length > 6
-                          ? "text-lg sm:text-xl text-white"
-                          : "text-2xl sm:text-3xl text-amber-300"
-                      }`}
+                      key={m.id || i}
+                      className={`relative rounded-xl bg-[#07182f]/80 hover:bg-[#0a2346]/90 backdrop-blur-md border p-4 sm:p-5 shadow-[0_22px_48px_-14px_rgba(4,12,26,0.72)] transition-all ${staggerClass}`}
                     >
-                      {m.value}
+                      {isEditing && (
+                        <div className="flex justify-end mb-1.5">
+                          <EditableItemActions
+                            dark
+                            itemLabel={`thẻ ${valText}`}
+                            index={i}
+                            total={hero.metrics.length}
+                            onEdit={() =>
+                              openStructuredEditor({
+                                title: `Chỉnh sửa thẻ chỉ số Hero #${i + 1}`,
+                                fields: [
+                                  { key: "value", label: "Giá trị nổi bật", type: "localized" },
+                                  { key: "label", label: "Chú thích bên dưới", type: "localized" },
+                                ],
+                                initialValue: m,
+                                onSave: (updated) =>
+                                  updateBundle((prev) => {
+                                    const metrics = [...prev.homeHero.metrics];
+                                    metrics[i] = updated;
+                                    return { ...prev, homeHero: { ...prev.homeHero, metrics } };
+                                  }),
+                              })
+                            }
+                            onMoveUp={() =>
+                              updateBundle((prev) => {
+                                const metrics = [...prev.homeHero.metrics];
+                                [metrics[i - 1], metrics[i]] = [metrics[i], metrics[i - 1]];
+                                return { ...prev, homeHero: { ...prev.homeHero, metrics } };
+                              })
+                            }
+                            onMoveDown={() =>
+                              updateBundle((prev) => {
+                                const metrics = [...prev.homeHero.metrics];
+                                [metrics[i], metrics[i + 1]] = [metrics[i + 1], metrics[i]];
+                                return { ...prev, homeHero: { ...prev.homeHero, metrics } };
+                              })
+                            }
+                            onDelete={() =>
+                              updateBundle((prev) => ({
+                                ...prev,
+                                homeHero: {
+                                  ...prev.homeHero,
+                                  metrics: prev.homeHero.metrics.filter((_, idx) => idx !== i),
+                                },
+                              }))
+                            }
+                          />
+                        </div>
+                      )}
+
+                      <div
+                        className={`font-display font-extrabold tracking-tight tabular-nums leading-snug ${
+                          valText.length > 6
+                            ? "text-lg sm:text-xl text-white"
+                            : "text-2xl sm:text-3xl text-amber-300"
+                        }`}
+                      >
+                        <EditableText
+                          value={m.value}
+                          label={`Chỉ số nổi bật thẻ #${i + 1}`}
+                          onSaveLocalized={(val) =>
+                            updateBundle((prev) => {
+                              const metrics = [...prev.homeHero.metrics];
+                              metrics[i] = { ...metrics[i], value: val };
+                              return { ...prev, homeHero: { ...prev.homeHero, metrics } };
+                            })
+                          }
+                        />
+                      </div>
+                      <div className="text-xs sm:text-[13px] text-slate-200/90 mt-1.5 leading-snug">
+                        <EditableText
+                          value={m.label}
+                          label={`Chú thích thẻ #${i + 1}`}
+                          onSaveLocalized={(val) =>
+                            updateBundle((prev) => {
+                              const metrics = [...prev.homeHero.metrics];
+                              metrics[i] = { ...metrics[i], label: val };
+                              return { ...prev, homeHero: { ...prev.homeHero, metrics } };
+                            })
+                          }
+                        />
+                      </div>
                     </div>
-                    <div className="text-xs sm:text-[13px] text-slate-200/90 mt-1.5 leading-snug">
-                      {m.label}
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+
+              {isEditing && (
+                <div className="pt-2 flex justify-end">
+                  <EditableAddButton dark label="Thêm thẻ chỉ số Hero" onClick={handleAddMetric} />
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        <OceanWaveDivider targetFill="#f4f6f8" tone="hero-to-light" />
+        <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" />
       </section>
 
-      {/* 2. CORE SERVICES: Condensed Breaking 3D Layered Showcase overlapping Hero Gradient Wave */}
-      <section className="relative z-30 bg-mineral pt-4 sm:pt-8 pb-20 sm:pb-28 overflow-x-clip">
-        <SilkRibbonBackdrop />
-
+      {/* 2. CORE SERVICES: Clean Pure White Stage, Plain Uniform Bullet List + Static Multi-Layered 3D Photos Overlapping Hero Wave */}
+      <section className="relative z-30 bg-paper pt-4 sm:pt-8 pb-20 sm:pb-28 overflow-x-clip">
         <div className="relative z-30 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none select-none font-display text-[110px] sm:text-[170px] lg:text-[210px] font-extrabold leading-none tracking-tighter text-[#0F172A]/[0.035] absolute -top-2 left-2 sm:left-4 z-0"
-          >
-            01
-          </span>
-
-          {(() => {
-            const activeSvc = SERVICES[activeSvcIdx] || SERVICES[0];
-            const activeDbSvc = dbServices.find((s) => s.slug === activeSvc.slug);
-            const activeSvcTitle =
-              locale === "zh"
-                ? activeDbSvc?.titleZh || activeSvc.title.zh
-                : locale === "en"
-                ? activeDbSvc?.titleEn || activeSvc.title.en
-                : activeDbSvc?.title || activeSvc.title.vi;
-            const rearSecondary =
-              activeSvc.slug === "khai-bao-hai-quan-thong-quan"
-                ? {
-                    src: "/images/about/sitrak_crossborder_truck.webp",
-                    alt: "Đoàn đầu kéo container GT Logistics trực chiến tại cửa khẩu",
-                    position: "object-[50%_55%]",
-                  }
-                : SERVICE_SECONDARY_IMAGES[activeSvc.slug] ||
-                  SERVICE_SECONDARY_IMAGES["khai-bao-hai-quan-thong-quan"];
-            const cornerPhoto =
-              activeSvc.slug === "van-tai-bien-dao-co-to"
-                ? {
-                    src: "/images/about/sitrak_crossborder_truck.webp",
-                    alt: "Đội xe đầu kéo container GT Logistics tại cửa khẩu",
-                    pos: "object-[50%_58%]",
-                  }
-                : {
-                    src: "/images/about/coto_island_freight.webp",
-                    alt: "Vận tải tàu biển và sà lan tuyến Cô Tô",
-                    pos: "object-center",
-                  };
-
-            return (
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 lg:items-end">
-                {/* Left Column: Oversized UPPERCASE Title + Condensed Capabilities Directly on Canvas, Bottom-Aligned */}
-                <div className="lg:col-span-6 space-y-6 lg:pb-1">
-                  <div className="space-y-4">
-                    <div
-                      aria-hidden="true"
-                      className="w-12 h-[3px] rounded-full bg-[#D95B00]"
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 lg:items-end">
+            {/* Left Column: Oversized UPPERCASE Title + Restrained Uniform Bullet List Directly on White Canvas */}
+            <div className="lg:col-span-6 space-y-6 lg:pb-1">
+              <div className="space-y-4">
+                <div
+                  aria-hidden="true"
+                  className="w-12 h-[3px] rounded-full bg-[#D95B00]"
+                />
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold uppercase text-maritime leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight">
+                  <EditableText
+                    value={hs.titleLead}
+                    label="Tiêu đề Giải pháp Tiếp vận (phần 1)"
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeServices: { ...prev.homeServices, titleLead: val },
+                      }))
+                    }
+                  />{" "}
+                  <span className="text-[#D95B00]">
+                    <EditableText
+                      value={hs.titleAccent}
+                      label="Tiêu đề Giải pháp Tiếp vận (nhấn mạnh)"
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeServices: { ...prev.homeServices, titleAccent: val },
+                        }))
+                      }
                     />
-                    <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold uppercase text-maritime leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight">
-                      {locale === "zh" ? (
-                        <>
-                          四大核心物流 <span className="text-[#D95B00]">一站式方案</span>
-                        </>
-                      ) : locale === "en" ? (
-                        <>
-                          INTEGRATED FREIGHT <span className="text-[#D95B00]">&amp; CUSTOMS</span>
-                        </>
+                  </span>
+                </h2>
+                <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[54ch]">
+                  <EditableText
+                    value={hs.description}
+                    label="Mô tả Giải pháp tiếp vận trọn gói"
+                    multiline
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeServices: { ...prev.homeServices, description: val },
+                      }))
+                    }
+                  />
+                </p>
+              </div>
+
+              {/* Uniform Checkmark Bullet List Linking Directly to Each Service */}
+              <ul className="space-y-3 pt-1 text-sm sm:text-[15px] leading-relaxed">
+                {hs.bullets.map((bul, idx) => {
+                  const dbMatch = !isEditing && bul.slug
+                    ? dbServices.find((d) => d.slug === bul.slug)
+                    : null;
+                  const displayTitle = dbMatch
+                    ? {
+                        vi: dbMatch.title || bul.title.vi,
+                        en: dbMatch.titleEn || bul.title.en,
+                        zh: dbMatch.titleZh || bul.title.zh,
+                      }
+                    : bul.title;
+                  const displayDesc = dbMatch
+                    ? {
+                        vi: dbMatch.shortDesc || bul.desc.vi,
+                        en: dbMatch.shortDescEn || bul.desc.en,
+                        zh: dbMatch.shortDescZh || bul.desc.zh,
+                      }
+                    : bul.desc;
+
+                  const content = (
+                    <>
+                      <Check
+                        className="w-4 h-4 text-[#D95B00] shrink-0 mt-1 transition-transform group-hover:scale-110"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                      <span className="flex-1">
+                        <strong className="font-semibold text-maritime group-hover:text-[#B34A00] group-hover:underline underline-offset-4 transition-colors">
+                          <EditableText
+                            value={displayTitle}
+                            label={`Tên dịch vụ #${idx + 1}`}
+                            syncHint={
+                              bul.slug
+                                ? "Tên dịch vụ liên kết đồng bộ với Trang Dịch vụ & Menu Header/Footer."
+                                : undefined
+                            }
+                            onSaveLocalized={(val) =>
+                              updateBundle((prev) => {
+                                const bullets = [...prev.homeServices.bullets];
+                                bullets[idx] = { ...bullets[idx], title: val };
+                                const next = {
+                                  ...prev,
+                                  homeServices: { ...prev.homeServices, bullets },
+                                };
+                                return bul.slug
+                                  ? syncServiceItemAcrossBundle(next, "home", bul.slug)
+                                  : next;
+                              })
+                            }
+                          />
+                          :
+                        </strong>{" "}
+                        <span className="text-slateink">
+                          <EditableText
+                            value={displayDesc}
+                            label={`Mô tả ngắn dịch vụ #${idx + 1}`}
+                            multiline
+                            syncHint={
+                              bul.slug
+                                ? "Mô tả ngắn đồng bộ với Trang Dịch vụ & Dropdown."
+                                : undefined
+                            }
+                            onSaveLocalized={(val) =>
+                              updateBundle((prev) => {
+                                const bullets = [...prev.homeServices.bullets];
+                                bullets[idx] = { ...bullets[idx], desc: val };
+                                const next = {
+                                  ...prev,
+                                  homeServices: { ...prev.homeServices, bullets },
+                                };
+                                return bul.slug
+                                  ? syncServiceItemAcrossBundle(next, "home", bul.slug)
+                                  : next;
+                              })
+                            }
+                          />
+                        </span>
+                      </span>
+                    </>
+                  );
+
+                  return (
+                    <li key={bul.id || idx} className="flex items-start gap-2 justify-between">
+                      {isEditing ? (
+                        <div className="group flex items-start gap-2.5 flex-1">
+                          {content}
+                        </div>
                       ) : (
-                        <>
-                          GIẢI PHÁP{" "}
-                          <br />
-                          TIẾP VẬN <span className="text-[#D95B00]">TRỌN GÓI</span>
-                        </>
-                      )}
-                    </h2>
-                    <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[54ch]">
-                      {locale === "zh"
-                        ? "从标准集装箱正贸通关到超限工程机械与姑苏海岛驳船，全程直营履约。"
-                        : locale === "en"
-                        ? "Direct execution from border customs filings to 50 owned container trucks and Co\u00A0To island barges."
-                        : "Từ thông quan chính ngạch tại cửa khẩu tới 50 đầu kéo container và tàu sà lan ra đảo Cô\u00A0Tô — điều hành trực tiếp không qua trung gian."}
-                    </p>
-                  </div>
-
-                  {/* Condensed 4-Service Index Directly on Canvas (No Cards) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 pt-2">
-                    {SERVICES.map((svc, idx) => {
-                      const Icon = ICON_MAP[svc.iconName];
-                      const dbSvc = dbServices.find((s) => s.slug === svc.slug);
-                      const svcTitle =
-                        locale === "zh"
-                          ? dbSvc?.titleZh || svc.title.zh
-                          : locale === "en"
-                          ? dbSvc?.titleEn || svc.title.en
-                          : dbSvc?.title || svc.title.vi;
-                      const svcShortDesc =
-                        locale === "zh"
-                          ? dbSvc?.shortDescZh || svc.shortDesc.zh
-                          : locale === "en"
-                          ? dbSvc?.shortDescEn || svc.shortDesc.en
-                          : dbSvc?.shortDesc || svc.shortDesc.vi;
-                      const isActive = idx === activeSvcIdx;
-
-                      return (
                         <Link
-                          key={svc.slug}
-                          href={`/services#${svc.anchor}`}
-                          onMouseEnter={() => setActiveSvcIdx(idx)}
-                          onFocus={() => setActiveSvcIdx(idx)}
-                          className={`group block border-t pt-3.5 transition-colors ${
-                            isActive
-                              ? "border-[#D95B00]"
-                              : "border-slate-300/80 hover:border-[#D95B00]"
-                          }`}
+                          href={bul.href || "/services"}
+                          className="group flex items-start gap-2.5 transition-colors flex-1"
                         >
-                          <div className="flex items-center justify-between gap-2 mb-1.5">
-                            <span className="inline-flex items-center gap-2 text-xs font-bold text-[#B34A00] tabular-nums">
-                              <Icon className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                              <span>0{idx + 1}</span>
-                            </span>
-                            <ArrowUpRight
-                              className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
-                                isActive ? "text-[#D95B00]" : "text-slate-400 group-hover:text-[#D95B00]"
-                              }`}
-                              strokeWidth={1.5}
-                              aria-hidden="true"
-                            />
-                          </div>
-                          <h3 className="font-display text-sm sm:text-[15px] font-extrabold text-maritime group-hover:text-[#B34A00] leading-snug transition-colors">
-                            {svcTitle}
-                          </h3>
-                          <p className="text-xs text-slateink line-clamp-2 mt-1 leading-relaxed">
-                            {svcShortDesc}
-                          </p>
+                          {content}
                         </Link>
-                      );
-                    })}
-                  </div>
+                      )}
 
-                  {/* Bottom CTA Row Flush with Illustration Bottom */}
-                  <div className="pt-2 flex flex-wrap items-center gap-4">
-                    <Link
-                      href="/services"
-                      className="pressable group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-md shadow-amber-950/15 transition-colors"
-                    >
-                      <span>
-                        {locale === "zh"
-                          ? "查看四大服务详情"
-                          : locale === "en"
-                          ? "Explore full service scope"
-                          : "Xem chi tiết 4 dịch vụ"}
-                      </span>
-                      <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
-                    </Link>
+                      {isEditing && (
+                        <EditableItemActions
+                          itemLabel={tLoc(bul.title, locale)}
+                          index={idx}
+                          total={hs.bullets.length}
+                          onEdit={() =>
+                            openStructuredEditor({
+                              title: `Sửa dòng dịch vụ #${idx + 1}`,
+                              fields: [
+                                { key: "title", label: "Tên dịch vụ", type: "localized" },
+                                { key: "desc", label: "Mô tả ngắn", type: "localizedTextarea" },
+                                { key: "href", label: "Đường dẫn liên kết", type: "text" },
+                              ],
+                              initialValue: bul,
+                              onSave: (val) =>
+                                updateBundle((prev) => {
+                                  const bullets = [...prev.homeServices.bullets];
+                                  bullets[idx] = val;
+                                  const next = {
+                                    ...prev,
+                                    homeServices: { ...prev.homeServices, bullets },
+                                  };
+                                  return bul.slug
+                                    ? syncServiceItemAcrossBundle(next, "home", bul.slug)
+                                    : next;
+                                }),
+                            })
+                          }
+                          onMoveUp={() =>
+                            updateBundle((prev) => {
+                              const bullets = [...prev.homeServices.bullets];
+                              [bullets[idx - 1], bullets[idx]] = [bullets[idx], bullets[idx - 1]];
+                              return { ...prev, homeServices: { ...prev.homeServices, bullets } };
+                            })
+                          }
+                          onMoveDown={() =>
+                            updateBundle((prev) => {
+                              const bullets = [...prev.homeServices.bullets];
+                              [bullets[idx], bullets[idx + 1]] = [bullets[idx + 1], bullets[idx]];
+                              return { ...prev, homeServices: { ...prev.homeServices, bullets } };
+                            })
+                          }
+                          onDelete={() =>
+                            updateBundle((prev) => ({
+                              ...prev,
+                              homeServices: {
+                                ...prev.homeServices,
+                                bullets: prev.homeServices.bullets.filter((_, i) => i !== idx),
+                              },
+                            }))
+                          }
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
 
-                    <Link
-                      href="/quote"
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-maritime hover:text-[#B34A00] transition-colors"
-                    >
-                      <span>
-                        {locale === "zh" ? "申请快捷报价" : locale === "en" ? "Request quote" : "Nhận báo giá"}
-                      </span>
-                      <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-                    </Link>
+              {isEditing && (
+                <EditableAddButton
+                  label="Thêm dịch vụ nổi bật"
+                  onClick={handleAddHomeServiceBullet}
+                />
+              )}
+
+              {/* Bottom CTA Row Flush with Illustration Bottom */}
+              <div className="pt-2 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/services"
+                  className="pressable group inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-md shadow-amber-950/15 transition-colors"
+                >
+                  <span>
+                    <EditableText
+                      value={hs.btnDetail}
+                      label="Nút xem chi tiết dịch vụ"
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeServices: { ...prev.homeServices, btnDetail: val },
+                        }))
+                      }
+                    />
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/quote"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-maritime hover:text-[#B34A00] transition-colors"
+                >
+                  <span>
+                    <EditableText
+                      value={hs.btnQuote}
+                      label="Nút nhận báo giá khối dịch vụ"
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeServices: { ...prev.homeServices, btnQuote: val },
+                        }))
+                      }
+                    />
+                  </span>
+                  <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Column: Static Multi-Layered 3D Showcase Overlapping Hero Wave */}
+            <div className="lg:col-span-6 relative z-30 -mt-10 sm:-mt-16 lg:-mt-28">
+              <div className="relative pl-4 sm:pl-10 pr-1 pb-0">
+                {/* Layer 0: Subtle Blueprint Architectural Backdrop */}
+                <div
+                  aria-hidden="true"
+                  className="hidden sm:block absolute top-16 -right-2 left-14 bottom-4 rounded-2xl bg-blueprint-dots border border-slate-200/80 bg-[#F8FAFC]/60"
+                />
+
+                {/* Layer 1: Static SITRAK Heavy Cross-Border Fleet Frame Rising Across Hero Wave */}
+                <div className="relative z-10 w-[72%] sm:w-[70%] ml-3 sm:ml-6 aspect-[4/3] rounded-2xl overflow-hidden border-[5px] border-white shadow-[0_28px_68px_-14px_rgba(6,19,38,0.40)] bg-maritime -rotate-2 -mb-6 sm:-mb-8">
+                  <Image
+                    src={hs.imageTop}
+                    alt="Đội xe đầu kéo container chính chủ GT Logistics vận hành tuyến biên mậu"
+                    fill
+                    loading="lazy"
+                    unoptimized={hs.imageTop.startsWith("/uploads/")}
+                    className="object-cover object-[50%_55%]"
+                    sizes="(max-width: 1024px) 72vw, 35vw"
+                  />
+                  <EditableImageOverlay
+                    label="Đổi ảnh trên"
+                    currentUrl={hs.imageTop}
+                    compact
+                    onSelect={(url) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeServices: { ...prev.homeServices, imageTop: url },
+                      }))
+                    }
+                  />
+                </div>
+
+                {/* Layer 2: Primary Foreground 4:3 Border Customs & Transfer Showcase */}
+                <div className="relative z-20 ml-auto w-[92%] sm:w-[90%] rounded-2xl overflow-hidden border-[6px] border-white shadow-[0_32px_80px_-16px_rgba(6,19,38,0.42)] bg-slate-200 rotate-[1.2deg]">
+                  <div className="relative aspect-[4/3] w-full">
+                    <Image
+                      src={hs.imageMain}
+                      alt="Hoạt động sang tải container và thông quan chính ngạch tại cửa khẩu Việt – Trung"
+                      fill
+                      loading="lazy"
+                      unoptimized={hs.imageMain.startsWith("/uploads/")}
+                      className="object-cover object-center"
+                      sizes="(max-width: 1024px) 92vw, 45vw"
+                    />
+                    <EditableImageOverlay
+                      label="Đổi ảnh chính"
+                      currentUrl={hs.imageMain}
+                      onSelect={(url) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeServices: { ...prev.homeServices, imageMain: url },
+                        }))
+                      }
+                    />
                   </div>
                 </div>
 
-                {/* Right Column: Multi-Layered 3D Illustration Collage Overlapping Hero Ocean Wave/Gradient */}
-                <div className="lg:col-span-6 relative z-30 -mt-10 sm:-mt-16 lg:-mt-28">
-                  <div className="relative pl-4 sm:pl-10 pr-1 pb-0">
-                    {/* Layer 0: Subtle Blueprint Architectural Backdrop */}
-                    <div
-                      aria-hidden="true"
-                      className="hidden sm:block absolute top-16 -right-2 left-14 bottom-4 rounded-2xl bg-blueprint-dots border border-slate-300/60 bg-white/40"
-                    />
-
-                    {/* Layer 1: Tall Upper Peeking Tilted Secondary Photo Crossing Hero Wave Gradient */}
-                    <div className="relative z-10 w-[72%] sm:w-[70%] ml-3 sm:ml-6 aspect-[4/3] rounded-2xl overflow-hidden border-[5px] border-white shadow-[0_28px_68px_-14px_rgba(6,19,38,0.40)] bg-maritime -rotate-2 -mb-6 sm:-mb-8">
-                      <Image
-                        src={rearSecondary.src}
-                        alt={rearSecondary.alt}
-                        fill
-                        loading="lazy"
-                        className={`object-cover ${rearSecondary.position || "object-center"}`}
-                        sizes="(max-width: 1024px) 72vw, 35vw"
-                      />
-                    </div>
-
-                    {/* Layer 2: Primary Foreground 4:3 Active Service Photo Frame */}
-                    <div className="relative z-20 ml-auto w-[92%] sm:w-[90%] rounded-2xl overflow-hidden border-[6px] border-white shadow-[0_32px_80px_-16px_rgba(6,19,38,0.42)] bg-slate-200 rotate-[1.2deg]">
-                      <div className="relative aspect-[4/3] w-full">
-                        <Image
-                          src={activeSvc.image}
-                          alt={activeSvcTitle}
-                          fill
-                          loading="lazy"
-                          className={`object-cover transition-all duration-300 ${
-                            activeSvc.slug === "van-chuyen-hang-dac-thu"
-                              ? "object-[50%_58%]"
-                              : activeSvc.slug === "van-tai-bien-dao-co-to"
-                              ? "object-[50%_68%]"
-                              : "object-center"
-                          }`}
-                          sizes="(max-width: 1024px) 92vw, 45vw"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#061833]/85 via-[#061833]/35 to-transparent"
-                        />
-                        <div className="absolute right-4 sm:right-5 left-44 sm:left-48 bottom-4 sm:bottom-5 text-right text-white">
-                          <div className="text-[11px] font-bold tracking-wider uppercase text-amber-300 tabular-nums">
-                            0{activeSvcIdx + 1} / {tLoc(activeSvc.shortTitle, locale)}
-                          </div>
-                          <div className="font-display text-sm sm:text-base font-bold truncate mt-0.5">
-                            {activeSvcTitle}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Layer 3: Asymmetric Protruding 1:1 Lower-Left Marine/Customs Frame Flush at Bottom */}
-                    <div className="hidden sm:block absolute bottom-0 left-0 w-36 md:w-44 aspect-square rounded-2xl overflow-hidden border-[6px] border-white shadow-[0_24px_60px_rgba(6,19,38,0.34)] bg-maritime z-30 -rotate-2">
-                      <Image
-                        src={cornerPhoto.src}
-                        alt={cornerPhoto.alt}
-                        fill
-                        loading="lazy"
-                        className={`object-cover ${cornerPhoto.pos}`}
-                        sizes="176px"
-                      />
-                    </div>
-                  </div>
+                {/* Layer 3: Asymmetric Protruding 1:1 Lower-Left Cô Tô Island Shipping Frame */}
+                <div className="hidden sm:block absolute bottom-0 left-0 w-36 md:w-44 aspect-square rounded-2xl overflow-hidden border-[6px] border-white shadow-[0_24px_60px_rgba(6,19,38,0.34)] bg-maritime z-30 -rotate-2">
+                  <Image
+                    src={hs.imageCorner}
+                    alt="Vận tải tàu biển và sà lan tuyến Cô Tô"
+                    fill
+                    loading="lazy"
+                    unoptimized={hs.imageCorner.startsWith("/uploads/")}
+                    className="object-cover object-center"
+                    sizes="176px"
+                  />
+                  <EditableImageOverlay
+                    label="Đổi ảnh góc"
+                    currentUrl={hs.imageCorner}
+                    compact
+                    onSelect={(url) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeServices: { ...prev.homeServices, imageCorner: url },
+                      }))
+                    }
+                  />
                 </div>
               </div>
-            );
-          })()}
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 3. INTERACTIVE BORDER GATE CORRIDOR SELECTOR */}
-      <CorridorSelector borderGatesData={borderGatesData} />
+      <CorridorSelector borderGatesCms={activeBundle.borderGates} />
 
-      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND (Clearer Fleet Background + Open Pipeline Left + Dark Translucent Vertical Ecosystem Right + Dual Wavy Gradient Bleed) */}
+      {/* 4. MARITIME NAVY FLEET & ECOSYSTEM BAND */}
       <section className="relative z-20 -mt-12 sm:-mt-16 -mb-12 sm:-mb-16 pt-32 sm:pt-40 pb-36 sm:pb-44 text-white overflow-x-clip">
-        {/* Background Fleet Photography (Clearer Depth) + Dual Wavy Gradient Borders */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#061833]"
         >
           <Image
-            src="/images/about/fleet_horizontal.jpg"
+            src={whyUs.bgImage}
             alt=""
             fill
             loading="lazy"
+            unoptimized={whyUs.bgImage.startsWith("/uploads/")}
             className="object-cover object-center opacity-35 scale-[1.03]"
             sizes="100vw"
           />
@@ -713,125 +915,376 @@ export function HomeView({
             }}
           />
 
-          {/* Top Wavy Gradient Bleed Transitioning From Section 3 (Corridor) */}
           <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" edge="top" />
-
-          {/* Bottom Wavy Gradient Bleed Transitioning Into Section 5 (News) */}
           <OceanWaveDivider targetFill="#ffffff" tone="hero-to-light" edge="bottom" />
         </div>
 
-        {/* Two-Column Elevated Foreground: Left Connected Pipeline Directly on Background, Right Vertical Translucent Ecosystem Stack */}
+        {isEditing && (
+          <div className="absolute top-14 right-4 sm:right-8 z-30">
+            <EditableImageOverlay
+              label="Đổi ảnh nền đội xe 50 xe"
+              currentUrl={whyUs.bgImage}
+              onSelect={(url) =>
+                updateBundle((prev) => ({
+                  ...prev,
+                  homeWhyUs: { ...prev.homeWhyUs, bgImage: url },
+                }))
+              }
+            />
+          </div>
+        )}
+
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Left Column: Title + Connected Vertical Pipeline Directly on Fleet Background (No Cards) */}
+            {/* Left Column: Title + Connected Vertical Pipeline */}
             <div className="lg:col-span-7 space-y-7">
-              <div className="space-y-3">
-                <div
-                  aria-hidden="true"
-                  className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-sky-400"
-                />
-                <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white leading-[1.2] lg:leading-[1.2] tracking-tight drop-shadow-[0_2px_12px_rgba(4,12,26,0.75)]">
-                  {locale === "zh"
-                    ? "自有车队与生态联运实力"
-                    : locale === "en"
-                    ? "Owned trucks, owned barges, single accountability"
-                    : "Chủ động đội 50 xe đầu kéo và tàu sà lan biển đảo"}
+              <div className="space-y-4">
+                <div aria-hidden="true" className="w-12 h-[3px] rounded-full bg-[#D95B00]" />
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold uppercase text-white leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight drop-shadow-[0_2px_12px_rgba(4,12,26,0.75)]">
+                  <EditableText
+                    value={whyUs.titleLead}
+                    label="Tiêu đề Chủ động đội xe (dòng 1)"
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeWhyUs: { ...prev.homeWhyUs, titleLead: val },
+                      }))
+                    }
+                  />{" "}
+                  <span className="text-amber-400">
+                    <EditableText
+                      value={whyUs.titleAccent}
+                      label="Tiêu đề Chủ động đội xe (nhấn mạnh)"
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => ({
+                          ...prev,
+                          homeWhyUs: { ...prev.homeWhyUs, titleAccent: val },
+                        }))
+                      }
+                    />
+                  </span>
                 </h2>
                 <p className="text-slate-100/95 text-sm sm:text-base leading-relaxed max-w-2xl drop-shadow-[0_1px_8px_rgba(4,12,26,0.65)]">
-                  {locale === "zh"
-                    ? whyUsData?.descriptionZh ||
-                      "GT 物流全面整合口岸通关、集装箱车队直运与姑苏海运专班，实现直接把控时效、运价与货物安全。"
-                    : locale === "en"
-                    ? whyUsData?.descriptionEn ||
-                      "GT Logistics integrates border customs clearance, owned container trucking, and Co To Island marine barges as one closed-loop network."
-                    : whyUsData?.description ||
-                      "Hệ sinh thái Logistics GT kết nối đồng bộ thông quan cửa khẩu, đội xe đầu kéo container và Vận Tải Cô Tô từ cửa khẩu tới nhà máy hoặc bến đảo."}
+                  <EditableText
+                    value={whyUs.description}
+                    label="Mô tả chung khối đội xe 50 xe"
+                    multiline
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeWhyUs: { ...prev.homeWhyUs, description: val },
+                      }))
+                    }
+                  />
                 </p>
               </div>
 
-              {/* Connected Vertical Pipeline Directly Over Background Image */}
-              <ol className="relative pl-12 space-y-7 pt-1">
+              {/* Connected Vertical Pipeline */}
+              <div className="relative">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute left-[17px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-[#D95B00] via-sky-300/80 to-[#D95B00]/50"
                 />
-                {proofPoints.map((pt, idx) => (
-                  <li key={idx} className="relative group">
+                <ol className="relative pl-12 space-y-7 pt-1">
+                  {whyUs.items.map((pt, idx) => (
+                  <li key={pt.id || idx} className="relative group">
                     <span className="absolute -left-12 top-0.5 w-9 h-9 rounded-full bg-[#D95B00] text-white flex items-center justify-center shadow-[0_6px_18px_rgba(217,91,0,0.45)] ring-4 ring-[#061833]/85">
                       <Check className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
                     </span>
-                    <div className="space-y-1">
-                      <h3 className="text-base sm:text-lg font-extrabold text-white leading-snug drop-shadow-[0_1px_10px_rgba(4,12,26,0.85)]">
-                        {pt.title}
-                      </h3>
-                      <p className="text-sm text-slate-100/90 leading-relaxed drop-shadow-[0_1px_8px_rgba(4,12,26,0.75)]">
-                        {pt.desc}
-                      </p>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="space-y-1 flex-1">
+                        <h3 className="text-base sm:text-lg font-extrabold text-white leading-snug drop-shadow-[0_1px_10px_rgba(4,12,26,0.85)]">
+                          <EditableText
+                            value={pt.title}
+                            label={`Điểm mạnh đội xe #${idx + 1}`}
+                            onSaveLocalized={(val) =>
+                              updateBundle((prev) => {
+                                const items = [...prev.homeWhyUs.items];
+                                items[idx] = { ...items[idx], title: val };
+                                return { ...prev, homeWhyUs: { ...prev.homeWhyUs, items } };
+                              })
+                            }
+                          />
+                        </h3>
+                        <p className="text-sm text-slate-100/90 leading-relaxed drop-shadow-[0_1px_8px_rgba(4,12,26,0.75)]">
+                          <EditableText
+                            value={pt.desc}
+                            label={`Chi tiết điểm mạnh #${idx + 1}`}
+                            multiline
+                            onSaveLocalized={(val) =>
+                              updateBundle((prev) => {
+                                const items = [...prev.homeWhyUs.items];
+                                items[idx] = { ...items[idx], desc: val };
+                                return { ...prev, homeWhyUs: { ...prev.homeWhyUs, items } };
+                              })
+                            }
+                          />
+                        </p>
+                      </div>
+
+                      {isEditing && (
+                        <EditableItemActions
+                          dark
+                          itemLabel={tLoc(pt.title, locale)}
+                          index={idx}
+                          total={whyUs.items.length}
+                          onMoveUp={() =>
+                            updateBundle((prev) => {
+                              const items = [...prev.homeWhyUs.items];
+                              [items[idx - 1], items[idx]] = [items[idx], items[idx - 1]];
+                              return { ...prev, homeWhyUs: { ...prev.homeWhyUs, items } };
+                            })
+                          }
+                          onMoveDown={() =>
+                            updateBundle((prev) => {
+                              const items = [...prev.homeWhyUs.items];
+                              [items[idx], items[idx + 1]] = [items[idx + 1], items[idx]];
+                              return { ...prev, homeWhyUs: { ...prev.homeWhyUs, items } };
+                            })
+                          }
+                          onDelete={() =>
+                            updateBundle((prev) => ({
+                              ...prev,
+                              homeWhyUs: {
+                                ...prev.homeWhyUs,
+                                items: prev.homeWhyUs.items.filter((_, i) => i !== idx),
+                              },
+                            }))
+                          }
+                        />
+                      )}
                     </div>
                   </li>
                 ))}
-              </ol>
+                </ol>
+              </div>
+
+              {isEditing && (
+                <div className="pl-12">
+                  <EditableAddButton
+                    dark
+                    label="Thêm điểm mạnh đội xe"
+                    onClick={handleAddWhyUsPoint}
+                  />
+                </div>
+              )}
             </div>
 
-            {/* Right Column: Vertical Stack of 3 Darker Translucent Company Cards */}
+            {/* Right Column: Vertical Stack of Darker Translucent Company Cards (Shared Ecosystem) */}
             <div className="lg:col-span-5 flex flex-col gap-4">
-              {ECOSYSTEM_UNITS.map((unit) => (
+              {ecoUnits.map((unit, idx) => (
                 <div
-                  key={unit.name}
+                  key={`${unit.name.vi}-${idx}`}
                   className="rounded-2xl bg-[#020A17]/88 hover:bg-[#041229]/95 backdrop-blur-md border border-white/20 p-5 sm:p-6 space-y-2.5 transition-colors shadow-[0_24px_56px_-12px_rgba(2,8,20,0.72)]"
                 >
+                  {isEditing && (
+                    <div className="flex justify-end">
+                      <EditableItemActions
+                        dark
+                        itemLabel={tLoc(unit.name, locale)}
+                        index={idx}
+                        total={ecoUnits.length}
+                        onEdit={() =>
+                          openStructuredEditor({
+                            title: `Chỉnh sửa đơn vị: ${tLoc(unit.name, locale)}`,
+                            subtitle: "Dữ liệu này đồng bộ chung giữa Trang chủ, Giới thiệu và Hồ sơ năng lực PDF.",
+                            fields: [
+                              { key: "tag", label: "Nhãn phân loại", type: "localized" },
+                              { key: "metric", label: "Chỉ số (VD: 50+, 24/7)", type: "text" },
+                              { key: "metricLabel", label: "Chú thích chỉ số", type: "localized" },
+                              { key: "name", label: "Tên công ty / đơn vị", type: "localized" },
+                              { key: "role", label: "Vai trò", type: "localized" },
+                              { key: "desc", label: "Mô tả ngắn", type: "localizedTextarea" },
+                            ],
+                            initialValue: unit,
+                            onSave: (val) =>
+                              updateBundle((prev) => {
+                                const nextEco = [...prev.ecosystemUnits];
+                                nextEco[idx] = val;
+                                return { ...prev, ecosystemUnits: nextEco };
+                              }),
+                          })
+                        }
+                        onMoveUp={() =>
+                          updateBundle((prev) => {
+                            const nextEco = [...prev.ecosystemUnits];
+                            [nextEco[idx - 1], nextEco[idx]] = [nextEco[idx], nextEco[idx - 1]];
+                            return { ...prev, ecosystemUnits: nextEco };
+                          })
+                        }
+                        onMoveDown={() =>
+                          updateBundle((prev) => {
+                            const nextEco = [...prev.ecosystemUnits];
+                            [nextEco[idx], nextEco[idx + 1]] = [nextEco[idx + 1], nextEco[idx]];
+                            return { ...prev, ecosystemUnits: nextEco };
+                          })
+                        }
+                        onDelete={() =>
+                          updateBundle((prev) => ({
+                            ...prev,
+                            ecosystemUnits: prev.ecosystemUnits.filter((_, i) => i !== idx),
+                          }))
+                        }
+                      />
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/15">
                     <span className="text-xs font-semibold text-amber-300">
-                      {tLoc(unit.tag, locale)}
+                      <EditableText
+                        value={unit.tag}
+                        label={`Nhãn đơn vị #${idx + 1}`}
+                        syncHint="Đồng bộ với trang Giới thiệu & Hồ sơ PDF."
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) => {
+                            const nextEco = [...prev.ecosystemUnits];
+                            nextEco[idx] = { ...nextEco[idx], tag: val };
+                            return { ...prev, ecosystemUnits: nextEco };
+                          })
+                        }
+                      />
                     </span>
                     <span className="font-display text-xl sm:text-2xl font-extrabold text-white tabular-nums">
-                      {unit.metric}
+                      <EditableText
+                        value={unit.metric}
+                        label={`Chỉ số (${tLoc(unit.name, locale)})`}
+                        plainText
+                        syncHint="Đồng bộ với trang Giới thiệu & Hồ sơ PDF."
+                        onSavePlain={(val) =>
+                          updateBundle((prev) => {
+                            const nextEco = [...prev.ecosystemUnits];
+                            nextEco[idx] = { ...nextEco[idx], metric: val };
+                            return { ...prev, ecosystemUnits: nextEco };
+                          })
+                        }
+                      />
                     </span>
                   </div>
                   <div>
                     <h3 translate="no" className="text-base sm:text-lg font-bold text-white">
-                      {unit.name}
+                      <EditableText
+                        value={unit.name}
+                        label={`Tên đơn vị #${idx + 1}`}
+                        syncHint="Đồng bộ với trang Giới thiệu & Hồ sơ PDF."
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) => {
+                            const nextEco = [...prev.ecosystemUnits];
+                            nextEco[idx] = { ...nextEco[idx], name: val };
+                            return { ...prev, ecosystemUnits: nextEco };
+                          })
+                        }
+                      />
                     </h3>
                     <p className="text-xs text-sky-300 font-semibold mt-0.5">
-                      {tLoc(unit.role, locale)}
+                      <EditableText
+                        value={unit.role}
+                        label={`Vai trò (${tLoc(unit.name, locale)})`}
+                        syncHint="Đồng bộ với trang Giới thiệu & Hồ sơ PDF."
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) => {
+                            const nextEco = [...prev.ecosystemUnits];
+                            nextEco[idx] = { ...nextEco[idx], role: val };
+                            return { ...prev, ecosystemUnits: nextEco };
+                          })
+                        }
+                      />
                     </p>
                   </div>
                   <p className="text-sm text-slate-200/95 leading-relaxed">
-                    {tLoc(unit.desc, locale)}
+                    <EditableText
+                      value={unit.desc}
+                      label={`Mô tả (${tLoc(unit.name, locale)})`}
+                      multiline
+                      syncHint="Đồng bộ với trang Giới thiệu & Hồ sơ PDF."
+                      onSaveLocalized={(val) =>
+                        updateBundle((prev) => {
+                          const nextEco = [...prev.ecosystemUnits];
+                          nextEco[idx] = { ...nextEco[idx], desc: val };
+                          return { ...prev, ecosystemUnits: nextEco };
+                        })
+                      }
+                    />
                   </p>
                 </div>
               ))}
+
+              {isEditing && (
+                <div className="pt-1 flex justify-end">
+                  <EditableAddButton
+                    dark
+                    label="Thêm đơn vị vào hệ sinh thái"
+                    onClick={handleAddEcosystemUnit}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. LATEST OPERATIONAL UPDATES (Generous top clearance for Section 4 wavy gradient bleed) */}
-      <section className="bg-paper pt-24 sm:pt-28 pb-16 sm:pb-20 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 5. LATEST OPERATIONAL UPDATES */}
+      <section className="relative bg-paper pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-x-clip">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-200/80">
-            <div className="space-y-3">
-              <div
-                aria-hidden="true"
-                className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
-              />
-              <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
-                {locale === "zh"
-                  ? "通关指南与口岸动态"
-                  : locale === "en"
-                  ? "Border updates and customs guides"
-                  : "Cẩm nang nghiệp vụ và tin tức cửa khẩu"}
+            <div className="space-y-4">
+              <div aria-hidden="true" className="w-12 h-[3px] rounded-full bg-[#D95B00]" />
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-[40px] font-extrabold uppercase text-maritime leading-[1.12] sm:leading-[1.12] lg:leading-[1.12] tracking-tight">
+                <EditableText
+                  value={homeNews.titleLead}
+                  label="Tiêu đề Tin tức Trang chủ (phần 1)"
+                  onSaveLocalized={(val) =>
+                    updateBundle((prev) => ({
+                      ...prev,
+                      homeNews: { ...prev.homeNews, titleLead: val },
+                    }))
+                  }
+                />{" "}
+                <span className="text-[#D95B00]">
+                  <EditableText
+                    value={homeNews.titleAccent}
+                    label="Tiêu đề Tin tức Trang chủ (nhấn mạnh)"
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeNews: { ...prev.homeNews, titleAccent: val },
+                      }))
+                    }
+                  />
+                </span>
               </h2>
             </div>
-            <Link
-              href="/news"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:text-gantry transition-colors"
-            >
-              <span>
-                {locale === "zh" ? "浏览全部文章" : locale === "en" ? "All articles" : "Xem toàn bộ bài viết"}
-              </span>
-              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-            </Link>
+
+            <div className="flex items-center gap-3">
+              {isEditing && (
+                <Link
+                  href="/admin/posts"
+                  data-studio-allow-nav="true"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-300 text-[#B34A00] hover:bg-[#D95B00] hover:text-white text-xs font-bold transition-colors"
+                >
+                  <span>Thêm / Sửa bài viết</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              )}
+
+              <Link
+                href="/news"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-cobalt hover:text-gantry transition-colors"
+              >
+                <span>
+                  <EditableText
+                    value={homeNews.btnAll}
+                    label="Nhãn xem toàn bộ bài viết"
+                    onSaveLocalized={(val) =>
+                      updateBundle((prev) => ({
+                        ...prev,
+                        homeNews: { ...prev.homeNews, btnAll: val },
+                      }))
+                    }
+                  />
+                </span>
+                <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 pt-8">
@@ -885,7 +1338,16 @@ export function HomeView({
                   </div>
                   <div className="px-5 sm:px-6 pb-5 pt-3 border-t border-slate-100 text-xs font-semibold text-[#D95B00] inline-flex items-center justify-between">
                     <span>
-                      {locale === "zh" ? "阅读全文" : locale === "en" ? "Read guide" : "Đọc chi tiết"}
+                      <EditableText
+                        value={homeNews.readMoreLabel}
+                        label="Nhãn Đọc chi tiết bài viết"
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) => ({
+                            ...prev,
+                            homeNews: { ...prev.homeNews, readMoreLabel: val },
+                          }))
+                        }
+                      />
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 hover-arrow-nudge" strokeWidth={1.5} aria-hidden="true" />
                   </div>
@@ -900,7 +1362,12 @@ export function HomeView({
       <section className="relative bg-mineral py-16 sm:py-24 overflow-x-clip">
         <SilkRibbonBackdrop />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <QuoteFormPanel hotline={displayHotline} taxCode={settings.taxCode} />
+          <QuoteFormPanel
+            hotline={displayHotline}
+            taxCode={displayTaxCode}
+            quotePanelData={activeBundle.quotePanel}
+            servicesList={activeBundle.servicesPage.items}
+          />
         </div>
       </section>
     </div>

@@ -2,7 +2,9 @@ import React from "react";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getPosts } from "@/modules/posts/actions";
 import { getSiteSettings } from "@/modules/settings/actions";
+import { getCurrentAdmin } from "@/lib/auth";
 import { getServerLocale } from "@/lib/i18n/server";
+import { buildPageMetadata } from "@/lib/seo";
 import { NewsDetailView } from "@/components/news/NewsDetailView";
 import type { SerializedPostSummary } from "@/components/home/HomeView";
 
@@ -14,8 +16,11 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const [{ slug }, locale] = await Promise.all([params, getServerLocale()]);
-  const post = await getPostBySlug(slug, { incrementView: false });
+  const [{ slug }, locale, admin] = await Promise.all([params, getServerLocale(), getCurrentAdmin()]);
+  const post = await getPostBySlug(slug, {
+    incrementView: false,
+    includeUnpublished: Boolean(admin),
+  });
   if (!post) return { title: "Bài viết không tồn tại" };
 
   const title =
@@ -27,15 +32,13 @@ export async function generateMetadata({
       ? post.excerptEn || post.excerpt
       : post.excerpt;
 
-  return {
+  return buildPageMetadata({
     title,
     description: excerpt,
-    openGraph: {
-      title,
-      description: excerpt,
-      images: [post.coverImage],
-    },
-  };
+    path: `/news/${slug}`,
+    image: post.coverImage,
+    type: "article",
+  });
 }
 
 export default async function NewsDetailPage({
@@ -43,9 +46,10 @@ export default async function NewsDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, admin] = await Promise.all([params, getCurrentAdmin()]);
+  const isAdmin = Boolean(admin);
   const [post, recentRaw, settings] = await Promise.all([
-    getPostBySlug(slug, { incrementView: true }),
+    getPostBySlug(slug, { incrementView: !isAdmin, includeUnpublished: isAdmin }),
     getPosts({ limit: 6, publishedOnly: true }),
     getSiteSettings(),
   ]);
@@ -69,7 +73,7 @@ export default async function NewsDetailPage({
     coverImage: post.coverImage,
     category: post.category,
     publishedAt: new Date(post.publishedAt).toISOString(),
-    viewCount: (post.viewCount || 0) + 1,
+    viewCount: isAdmin ? post.viewCount || 0 : (post.viewCount || 0) + 1,
     authorName: post.author?.fullName || null,
   };
 

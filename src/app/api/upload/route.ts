@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminRole } from "@/lib/auth";
+import { isDangerousSvg } from "@/lib/security";
 import { getStorageStats, deleteUploadedFile } from "@/lib/storage";
 import fs from "fs";
 import path from "path";
 
 const NO_STORE_HEADERS = { "Cache-Control": "no-store, no-cache, must-revalidate" };
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 
 /**
  * Kiểm tra magic bytes nhị phân để đảm bảo file ảnh đúng định dạng thực tế, không giả mạo phần mở rộng.
@@ -40,24 +42,6 @@ function hasValidImageMagicBytes(ext: string, buf: Buffer): boolean {
   return false;
 }
 
-function isDangerousSvg(svgText: string): boolean {
-  if (!/<svg\b/i.test(svgText)) return true;
-  const dangerousPatterns = [
-    /<script\b/i,
-    /<foreignObject\b/i,
-    /<iframe\b/i,
-    /<object\b/i,
-    /<embed\b/i,
-    /<animate\b/i,
-    /<set\b/i,
-    /\bon[a-z]+\s*=/i,
-    /javascript\s*:/i,
-    /vbscript\s*:/i,
-    /data\s*:\s*text\/html/i,
-  ];
-  return dangerousPatterns.some((pattern) => pattern.test(svgText));
-}
-
 // GET: Lấy danh sách ảnh trong public/uploads và thư viện ảnh có sẵn kèm thông tin dung lượng
 export async function GET() {
   const { admin, errorStatus } = await requireAdminRole(["ADMIN", "EDITOR"]);
@@ -69,49 +53,65 @@ export async function GET() {
   }
 
   const results: { url: string; name: string; size?: number; createdAt?: string; folder: string }[] = [];
+  const IMAGE_EXT = /\.(jpe?g|png|webp|gif|svg)$/i;
 
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  if (fs.existsSync(uploadsDir)) {
-    const files = fs.readdirSync(uploadsDir);
-    for (const f of files) {
-      if (f === ".gitkeep") continue;
-      if (/\.(jpe?g|png|webp|gif|svg)$/i.test(f)) {
+  const scanFolder = (
+    subParts: string[],
+    urlPrefix: string,
+    folderLabel: string,
+    recursive = false
+  ) => {
+    const targetDir = path.join(process.cwd(), "public", ...subParts);
+    if (!fs.existsSync(targetDir)) return;
+
+    const walk = (dir: string, relUrl: string) => {
+      let entries: fs.Dirent[] = [];
+      try {
+        entries = fs.readdirSync(dir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const entry of entries) {
+        if (entry.name.startsWith(".") || entry.name === ".gitkeep") continue;
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (recursive && entry.name !== "thumbs") {
+            walk(fullPath, `${relUrl}/${entry.name}`);
+          }
+          continue;
+        }
+        if (!entry.isFile() || !IMAGE_EXT.test(entry.name)) continue;
         try {
-          const stat = fs.statSync(path.join(uploadsDir, f));
+          const stat = fs.statSync(fullPath);
           results.push({
-            url: `/uploads/${f}`,
-            name: f,
+            url: `${relUrl}/${entry.name}`,
+            name: entry.name,
             size: stat.size,
             createdAt: stat.mtime.toISOString(),
-            folder: "uploads",
+            folder: folderLabel,
           });
         } catch {
-          results.push({ url: `/uploads/${f}`, name: f, folder: "uploads" });
+          results.push({ url: `${relUrl}/${entry.name}`, name: entry.name, folder: folderLabel });
         }
       }
-    }
-  }
+    };
 
-  const vietphucDir = path.join(process.cwd(), "public", "images", "vietphuc");
-  if (fs.existsSync(vietphucDir)) {
-    const files = fs.readdirSync(vietphucDir);
-    for (const f of files) {
-      if (/\.webp$/i.test(f)) {
-        try {
-          const stat = fs.statSync(path.join(vietphucDir, f));
-          results.push({
-            url: `/images/vietphuc/${f}`,
-            name: f,
-            size: stat.size,
-            createdAt: stat.mtime.toISOString(),
-            folder: "vietphuc",
-          });
-        } catch {
-          results.push({ url: `/images/vietphuc/${f}`, name: f, folder: "vietphuc" });
-        }
-      }
-    }
-  }
+    walk(targetDir, urlPrefix);
+  };
+
+  scanFolder(["uploads"], "/uploads", "uploads");
+  scanFolder(["images", "hero"], "/images/hero", "hero");
+  scanFolder(["images", "about"], "/images/about", "about");
+  scanFolder(["images", "services"], "/images/services", "services");
+  scanFolder(["images", "vietphuc"], "/images/vietphuc", "vietphuc");
+  scanFolder(["images", "partners"], "/images/partners", "partners");
+  scanFolder(["images"], "/images", "branding", false);
+
+  results.sort((a, b) => {
+    if (a.folder === "uploads" && b.folder !== "uploads") return -1;
+    if (a.folder !== "uploads" && b.folder === "uploads") return 1;
+    return a.name.localeCompare(b.name);
+  });
 
   const storage = await getStorageStats();
 
@@ -132,7 +132,26 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const formData = await req.formData();
+    const contentLengthHeader = req.headers.get("content-length");
+    if (contentLengthHeader) {
+      const declaredBytes = Number.parseInt(contentLengthHeader, 10);
+      if (Number.isFinite(declaredBytes) && declaredBytes > MAX_UPLOAD_BYTES + 1024 * 1024) {
+        return NextResponse.json(
+          { error: "Dung lượng ảnh không hợp lệ (tối đa 15MB/file)." },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+    }
+
+    let formData: FormData;
+    try {
+      formData = await req.formData();
+    } catch {
+      return NextResponse.json(
+        { error: "Dữ liệu tệp tải lên không hợp lệ hoặc vượt quá giới hạn 15MB." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
     const file = formData.get("file") as File | null;
 
     if (!file) {
@@ -159,7 +178,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (file.size === 0 || file.size > 15 * 1024 * 1024) {
+    if (file.size === 0 || file.size > MAX_UPLOAD_BYTES) {
       return NextResponse.json(
         { error: "Dung lượng ảnh không hợp lệ (tối đa 15MB/file)." },
         { status: 400, headers: NO_STORE_HEADERS }

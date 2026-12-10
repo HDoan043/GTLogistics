@@ -13,10 +13,12 @@ import {
   ExternalLink,
   ShieldCheck,
   LayoutTemplate,
+  BookOpen,
   Eye,
   HardDrive,
   Menu,
   X,
+  KeyRound,
 } from "lucide-react";
 
 interface AdminSidebarProps {
@@ -35,6 +37,16 @@ export function AdminSidebar({ adminName, adminEmail, adminRole = "ADMIN", logou
       href: "/admin/dashboard",
       label: "Bảng Tổng Quan",
       icon: LayoutDashboard,
+    },
+    {
+      href: "/admin/content",
+      label: "Sửa Giao Diện Web",
+      icon: LayoutTemplate,
+    },
+    {
+      href: "/admin/profile",
+      label: "Cập Nhật Hồ Sơ Năng Lực",
+      icon: BookOpen,
     },
     ...(adminRole === "ADMIN"
       ? [
@@ -99,13 +111,14 @@ export function AdminSidebar({ adminName, adminEmail, adminRole = "ADMIN", logou
 
       {/* Main Sidebar */}
       <aside
+        data-admin-sidebar="true"
         className={`${
-          mobileOpen ? "block" : "hidden"
-        } md:flex w-full md:w-64 bg-slate-950 text-slate-300 flex-col justify-between shrink-0 shadow-xl border-r border-slate-800 z-30 md:min-h-screen`}
+          mobileOpen ? "flex" : "hidden"
+        } md:flex w-full md:w-64 bg-slate-950 text-slate-300 flex-col justify-between shrink-0 shadow-xl border-r border-slate-800 z-30 md:sticky md:top-0 md:h-screen md:max-h-screen md:overflow-hidden`}
       >
-        <div>
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {/* Logo Brand trên nền tối */}
-          <div className="hidden md:flex p-4 border-b border-slate-800/80 items-center justify-between bg-slate-950">
+          <div className="hidden md:flex p-4 border-b border-slate-800/80 items-center justify-between bg-slate-950 shrink-0">
             <Link href="/admin/dashboard" className="flex items-center gap-2">
               <div className="relative h-10 w-36">
                 <Image
@@ -120,7 +133,7 @@ export function AdminSidebar({ adminName, adminEmail, adminRole = "ADMIN", logou
           </div>
 
           {/* Danh mục menu điều hướng */}
-          <nav className="p-3.5 space-y-1.5 text-xs font-semibold">
+          <nav className="p-3.5 space-y-1.5 text-xs font-semibold flex-1 overflow-y-auto">
             {navItems.map((item) => {
               const isActive = checkIsActive(item.href);
               const Icon = item.icon;
@@ -147,17 +160,35 @@ export function AdminSidebar({ adminName, adminEmail, adminRole = "ADMIN", logou
           </nav>
         </div>
 
-        {/* Thông tin Quản Trị Viên & Nút Thoát */}
-        <div className="p-4 border-t border-slate-800 space-y-3 bg-slate-950/90">
-          <div className="px-3 py-2.5 bg-slate-900 rounded-xl flex items-center gap-2.5 text-xs border border-slate-800">
-            <ShieldCheck className="w-4 h-4 text-azure-400 shrink-0" />
-            <div className="overflow-hidden">
-              <span className="text-white font-bold block truncate">{adminName}</span>
-              <span className="text-[10px] text-slate-400 truncate block font-mono">
-                {adminEmail}
-              </span>
+        {/* Thông tin Quản Trị Viên & Nút Thoát (cố định đáy sidebar) */}
+        <div className="p-4 border-t border-slate-800 space-y-3 bg-slate-950/95 shrink-0">
+          {adminRole === "ADMIN" ? (
+            <Link
+              href="/admin/settings#doi-mat-khau"
+              onClick={() => setMobileOpen(false)}
+              title="Bấm để cấu hình & đổi mật khẩu"
+              className="px-3 py-2.5 bg-slate-900 hover:bg-slate-800/90 rounded-xl flex items-center gap-2.5 text-xs border border-slate-800 hover:border-azure-500/40 transition-colors group"
+            >
+              <ShieldCheck className="w-4 h-4 text-azure-400 shrink-0" />
+              <div className="overflow-hidden flex-1 min-w-0">
+                <span className="text-white font-bold block truncate">{adminName}</span>
+                <span className="text-[10px] text-slate-400 truncate block font-mono">
+                  {adminEmail}
+                </span>
+              </div>
+              <KeyRound className="w-3.5 h-3.5 text-slate-500 group-hover:text-azure-400 shrink-0 transition-colors" />
+            </Link>
+          ) : (
+            <div className="px-3 py-2.5 bg-slate-900 rounded-xl flex items-center gap-2.5 text-xs border border-slate-800">
+              <ShieldCheck className="w-4 h-4 text-azure-400 shrink-0" />
+              <div className="overflow-hidden">
+                <span className="text-white font-bold block truncate">{adminName}</span>
+                <span className="text-[10px] text-slate-400 truncate block font-mono">
+                  {adminEmail}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex items-center justify-between text-xs px-2">
             <Link

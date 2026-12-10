@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import Image from "next/image";
 import {
   Bold,
   Italic,
@@ -26,6 +25,7 @@ import {
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 
 export interface RichTextEditorProps {
@@ -154,12 +154,28 @@ export function RichTextEditor({
           imgClass = "rounded-2xl w-full h-auto shadow-xs border border-slate-200/80";
         }
 
+        const escText = (s: string) =>
+          s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+        const rawUrl = pendingImageUrl.trim();
+        if (!/^(\/(?!\/)|https?:\/\/)/i.test(rawUrl)) {
+          setPendingImageUrl(null);
+          return;
+        }
+        const safeUrl = escText(rawUrl);
         const safeCaption = imageCaption.trim();
+        const escapedCaption = escText(safeCaption);
+        const escapedAlt = escText(safeCaption || "Hình ảnh minh họa");
         const figcaptionHtml = safeCaption
-          ? `<figcaption class="mt-2 text-xs sm:text-sm text-slate-500 italic text-center font-normal">${safeCaption}</figcaption>`
+          ? `<figcaption class="mt-2 text-xs sm:text-sm text-slate-500 italic text-center font-normal">${escapedCaption}</figcaption>`
           : "";
 
-        const figureHtml = `<figure class="${alignClass}"><img src="${pendingImageUrl}" alt="${safeCaption || 'Hình ảnh minh họa'}" class="${imgClass}" />${figcaptionHtml}</figure><p><br/></p>`;
+        const figureHtml = `<figure class="${alignClass}"><img src="${safeUrl}" alt="${escapedAlt}" class="${imgClass}" />${figcaptionHtml}</figure><p><br/></p>`;
 
         document.execCommand("insertHTML", false, figureHtml);
         handleInput();
@@ -427,7 +443,7 @@ export function RichTextEditor({
 
             {/* Xem trước ảnh đã chọn */}
             <div className="relative h-48 w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-              <Image
+              <SafeMediaImage
                 src={pendingImageUrl}
                 alt="Selected preview"
                 fill

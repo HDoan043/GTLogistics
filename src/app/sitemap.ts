@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 export const revalidate = 3600; // Cập nhật sitemap mỗi 1 giờ
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://160.191.46.105";
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://logisticsgt.vn";
 
   // Các tuyến đường tĩnh cốt lõi
   const staticRoutes: MetadataRoute.Sitemap = [

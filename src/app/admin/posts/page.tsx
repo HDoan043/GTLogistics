@@ -1,13 +1,12 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { redirect } from "next/navigation";
-import { PlusCircle, Edit, Trash2, ExternalLink, Calendar, Eye } from "lucide-react";
+import { PlusCircle, Edit, ExternalLink } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getCurrentAdmin } from "@/lib/auth";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
-import { deletePost } from "@/modules/posts/actions";
+import { SafeMediaImage } from "@/components/common/SafeMediaImage";
+import { DeletePostButton } from "@/components/admin/posts/DeletePostButton";
 
 export default async function AdminPostsPage() {
   const admin = await getCurrentAdmin();
@@ -28,7 +27,7 @@ export default async function AdminPostsPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-azure-50 text-azure-700 border border-azure-200">
-              Editorial Desk
+              Tin Tức &amp; Bài Viết
             </span>
             <span className="text-[11px] text-slate-500">
               <strong className="font-mono tabular-nums text-slate-800">{posts.length}</strong> bài đăng
@@ -68,16 +67,18 @@ export default async function AdminPostsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {posts.map((post) => (
+                {posts.map((post) => {
+                  const canManage = admin.role === "ADMIN" || post.authorId === admin.userId;
+                  return (
                   <tr key={post.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-3">
                         <div className="relative w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-slate-200">
-                          <Image
+                          <SafeMediaImage
                             src={post.coverImage}
                             alt={post.title}
                             fill
-                            unoptimized={post.coverImage.startsWith("/uploads/")}
+                            sizes="56px"
                             className="object-cover"
                           />
                         </div>
@@ -107,31 +108,23 @@ export default async function AdminPostsPage() {
                         >
                           <ExternalLink className="w-4 h-4" />
                         </Link>
-                        <Link
-                          href={`/admin/posts/${post.id}`}
-                          title="Chỉnh sửa bài viết"
-                          className="p-1.5 text-slate-500 hover:text-gold-600 rounded-lg hover:bg-amber-50 transition-colors"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                        <form
-                          action={async () => {
-                            "use server";
-                            await deletePost(post.id);
-                          }}
-                        >
-                          <button
-                            type="submit"
-                            title="Xóa bài viết"
-                            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </form>
+                        {canManage && (
+                          <>
+                            <Link
+                              href={`/admin/posts/${post.id}`}
+                              title="Chỉnh sửa bài viết"
+                              className="p-1.5 text-slate-500 hover:text-gold-600 rounded-lg hover:bg-amber-50 transition-colors"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Link>
+                            <DeletePostButton postId={post.id} postTitle={post.title} />
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -6,22 +6,29 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { loadBrochureData, type BrochureData } from "./data";
 import { renderCompanyProfileHtml } from "./template";
 
-const MAX_CONCURRENT_PAGES = 2;
-const PDF_CACHE_TTL_MS = 60_000;
-const PDF_CACHE_MAX_ENTRIES = 4;
+const PDF_CACHE_TTL_MS = 30 * 60 * 1000;
+const PDF_CACHE_MAX_ENTRIES = 12;
 
-let sharedBrowserPromise: Promise<Browser> | null = null;
-let browserClosingPromise: Promise<void> | null = null;
-let activeRenders = 0;
-let currentConcurrentPages = 0;
-const renderWaitQueue: Array<() => void> = [];
+let renderQueueTail: Promise<void> = Promise.resolve();
 
-const pdfCache = new Map<string, { buffer: Buffer; brokenImages: number; expiresAt: number }>();
+type PdfCacheEntry = { buffer: Buffer; brokenImages: number; expiresAt: number };
+const globalPdfScope = globalThis as typeof globalThis & {
+  __gtProfilePdfCache?: Map<string, PdfCacheEntry>;
+};
+const pdfCache =
+  globalPdfScope.__gtProfilePdfCache ??
+  (globalPdfScope.__gtProfilePdfCache = new Map<string, PdfCacheEntry>());
 const inFlightRenders = new Map<string, Promise<{ buffer: Buffer; brokenImages: number }>>();
 const inFlightBrochures = new Map<
   string,
   Promise<{ buffer: Buffer; data: BrochureData; brokenImages: number }>
 >();
+
+export function clearProfilePdfCache() {
+  pdfCache.clear();
+  inFlightBrochures.clear();
+  inFlightRenders.clear();
+}
 
 export const DEFAULT_OUTPUT_PREVIEW_PATH = path.resolve(
   process.cwd(),
@@ -107,73 +114,18 @@ async function launchChromiumBrowser(): Promise<Browser> {
   );
 }
 
-async function acquireRenderSlot(): Promise<void> {
-  activeRenders += 1;
-  if (currentConcurrentPages < MAX_CONCURRENT_PAGES) {
-    currentConcurrentPages += 1;
-    return;
-  }
-  await new Promise<void>((resolve) => {
-    renderWaitQueue.push(resolve);
+async function withRenderMutex<T>(fn: () => Promise<T>): Promise<T> {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
   });
-}
-
-async function releaseRenderSlot(): Promise<void> {
-  const next = renderWaitQueue.shift();
-  if (next) {
-    next();
-  } else {
-    currentConcurrentPages = Math.max(0, currentConcurrentPages - 1);
-  }
-  activeRenders = Math.max(0, activeRenders - 1);
-
-  if (activeRenders === 0 && sharedBrowserPromise) {
-    const closingTarget = sharedBrowserPromise;
-    sharedBrowserPromise = null;
-    const closeTask = (async () => {
-      try {
-        const browser = await closingTarget;
-        await browser.close();
-      } catch {
-        // Ignore errors when closing an already-closed browser
-      }
-    })();
-    browserClosingPromise = closeTask;
-    try {
-      await closeTask;
-    } finally {
-      if (browserClosingPromise === closeTask) {
-        browserClosingPromise = null;
-      }
-    }
-  }
-}
-
-async function getSharedBrowser(): Promise<Browser> {
-  if (browserClosingPromise) {
-    await browserClosingPromise;
-  }
-  if (sharedBrowserPromise) {
-    try {
-      const existing = await sharedBrowserPromise;
-      if (existing.isConnected()) {
-        return existing;
-      }
-    } catch {
-      // Previous browser launch failed or closed; relaunch cleanly
-    }
-    sharedBrowserPromise = null;
-  }
-
-  const launchPromise = launchChromiumBrowser();
-  sharedBrowserPromise = launchPromise;
+  const waitPrev = renderQueueTail;
+  renderQueueTail = waitPrev.then(() => gate, () => gate);
+  await waitPrev;
   try {
-    return await launchPromise;
-  } catch (err) {
-    if (sharedBrowserPromise === launchPromise) {
-      sharedBrowserPromise = null;
-    }
-    throw err;
+    return await fn();
+  } finally {
+    release();
   }
 }
 
@@ -181,71 +133,91 @@ async function renderHtmlToPdfBuffer(html: string): Promise<{
   buffer: Buffer;
   brokenImages: number;
 }> {
-  await acquireRenderSlot();
-  let context: BrowserContext | null = null;
-  let page: Page | null = null;
+  return withRenderMutex(async () => {
+    let browser: Browser | null = null;
+    let context: BrowserContext | null = null;
+    let page: Page | null = null;
 
-  try {
-    const browser = await getSharedBrowser();
-    context = await browser.newContext({
-      viewport: { width: 794, height: 1123 },
-      deviceScaleFactor: 1,
-    });
-    page = await context.newPage();
+    try {
+      browser = await launchChromiumBrowser();
+      context = await browser.newContext({
+        viewport: { width: 794, height: 1123 },
+        deviceScaleFactor: 1,
+      });
+      page = await context.newPage();
 
-    await page.setContent(html, { waitUntil: "domcontentloaded", timeout: 15000 });
-    await page.emulateMedia({ media: "print" });
+      // Use domcontentloaded bounded by 30s; if external CSS delays, fallback via commit check
+      await page.setContent(html, { waitUntil: "domcontentloaded", timeout: 30000 });
+      await page.emulateMedia({ media: "print" });
 
-    // Wait boundedly for fonts + all embedded images without stalling on unreachable URLs
-    const imageStats = await page.evaluate(async () => {
-      await Promise.race([
-        document.fonts.ready,
-        new Promise<void>((resolve) => setTimeout(resolve, 2500)),
+      // Wait boundedly for fonts + all embedded images without stalling on unreachable URLs
+      const imageStats = await page.evaluate(async () => {
+        await Promise.race([
+          document.fonts.ready,
+          new Promise<void>((resolve) => setTimeout(resolve, 1200)),
+        ]);
+        const imgs = Array.from(document.querySelectorAll("img"));
+        await Promise.all(
+          imgs.map((img) => {
+            if (img.complete) return Promise.resolve();
+            return Promise.race([
+              new Promise<void>((resolve) => {
+                img.addEventListener("load", () => resolve(), { once: true });
+                img.addEventListener("error", () => resolve(), { once: true });
+              }),
+              new Promise<void>((resolve) => setTimeout(resolve, 2500)),
+            ]);
+          })
+        );
+        const broken = imgs.filter((i) => !i.complete || i.naturalWidth === 0).length;
+        return { total: imgs.length, broken };
+      });
+
+      if (imageStats.broken > 0) {
+        throw new Error(
+          `Phát hiện ${imageStats.broken}/${imageStats.total} ảnh chưa tải hợp lệ trước khi xuất PDF.`
+        );
+      }
+
+      const pdfUint8 = await Promise.race([
+        page.pdf({
+          format: "A4",
+          printBackground: true,
+          preferCSSPageSize: true,
+          margin: {
+            top: "0mm",
+            right: "0mm",
+            bottom: "0mm",
+            left: "0mm",
+          },
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("PDF rendering exceeded 120s timeout.")), 120000)
+        ),
       ]);
-      const imgs = Array.from(document.querySelectorAll("img"));
-      await Promise.all(
-        imgs.map((img) => {
-          if (img.complete) return Promise.resolve();
-          return Promise.race([
-            new Promise<void>((resolve) => {
-              img.addEventListener("load", () => resolve(), { once: true });
-              img.addEventListener("error", () => resolve(), { once: true });
-            }),
-            new Promise<void>((resolve) => setTimeout(resolve, 3000)),
-          ]);
-        })
-      );
-      const broken = imgs.filter((i) => !i.complete || i.naturalWidth === 0).length;
-      return { total: imgs.length, broken };
-    });
 
-    if (imageStats.broken > 0) {
-      throw new Error(
-        `Phát hiện ${imageStats.broken}/${imageStats.total} ảnh chưa tải hợp lệ trước khi xuất PDF.`
-      );
+      return {
+        buffer: Buffer.from(pdfUint8),
+        brokenImages: imageStats.broken,
+      };
+    } finally {
+      await Promise.race([
+        page?.close().catch(() => {}),
+        new Promise<void>((r) => setTimeout(r, 2000)),
+      ]);
+      await Promise.race([
+        context?.close().catch(() => {}),
+        new Promise<void>((r) => setTimeout(r, 2000)),
+      ]);
+      if (browser) {
+        const b = browser;
+        await Promise.race([
+          b.close().catch(() => {}),
+          new Promise<void>((r) => setTimeout(r, 3000)),
+        ]);
+      }
     }
-
-    const pdfUint8 = await page.pdf({
-      format: "A4",
-      printBackground: true,
-      preferCSSPageSize: true,
-      margin: {
-        top: "0mm",
-        right: "0mm",
-        bottom: "0mm",
-        left: "0mm",
-      },
-    });
-
-    return {
-      buffer: Buffer.from(pdfUint8),
-      brokenImages: imageStats.broken,
-    };
-  } finally {
-    await page?.close().catch(() => {});
-    await context?.close().catch(() => {});
-    await releaseRenderSlot();
-  }
+  });
 }
 
 export async function generateCompanyProfilePdfBuffer(options?: {
@@ -281,15 +253,17 @@ export async function generateCompanyProfilePdfBuffer(options?: {
         if (!pending) {
           pending = renderHtmlToPdfBuffer(html)
             .then((rendered) => {
-              if (pdfCache.size >= PDF_CACHE_MAX_ENTRIES) {
-                const oldestKey = pdfCache.keys().next().value;
-                if (oldestKey) pdfCache.delete(oldestKey);
+              if (PDF_CACHE_MAX_ENTRIES > 0 && PDF_CACHE_TTL_MS > 0) {
+                if (pdfCache.size >= PDF_CACHE_MAX_ENTRIES) {
+                  const oldestKey = pdfCache.keys().next().value;
+                  if (oldestKey) pdfCache.delete(oldestKey);
+                }
+                pdfCache.set(cacheKey, {
+                  buffer: rendered.buffer,
+                  brokenImages: rendered.brokenImages,
+                  expiresAt: Date.now() + PDF_CACHE_TTL_MS,
+                });
               }
-              pdfCache.set(cacheKey, {
-                buffer: rendered.buffer,
-                brokenImages: rendered.brokenImages,
-                expiresAt: Date.now() + PDF_CACHE_TTL_MS,
-              });
               return rendered;
             })
             .finally(() => {

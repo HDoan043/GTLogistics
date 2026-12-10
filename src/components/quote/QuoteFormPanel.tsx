@@ -3,13 +3,52 @@
 import React, { useState, useEffect, useRef } from "react";
 import { PhoneCall, Clock, ShieldCheck, CheckCircle2, AlertCircle, Send } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
-import { COMPANY_INFO, cleanTel } from "@/data/site-content";
+import { COMPANY_INFO, cleanTel, tLoc } from "@/data/site-content";
+import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
+import { EditableText } from "@/components/visual-editor/EditableText";
+import { DEFAULT_QUOTE_PANEL_CMS } from "@/modules/content/defaults";
+import { applyGlobalConfigToBundle } from "@/modules/content/sync";
+import type { QuotePanelCms, ServiceItemCms } from "@/modules/content/types";
 
 interface QuoteFormPanelProps {
   defaultService?: string;
+  defaultGate?: string;
   compactHeader?: boolean;
   hotline?: string;
   taxCode?: string;
+  quotePanelData?: QuotePanelCms;
+  servicesList?: ServiceItemCms[];
+}
+
+const GATE_ORIGIN_MAP: Record<string, { vi: string; en: string; zh: string }> = {
+  "mong-cai": {
+    vi: "Cửa khẩu Móng Cái (Bắc Luân 2)",
+    en: "Mong Cai Border Gate (Bac Luan II)",
+    zh: "芒街口岸（北仑二桥）",
+  },
+  "huu-nghi": {
+    vi: "Cửa khẩu Quốc tế Hữu Nghị (Lạng Sơn)",
+    en: "Huu Nghi International Border Gate (Lang Son)",
+    zh: "友谊关国际口岸（谅山）",
+  },
+  "tan-thanh": {
+    vi: "Cửa khẩu Tân Thanh (Lạng Sơn)",
+    en: "Tan Thanh Border Gate (Lang Son)",
+    zh: "新清口岸（谅山）",
+  },
+  "chi-ma": {
+    vi: "Cửa khẩu Chi Ma (Lạng Sơn)",
+    en: "Chi Ma Border Gate (Lang Son)",
+    zh: "峙马口岸（谅山）",
+  },
+};
+
+function resolveGateOrigin(rawGate: string | undefined, locale: "vi" | "en" | "zh"): string {
+  if (!rawGate) return "";
+  const normalized = rawGate.trim().toLowerCase();
+  const matched = GATE_ORIGIN_MAP[normalized];
+  if (!matched) return "";
+  return matched[locale] || matched.vi;
 }
 
 const SERVICE_OPTIONS = [
@@ -61,14 +100,35 @@ function resolveServiceKey(raw?: string): string {
 
 export function QuoteFormPanel({
   defaultService,
+  defaultGate,
   compactHeader = false,
   hotline,
   taxCode,
+  quotePanelData,
+  servicesList,
 }: QuoteFormPanelProps) {
   const { locale } = useLanguage();
-  const displayHotline = hotline || COMPANY_INFO.hotline;
+  const { isEditing, bundle, updateBundle } = useVisualEdit();
+
+  const qp = (isEditing && bundle?.quotePanel) || quotePanelData || DEFAULT_QUOTE_PANEL_CMS;
+  const activeServices = (isEditing && bundle?.servicesPage?.items) || servicesList;
+
+  const displayHotline =
+    (isEditing ? bundle?.globalConfig.hotline : undefined) || hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
-  const displayTaxCode = taxCode || COMPANY_INFO.taxCode;
+  const displayTaxCode =
+    (isEditing ? bundle?.globalConfig.taxCode : undefined) || taxCode || COMPANY_INFO.taxCode;
+
+  const dynamicOptions =
+    activeServices && activeServices.length > 0
+      ? activeServices.map((svc) => ({
+          key: svc.quoteKey,
+          dbValue: svc.title.vi,
+          vi: svc.title.vi,
+          en: svc.title.en,
+          zh: svc.title.zh,
+        }))
+      : SERVICE_OPTIONS;
 
   const [form, setForm] = useState({
     fullName: "",
@@ -76,7 +136,7 @@ export function QuoteFormPanel({
     email: "",
     company: "",
     serviceKey: resolveServiceKey(defaultService),
-    routeOrigin: "",
+    routeOrigin: resolveGateOrigin(defaultGate, locale),
     routeDestination: "",
     cargoDetails: "",
   });
@@ -86,6 +146,13 @@ export function QuoteFormPanel({
       setForm((prev) => ({ ...prev, serviceKey: resolveServiceKey(defaultService) }));
     }
   }, [defaultService]);
+
+  useEffect(() => {
+    const resolvedOrigin = resolveGateOrigin(defaultGate, locale);
+    if (resolvedOrigin) {
+      setForm((prev) => ({ ...prev, routeOrigin: resolvedOrigin }));
+    }
+  }, [defaultGate, locale]);
 
   const fullNameRef = useRef<HTMLInputElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -99,6 +166,7 @@ export function QuoteFormPanel({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isEditing) return;
     const digitsCount = form.phone.replace(/\D/g, "").length;
     const nextErrors: { fullName?: string; phone?: string } = {};
 
@@ -129,7 +197,7 @@ export function QuoteFormPanel({
     }
 
     const selectedService =
-      SERVICE_OPTIONS.find((opt) => opt.key === form.serviceKey) || SERVICE_OPTIONS[0];
+      dynamicOptions.find((opt) => opt.key === form.serviceKey) || dynamicOptions[0];
 
     setFieldErrors({});
     setSubmitting(true);
@@ -211,18 +279,29 @@ export function QuoteFormPanel({
               className="w-10 h-[3px] rounded-full bg-gradient-to-r from-[#D95B00] to-cobalt"
             />
             <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-maritime leading-[1.2] lg:leading-[1.2] tracking-tight">
-              {locale === "zh"
-                ? "提交货物清单，15分钟内回复运费报价"
-                : locale === "en"
-                ? "Submit your cargo manifest for a 15-minute route quote"
-                : "Gửi thông tin lô hàng để nhận báo giá trong 15 phút"}
+              <EditableText
+                value={qp.title}
+                label="Tiêu đề khung báo giá"
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) => ({
+                    ...prev,
+                    quotePanel: { ...prev.quotePanel, title: val },
+                  }))
+                }
+              />
             </h2>
             <p className="text-slateink text-sm sm:text-base leading-relaxed max-w-[54ch]">
-              {locale === "zh"
-                ? "请提供起运地、目的地、货物品类及预计方量或柜型，GT 调度与关务团队将测算最优线路及正规报关方案。"
-                : locale === "en"
-                ? "Share your origin, destination, cargo type, and estimated volume. Our dispatch and customs desk calculates the cleanest route with zero middleman markups."
-                : "Cung cấp điểm nhận, điểm giao, loại hàng và sản lượng dự kiến để bộ phận điều vận và chứng từ lên phương án tuyến đi tối ưu."}
+              <EditableText
+                value={qp.description}
+                label="Mô tả khung báo giá"
+                multiline
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) => ({
+                    ...prev,
+                    quotePanel: { ...prev.quotePanel, description: val },
+                  }))
+                }
+              />
             </p>
           </div>
         )}
@@ -234,17 +313,32 @@ export function QuoteFormPanel({
             </div>
             <div>
               <div className="text-xs font-medium text-slateink">
-                {locale === "zh"
-                  ? "24/7 口岸与车队调度热线"
-                  : locale === "en"
-                  ? "24/7 Direct Dispatch Hotline"
-                  : "Tổng đài điều vận trực tiếp 24/7"}
+                <EditableText
+                  value={qp.hotlineLabel}
+                  label="Nhãn tổng đài điều vận"
+                  onSaveLocalized={(val) =>
+                    updateBundle((prev) => ({
+                      ...prev,
+                      quotePanel: { ...prev.quotePanel, hotlineLabel: val },
+                    }))
+                  }
+                />
               </div>
               <a
                 href={`tel:${telHref}`}
                 className="text-2xl font-extrabold text-cobalt hover:text-gantry transition-colors tabular-nums block mt-0.5"
               >
-                {displayHotline}
+                <EditableText
+                  value={displayHotline}
+                  label="Số Hotline điều vận"
+                  plainText
+                  syncHint="Số Hotline dùng chung — tự động cập nhật Header, Chân trang, Nút gọi nổi, Liên hệ & PDF."
+                  onSavePlain={(val) =>
+                    updateBundle((prev) =>
+                      applyGlobalConfigToBundle(prev, { hotline: val })
+                    )
+                  }
+                />
               </a>
             </div>
           </div>
@@ -253,21 +347,33 @@ export function QuoteFormPanel({
             <div className="flex items-center gap-2.5">
               <Clock className="w-4 h-4 text-[#D95B00] shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>
-                {locale === "zh"
-                  ? "15分钟内出具明确运价与清关时效评估"
-                  : locale === "en"
-                  ? "Written rate breakdown and clearance timeline within 15 minutes"
-                  : "Phản hồi phương án tuyến và biểu phí trong vòng 15 phút"}
+                <EditableText
+                  value={qp.slaText}
+                  label="Cam kết phản hồi báo giá"
+                  multiline
+                  onSaveLocalized={(val) =>
+                    updateBundle((prev) => ({
+                      ...prev,
+                      quotePanel: { ...prev.quotePanel, slaText: val },
+                    }))
+                  }
+                />
               </span>
             </div>
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>
-                {locale === "zh"
-                  ? "100% 保护客户商业合同、HS 编码与供应链隐私"
-                  : locale === "en"
-                  ? "Confidential handling of commercial invoices, HS codes, and factory routes"
-                  : "Bảo mật tuyệt đối chứng từ, mã HS và tuyến giao nhận của doanh nghiệp"}
+                <EditableText
+                  value={qp.securityText}
+                  label="Cam kết bảo mật chứng từ"
+                  multiline
+                  onSaveLocalized={(val) =>
+                    updateBundle((prev) => ({
+                      ...prev,
+                      quotePanel: { ...prev.quotePanel, securityText: val },
+                    }))
+                  }
+                />
               </span>
             </div>
           </div>
@@ -288,22 +394,43 @@ export function QuoteFormPanel({
           <div className="pb-4 pt-1 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-lg sm:text-xl font-bold text-maritime tracking-tight">
-                {locale === "zh"
-                  ? "货物运价与报关询价单"
-                  : locale === "en"
-                  ? "Freight & Customs Quotation Request"
-                  : "Phiếu yêu cầu báo giá vận tải & thông quan"}
+                <EditableText
+                  value={qp.formTitle}
+                  label="Tiêu đề phiếu báo giá"
+                  onSaveLocalized={(val) =>
+                    updateBundle((prev) => ({
+                      ...prev,
+                      quotePanel: { ...prev.quotePanel, formTitle: val },
+                    }))
+                  }
+                />
               </h3>
               <p className="text-xs text-slateink mt-0.5">
-                {locale === "zh"
-                  ? "带 * 号为必填联系信息"
-                  : locale === "en"
-                  ? "Fields marked with * are required so our team can reach you"
-                  : "Thông tin có dấu * giúp chuyên viên liên hệ báo giá trực tiếp"}
+                <EditableText
+                  value={qp.formSubtitle}
+                  label="Ghi chú dưới tiêu đề phiếu báo giá"
+                  onSaveLocalized={(val) =>
+                    updateBundle((prev) => ({
+                      ...prev,
+                      quotePanel: { ...prev.quotePanel, formSubtitle: val },
+                    }))
+                  }
+                />
               </p>
             </div>
             <span translate="no" className="text-xs font-semibold text-cobalt bg-slate-100 px-3 py-1 rounded-full">
-              MST {displayTaxCode}
+              MST{" "}
+              <EditableText
+                value={displayTaxCode}
+                label="Mã số thuế"
+                plainText
+                syncHint="Cập nhật MST đồng bộ ngay toàn bộ website, Trang Liên hệ, Cấu hình & Hồ sơ PDF."
+                onSavePlain={(val) =>
+                  updateBundle((prev) =>
+                    applyGlobalConfigToBundle(prev, { taxCode: val })
+                  )
+                }
+              />
             </span>
           </div>
 
@@ -444,9 +571,9 @@ export function QuoteFormPanel({
               onChange={(e) => setForm({ ...form, serviceKey: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-lg border border-rule bg-mineral/50 text-sm text-maritime focus:bg-paper focus:border-cobalt focus-visible:outline focus-visible:outline-2 focus-visible:outline-cobalt focus-visible:outline-offset-0"
             >
-              {SERVICE_OPTIONS.map((opt) => (
+              {dynamicOptions.map((opt) => (
                 <option key={opt.key} value={opt.key} className="bg-paper text-maritime">
-                  {opt[locale]}
+                  {opt[locale] || opt.vi}
                 </option>
               ))}
             </select>

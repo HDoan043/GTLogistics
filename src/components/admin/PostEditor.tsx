@@ -34,6 +34,7 @@ import {
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { createPost, updatePost } from "@/modules/posts/actions";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 
@@ -230,12 +231,28 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
           imgClass = "rounded-2xl w-full h-auto shadow-xs border border-slate-200/80";
         }
 
+        const escText = (s: string) =>
+          s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+        const rawUrl = pendingImageUrl.trim();
+        if (!/^(\/(?!\/)|https?:\/\/)/i.test(rawUrl)) {
+          setPendingImageUrl(null);
+          return;
+        }
+        const safeUrl = escText(rawUrl);
         const safeCaption = imageCaption.trim();
+        const escapedCaption = escText(safeCaption);
+        const escapedAlt = escText(safeCaption || formData.title || "Ảnh minh họa");
         const figcaptionHtml = safeCaption
-          ? `<figcaption class="mt-2.5 text-xs sm:text-sm text-slate-500 italic text-center font-normal">${safeCaption}</figcaption>`
+          ? `<figcaption class="mt-2.5 text-xs sm:text-sm text-slate-500 italic text-center font-normal">${escapedCaption}</figcaption>`
           : "";
 
-        const figureHtml = `<figure class="${alignClass}"><img src="${pendingImageUrl}" alt="${safeCaption || formData.title || 'Ảnh minh họa'}" class="${imgClass}" />${figcaptionHtml}</figure><p><br/></p>`;
+        const figureHtml = `<figure class="${alignClass}"><img src="${safeUrl}" alt="${escapedAlt}" class="${imgClass}" />${figcaptionHtml}</figure><p><br/></p>`;
 
         document.execCommand("insertHTML", false, figureHtml);
         handleEditorInput();
@@ -249,11 +266,14 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
     setLoading(true);
     setMessage(null);
 
+    const payload = { ...formData };
+    // Giữ nguyên các bản dịch EN/ZH hiện có (cập nhật thủ công để không ghi đè tiếng Việt lên bản dịch sẵn)
+
     let res;
     if (isEdit && initialData?.id) {
-      res = await updatePost(initialData.id, formData);
+      res = await updatePost(initialData.id, payload);
     } else {
-      res = await createPost(formData);
+      res = await createPost(payload);
     }
 
     setLoading(false);
@@ -598,11 +618,10 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
 
                   {formData.coverImage && (
                     <div className="relative h-64 sm:h-80 w-full rounded-2xl overflow-hidden border border-slate-200">
-                      <Image
+                      <SafeMediaImage
                         src={formData.coverImage}
                         alt="Ảnh bìa xem trước"
                         fill
-                        unoptimized={formData.coverImage.startsWith("/uploads/")}
                         className="object-cover"
                       />
                     </div>
@@ -732,11 +751,10 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
               {/* Preview Ảnh bìa hiện tại */}
               <div className="relative h-44 w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 mb-3 shadow-xs">
                 {formData.coverImage ? (
-                  <Image
+                  <SafeMediaImage
                     src={formData.coverImage}
                     alt="Ảnh bìa bài viết"
                     fill
-                    unoptimized={formData.coverImage.startsWith("/uploads/")}
                     className="object-cover"
                   />
                 ) : (
@@ -761,10 +779,10 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
               />
             </div>
 
-            {/* Kho ảnh tuyển chọn nhanh ngành logistics */}
+            {/* Kho ảnh tuyển chọn nhanh */}
             <div>
               <span className="block text-xs font-bold text-slate-700 mb-2">
-                Ảnh Gợi Ý Chất Lượng Cao:
+                Ảnh Chọn Nhanh:
               </span>
               <div className="grid grid-cols-2 gap-2">
                 {SUGGESTED_IMAGES.map((img, idx) => (
@@ -850,7 +868,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
 
             {/* Xem trước ảnh đã chọn */}
             <div className="relative h-48 w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
-              <Image
+              <SafeMediaImage
                 src={pendingImageUrl}
                 alt="Ảnh được chọn"
                 fill

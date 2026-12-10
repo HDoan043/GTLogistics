@@ -15,6 +15,8 @@ export interface AdminSession {
   email: string;
   fullName: string;
   role: string;
+  pwStamp?: number;
+  iat?: number;
 }
 
 /**
@@ -103,9 +105,20 @@ export async function getCurrentAdmin(): Promise<AdminSession | null> {
   try {
     const user = await prisma.adminUser.findUnique({
       where: { id: session.userId },
-      select: { id: true, email: true, fullName: true, role: true },
+      select: { id: true, email: true, fullName: true, role: true, updatedAt: true },
     });
     if (!user) return null;
+
+    // Vô hiệu hóa các token cũ ngay lập tức khi mật khẩu vừa bị thay đổi
+    const currentStamp = user.updatedAt.getTime();
+    if (session.pwStamp !== undefined) {
+      if (session.pwStamp !== currentStamp) {
+        return null;
+      }
+    } else if (typeof session.iat === "number" && session.iat * 1000 < currentStamp) {
+      return null;
+    }
+
     return {
       userId: user.id,
       email: user.email,

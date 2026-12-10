@@ -2,52 +2,49 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Truck, FileCheck, ShieldCheck, Ship } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
 import { QuoteFormPanel } from "@/components/quote/QuoteFormPanel";
+import { buildDefaultVisualStudioBundle } from "@/modules/content/defaults";
+import type { VisualStudioBundle } from "@/modules/content/types";
+import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
+import { EditableText } from "@/components/visual-editor/EditableText";
+import {
+  EditableAddButton,
+  EditableItemActions,
+} from "@/components/visual-editor/EditableListControls";
 
 interface QuoteViewProps {
   defaultService?: string;
+  defaultGate?: string;
   hotline?: string;
   taxCode?: string;
+  bundle?: VisualStudioBundle;
 }
 
-const SERVICE_PRESETS = [
-  {
-    key: "van-tai-duong-bo",
-    icon: Truck,
-    vi: "Vận tải đường bộ",
-    en: "Road Freight",
-    zh: "跨境公路运输",
-  },
-  {
-    key: "khai-bao-hai-quan",
-    icon: FileCheck,
-    vi: "Khai báo hải quan",
-    en: "Customs Clearance",
-    zh: "正规报关清关",
-  },
-  {
-    key: "hang-dac-thu",
-    icon: ShieldCheck,
-    vi: "Hàng quá khổ / quá cảnh",
-    en: "OOG & Transit Cargo",
-    zh: "超限与过境货物",
-  },
-  {
-    key: "van-tai-co-to",
-    icon: Ship,
-    vi: "Tàu & sà lan Cô Tô",
-    en: "Co To Marine Barge",
-    zh: "姑苏海岛驳船",
-  },
-];
+const PRESET_ICONS = {
+  Truck,
+  FileCheck,
+  ShieldCheck,
+  Ship,
+};
 
-export function QuoteView({ defaultService, hotline, taxCode }: QuoteViewProps) {
+export function QuoteView({ defaultService, defaultGate, hotline, taxCode, bundle }: QuoteViewProps) {
   const { locale } = useLanguage();
-  const [selectedService, setSelectedService] = useState(defaultService || "van-tai-duong-bo");
+  const { isEditing, bundle: studioBundle, updateBundle, openStructuredEditor } = useVisualEdit();
+
+  const activeBundle: VisualStudioBundle =
+    (isEditing && studioBundle) || bundle || buildDefaultVisualStudioBundle();
+  const qp = activeBundle.quotePage;
+  const g = activeBundle.globalConfig;
+
+  const displayHotline = g.hotline || hotline;
+  const displayTaxCode = g.taxCode || taxCode;
+
+  const [selectedService, setSelectedService] = useState(
+    defaultService || qp.presets[0]?.key || "van-tai-duong-bo"
+  );
 
   useEffect(() => {
     if (defaultService) {
@@ -57,6 +54,7 @@ export function QuoteView({ defaultService, hotline, taxCode }: QuoteViewProps) 
 
   const handlePresetSelect = (key: string) => {
     setSelectedService(key);
+    if (isEditing) return;
     try {
       const url = new URL(window.location.href);
       url.searchParams.set("service", key);
@@ -64,6 +62,47 @@ export function QuoteView({ defaultService, hotline, taxCode }: QuoteViewProps) 
     } catch {
       // Ignore history restrictions
     }
+  };
+
+  const handleAddPreset = () => {
+    openStructuredEditor({
+      title: "Thêm nút chọn nhanh dịch vụ",
+      fields: [
+        {
+          key: "key",
+          label: "Mã dịch vụ liên kết trong form",
+          type: "select",
+          options: [
+            { value: "van-tai-duong-bo", label: "Vận tải đường bộ" },
+            { value: "khai-bao-hai-quan", label: "Khai báo hải quan" },
+            { value: "hang-dac-thu", label: "Hàng OOG / Quá cảnh" },
+            { value: "van-tai-co-to", label: "Tàu & sà lan Cô Tô" },
+          ],
+        },
+        {
+          key: "iconName",
+          label: "Biểu tượng",
+          type: "select",
+          options: [
+            { value: "Truck", label: "Xe tải (Truck)" },
+            { value: "FileCheck", label: "Hải quan (FileCheck)" },
+            { value: "ShieldCheck", label: "Đặc thù (ShieldCheck)" },
+            { value: "Ship", label: "Tàu biển (Ship)" },
+          ],
+        },
+        { key: "label", label: "Tên nút bấm", type: "localized" },
+      ],
+      initialValue: {
+        key: "van-tai-duong-bo",
+        iconName: "Truck" as const,
+        label: { vi: "Nút dịch vụ mới", en: "New Preset", zh: "新增快捷选项" },
+      },
+      onSave: (val) =>
+        updateBundle((prev) => ({
+          ...prev,
+          quotePage: { ...prev.quotePage, presets: [...prev.quotePage.presets, val] },
+        })),
+    });
   };
 
   return (
@@ -76,43 +115,62 @@ export function QuoteView({ defaultService, hotline, taxCode }: QuoteViewProps) 
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <nav aria-label="Breadcrumb" className="text-xs text-slate-300 flex items-center gap-2">
-                <Link href="/" className="hover:text-white transition-colors">
-                  {locale === "zh" ? "首页" : locale === "en" ? "Home" : "Trang chủ"}
-                </Link>
-                <span>/</span>
-                <span className="text-amber-300 font-semibold">
-                  {locale === "zh" ? "快速报价" : locale === "en" ? "Quote" : "Báo giá"}
-                </span>
-              </nav>
+          <div className="max-w-4xl space-y-5">
+            <nav aria-label="Breadcrumb" className="text-xs text-slate-300 flex items-center gap-2">
+              <Link href="/" className="hover:text-white transition-colors">
+                {locale === "zh" ? "首页" : locale === "en" ? "Home" : "Trang chủ"}
+              </Link>
+              <span>/</span>
+              <span className="text-amber-300 font-semibold">
+                <EditableText
+                  value={qp.breadcrumb}
+                  label="Breadcrumb trang Báo giá"
+                  onSaveLocalized={(val) =>
+                    updateBundle((prev) => ({
+                      ...prev,
+                      quotePage: { ...prev.quotePage, breadcrumb: val },
+                    }))
+                  }
+                />
+              </span>
+            </nav>
 
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
-                {locale === "zh"
-                  ? "在线货物运价与报关报价申请"
-                  : locale === "en"
-                  ? "Request a Direct Freight & Customs Quote"
-                  : "Yêu cầu báo giá vận tải và thông quan"}
-              </h1>
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.12] lg:leading-[1.12] tracking-tight">
+              <EditableText
+                value={qp.heroTitle}
+                label="Tiêu đề chính Hero Báo giá"
+                multiline
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) => ({
+                    ...prev,
+                    quotePage: { ...prev.quotePage, heroTitle: val },
+                  }))
+                }
+              />
+            </h1>
 
-              <p className="text-base sm:text-lg text-slate-200/95 max-w-2xl leading-relaxed">
-                {locale === "zh"
-                  ? "填写出发地、目的地及货物规格，15分钟内由调度团队反馈清晰运价。"
-                  : locale === "en"
-                  ? "Enter route and cargo specs to receive a clear fleet or barge rate card within 15 minutes."
-                  : "Điền thông tin tuyến đường và mặt hàng để nhận phương án xe container hoặc tàu sà lan tối ưu trong 15 phút."}
-              </p>
+            <p className="text-base sm:text-lg text-slate-200/95 max-w-2xl leading-relaxed">
+              <EditableText
+                value={qp.heroSubtitle}
+                label="Mô tả Hero Báo giá"
+                multiline
+                onSaveLocalized={(val) =>
+                  updateBundle((prev) => ({
+                    ...prev,
+                    quotePage: { ...prev.quotePage, heroSubtitle: val },
+                  }))
+                }
+              />
+            </p>
 
-              {/* Quick Service Selector Presets */}
-              <div className="pt-1 flex flex-wrap gap-2">
-                {SERVICE_PRESETS.map((preset) => {
-                  const Icon = preset.icon;
-                  const active = selectedService === preset.key;
-                  const label = locale === "zh" ? preset.zh : locale === "en" ? preset.en : preset.vi;
-                  return (
+            {/* Quick Service Selector Presets */}
+            <div className="pt-1 flex flex-wrap items-center gap-2">
+              {qp.presets.map((preset, idx) => {
+                const Icon = PRESET_ICONS[preset.iconName] || Truck;
+                const active = selectedService === preset.key;
+                return (
+                  <div key={`${preset.key}-${idx}`} className="inline-flex items-center gap-1">
                     <button
-                      key={preset.key}
                       type="button"
                       onClick={() => handlePresetSelect(preset.key)}
                       aria-pressed={active}
@@ -123,24 +181,44 @@ export function QuoteView({ defaultService, hotline, taxCode }: QuoteViewProps) 
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-                      <span>{label}</span>
+                      <span>
+                        <EditableText
+                          value={preset.label}
+                          label={`Nút chọn nhanh #${idx + 1}`}
+                          onSaveLocalized={(val) =>
+                            updateBundle((prev) => {
+                              const presets = [...prev.quotePage.presets];
+                              presets[idx] = { ...presets[idx], label: val };
+                              return { ...prev, quotePage: { ...prev.quotePage, presets } };
+                            })
+                          }
+                        />
+                      </span>
                     </button>
-                  );
-                })}
-              </div>
-            </div>
+                    {isEditing && (
+                      <EditableItemActions
+                        dark
+                        itemLabel={preset.label.vi}
+                        index={idx}
+                        total={qp.presets.length}
+                        onDelete={() =>
+                          updateBundle((prev) => ({
+                            ...prev,
+                            quotePage: {
+                              ...prev.quotePage,
+                              presets: prev.quotePage.presets.filter((_, i) => i !== idx),
+                            },
+                          }))
+                        }
+                      />
+                    )}
+                  </div>
+                );
+              })}
 
-            <div className="lg:col-span-5 hidden lg:block">
-              <div className="frame-3d-tilt-right relative aspect-[16/10] w-full rounded-2xl overflow-hidden border-[4px] border-white/80 shadow-[0_28px_60px_-16px_rgba(3,10,22,0.72)] bg-slate-900">
-                <Image
-                  src="/images/about/sitrak_crossborder_truck.webp"
-                  alt="Đội xe đầu kéo container chính chủ GT Logistics phục vụ tuyến biên giới Việt - Trung"
-                  fill
-                  priority
-                  className="object-cover object-[50%_62%]"
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                />
-              </div>
+              {isEditing && (
+                <EditableAddButton dark label="Thêm nút" onClick={handleAddPreset} />
+              )}
             </div>
           </div>
         </div>
@@ -148,16 +226,19 @@ export function QuoteView({ defaultService, hotline, taxCode }: QuoteViewProps) 
         <OceanWaveDivider targetFill="#f4f6f8" tone="hero-to-light" />
       </section>
 
-      {/* 2. EMBEDDED WAYBILL QUOTE FORM ON SOFT MINERAL BACKDROP */}
+      {/* 2. EMBEDDED WAYBILL QUOTE FORM */}
       <section className="relative bg-mineral py-14 sm:py-20 overflow-x-clip">
         <SilkRibbonBackdrop />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <QuoteFormPanel
             defaultService={selectedService}
+            defaultGate={defaultGate}
             compactHeader
-            hotline={hotline}
-            taxCode={taxCode}
+            hotline={displayHotline}
+            taxCode={displayTaxCode}
+            quotePanelData={activeBundle.quotePanel}
+            servicesList={activeBundle.servicesPage.items}
           />
         </div>
       </section>

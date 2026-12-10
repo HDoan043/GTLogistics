@@ -76,18 +76,20 @@ export async function getStorageStats(): Promise<StorageStats> {
  */
 export async function deleteUploadedFile(filenameOrUrl: string): Promise<{ success: boolean; message: string }> {
   try {
-    // Trích xuất tên file thuần túy và chặn đường dẫn leo thang
-    const rawStr = String(filenameOrUrl || "");
-    if (rawStr.includes("..") || rawStr.includes("\\")) {
+    const rawStr = String(filenameOrUrl || "").trim();
+    if (!rawStr || rawStr.includes("..") || rawStr.includes("\\") || rawStr.includes("\0")) {
       return { success: false, message: "Truy cập đường dẫn bị từ chối (Security Violation)." };
     }
+
     let safeName = rawStr;
-    if (safeName.startsWith("/uploads/")) {
+    if (safeName.startsWith("/")) {
+      if (!safeName.startsWith("/uploads/")) {
+        return { success: false, message: "Chỉ được phép xóa tệp thuộc thư mục /uploads/." };
+      }
       safeName = safeName.slice("/uploads/".length);
     }
-    safeName = path.basename(safeName);
 
-    if (!safeName || safeName === ".gitkeep") {
+    if (!safeName || safeName.includes("/") || safeName.startsWith(".")) {
       return { success: false, message: "Tên file không hợp lệ hoặc không được phép xóa." };
     }
 
@@ -98,13 +100,25 @@ export async function deleteUploadedFile(filenameOrUrl: string): Promise<{ succe
     if (!targetPath.startsWith(uploadsDir + path.sep)) {
       return { success: false, message: "Truy cập đường dẫn bị từ chối (Security Violation)." };
     }
-    const resolvedPath = targetPath;
 
-    if (!fs.existsSync(resolvedPath)) {
+    if (!fs.existsSync(targetPath)) {
       return { success: false, message: "File không tồn tại trên hệ thống máy chủ." };
     }
 
-    await fs.promises.unlink(resolvedPath);
+    const lstat = await fs.promises.lstat(targetPath);
+    if (lstat.isSymbolicLink() || !lstat.isFile()) {
+      return { success: false, message: "Truy cập đường dẫn bị từ chối (Security Violation)." };
+    }
+
+    const [realUploadsDir, realTarget] = await Promise.all([
+      fs.promises.realpath(uploadsDir),
+      fs.promises.realpath(targetPath),
+    ]);
+    if (!realTarget.startsWith(realUploadsDir + path.sep)) {
+      return { success: false, message: "Truy cập đường dẫn bị từ chối (Security Violation)." };
+    }
+
+    await fs.promises.unlink(realTarget);
     return { success: true, message: `Đã xóa file ${safeName} thành công và giải phóng dung lượng.` };
   } catch (error) {
     console.error("Lỗi xóa file ảnh:", error);

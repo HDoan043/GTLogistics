@@ -5,22 +5,27 @@ import { generateSlug, sanitizeHtml } from "@/lib/security";
 import { requireAdminRole } from "@/lib/auth";
 import { PostSchema } from "./schema";
 import { cachedL1, invalidateL1Tags } from "@/lib/l1-cache";
-import { revalidatePath, unstable_cache, revalidateTag } from "next/cache";
+import { unstable_noStore as noStore, revalidatePath, revalidateTag } from "next/cache";
 
-const getCachedPostsList = unstable_cache(
-  async (category?: string, limit?: number, publishedOnly?: boolean) => {
+export async function getPosts(params?: {
+  category?: string;
+  limit?: number;
+  publishedOnly?: boolean;
+}) {
+  try {
+    noStore();
     const where: Record<string, unknown> = {};
-    if (publishedOnly ?? true) {
+    if (params?.publishedOnly ?? true) {
       where.isPublished = true;
     }
-    if (category && category !== "Tất cả") {
-      where.category = category;
+    if (params?.category && params.category !== "Tất cả") {
+      where.category = params.category;
     }
 
-    return await prisma.post.findMany({
+    const rows = await prisma.post.findMany({
       where,
       orderBy: { publishedAt: "desc" },
-      take: limit || 20,
+      take: params?.limit || 20,
       select: {
         id: true,
         title: true,
@@ -43,10 +48,16 @@ const getCachedPostsList = unstable_cache(
         },
       },
     });
-  },
-  ["posts-list"],
-  { revalidate: 180, tags: ["posts"] }
-);
+
+    if (!rows || (rows.length === 0 && (params?.publishedOnly ?? true))) {
+      return getFallbackPostsList(params?.category, params?.limit);
+    }
+    return rows;
+  } catch (error) {
+    console.error("Lỗi khi tải danh sách bài viết:", error);
+    return getFallbackPostsList(params?.category, params?.limit);
+  }
+}
 
 const FALLBACK_POSTS = [
   {
@@ -188,28 +199,12 @@ function getFallbackPostsList(category?: string, limit?: number) {
   return filtered.slice(0, limit || 20);
 }
 
-export async function getPosts(params?: {
-  category?: string;
-  limit?: number;
-  publishedOnly?: boolean;
-}) {
+export async function getPostBySlug(
+  slug: string,
+  options?: { incrementView?: boolean; includeUnpublished?: boolean }
+) {
   try {
-    const key = `posts:${params?.category || "all"}:${params?.limit || 20}:${params?.publishedOnly ?? true}`;
-    const rows = await cachedL1(key, ["posts"], 120_000, () =>
-      getCachedPostsList(params?.category, params?.limit, params?.publishedOnly)
-    );
-    if (!rows || (rows.length === 0 && (params?.publishedOnly ?? true))) {
-      return getFallbackPostsList(params?.category, params?.limit);
-    }
-    return rows;
-  } catch (error) {
-    console.error("Lỗi khi tải danh sách bài viết:", error);
-    return getFallbackPostsList(params?.category, params?.limit);
-  }
-}
-
-export async function getPostBySlug(slug: string, options?: { incrementView?: boolean }) {
-  try {
+    noStore();
     const post = await prisma.post.findUnique({
       where: { slug },
       include: {
@@ -219,15 +214,20 @@ export async function getPostBySlug(slug: string, options?: { incrementView?: bo
       },
     });
 
-    if (post && options?.incrementView !== false) {
-      // Tăng lượt xem khi mở trang chi tiết
-      await prisma.post.update({
-        where: { id: post.id },
-        data: { viewCount: { increment: 1 } },
-      });
+    if (post) {
+      if (!post.isPublished && !options?.includeUnpublished) {
+        return null;
+      }
+      if (post.isPublished && options?.incrementView !== false) {
+        // Tăng lượt xem khi mở trang chi tiết bài viết đã xuất bản
+        await prisma.post.update({
+          where: { id: post.id },
+          data: { viewCount: { increment: 1 } },
+        });
+      }
+      return post;
     }
 
-    if (post) return post;
     return FALLBACK_POSTS.find((item) => item.slug === slug) ?? null;
   } catch (error) {
     console.error("Lỗi khi tải chi tiết bài viết:", error);
@@ -294,6 +294,7 @@ export async function createPost(rawInput: unknown) {
     revalidatePath("/news");
     revalidatePath(`/news/${slug}`);
     revalidatePath("/admin/posts");
+    revalidatePath("/admin/content");
     return { success: true, message: "Đăng bài viết thành công!", post: newPost };
   } catch (error) {
     console.error("Lỗi tạo bài viết:", error);
@@ -347,6 +348,7 @@ export async function updatePost(id: string, rawInput: unknown) {
     revalidatePath("/news");
     revalidatePath(`/news/${updated.slug}`);
     revalidatePath("/admin/posts");
+    revalidatePath("/admin/content");
     return { success: true, message: "Cập nhật bài viết thành công!" };
   } catch (error) {
     console.error("Lỗi cập nhật bài viết:", error);
@@ -372,8 +374,10 @@ export async function deletePost(id: string) {
     await prisma.post.delete({ where: { id } });
     invalidateL1Tags("posts");
     revalidateTag("posts");
+    revalidatePath("/");
     revalidatePath("/news");
     revalidatePath("/admin/posts");
+    revalidatePath("/admin/content");
     return { success: true, message: "Đã xóa bài viết thành công!" };
   } catch (error) {
     console.error("Lỗi xóa bài viết:", error);

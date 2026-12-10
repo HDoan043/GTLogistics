@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { submitLead } from "@/modules/leads/actions";
+import { getTrustedClientIp } from "@/lib/security";
 
 export async function POST(req: NextRequest) {
   try {
-    const realIp = req.headers.get("x-real-ip");
-    const forwardedFor = req.headers.get("x-forwarded-for");
-    const ip =
-      realIp?.trim() ||
-      forwardedFor?.split(",")[0]?.trim() ||
-      "anon";
+    const ip = getTrustedClientIp(req.headers);
 
     const body = await req.json();
 

@@ -12,6 +12,7 @@ module.exports = {
       env: {
         NODE_ENV: "production",
         PORT: 3000,
+        TRUST_PROXY: "1",
       },
     },
   ],

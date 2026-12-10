@@ -19,6 +19,7 @@ import { updateLeadStatus } from "@/modules/leads/actions";
 import { ExportLeadsButton } from "@/components/admin/leads/ExportLeadsButton";
 import { CleanupLeadsModal } from "@/components/admin/leads/CleanupLeadsModal";
 import { RefreshLeadsButton } from "@/components/admin/leads/RefreshLeadsButton";
+import { DeleteLeadButton } from "@/components/admin/leads/DeleteLeadButton";
 
 function formatDateTag(d?: Date | null): string {
   if (!d) return "";
@@ -257,32 +258,46 @@ export default async function AdminLeadsPage({
                       </div>
                     </div>
 
-                    {/* Cập nhật trạng thái nhanh */}
-                    <div className="flex items-center gap-2 shrink-0 pt-2 lg:pt-0">
+                    {/* Cập nhật trạng thái & ghi chú nội bộ */}
+                    <div className="flex flex-col gap-2 shrink-0 pt-2 lg:pt-0 lg:w-72">
                       <form
                         action={async (formData: FormData) => {
                           "use server";
                           const newStatus = formData.get("status") as string;
-                          await updateLeadStatus(lead.id, newStatus);
+                          const notes = ((formData.get("notes") as string | null) ?? "").trim();
+                          await updateLeadStatus(lead.id, newStatus, notes);
                         }}
-                        className="flex items-center gap-2"
+                        className="flex flex-col gap-2"
                       >
-                        <select
-                          name="status"
-                          defaultValue={lead.status}
-                          className="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:border-azure-500 focus:outline-none"
-                        >
-                          <option value="NEW">Mới tiếp nhận</option>
-                          <option value="CONTACTED">Đang tư vấn</option>
-                          <option value="QUOTED">Đã gửi báo giá</option>
-                          <option value="CLOSED">Đã chốt hợp đồng</option>
-                        </select>
-                        <button
-                          type="submit"
-                          className="px-3.5 py-1.5 bg-azure-600 hover:bg-azure-500 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          Lưu
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <select
+                            name="status"
+                            defaultValue={lead.status}
+                            aria-label="Trạng thái báo giá"
+                            className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:border-azure-500 focus:outline-none"
+                          >
+                            <option value="NEW">Mới tiếp nhận</option>
+                            <option value="CONTACTED">Đang tư vấn</option>
+                            <option value="QUOTED">Đã gửi báo giá</option>
+                            <option value="CLOSED">Đã chốt hợp đồng</option>
+                          </select>
+                          <button
+                            type="submit"
+                            className="px-3.5 py-1.5 bg-azure-600 hover:bg-azure-500 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
+                          >
+                            Lưu
+                          </button>
+                          <DeleteLeadButton leadId={lead.id} leadLabel={lead.fullName} />
+                        </div>
+                        <textarea
+                          name="notes"
+                          rows={2}
+                          defaultValue={lead.notes || ""}
+                          maxLength={2000}
+                          placeholder="Ghi chú nội bộ (người xử lý, giá báo...)"
+                          aria-label="Ghi chú nội bộ"
+                          className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 placeholder:text-slate-400 focus:border-azure-500 focus:outline-none resize-y"
+                        />
                       </form>
                     </div>
                   </div>

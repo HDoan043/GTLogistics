@@ -172,25 +172,18 @@ const OFFICIAL_SERVICE_DETAILS: Record<
   },
 };
 
-const getCachedRawServices = unstable_cache(
-  async () => {
-    return prisma.service.findMany({
-      orderBy: { sortOrder: "asc" },
-    });
-  },
-  ["services-list"],
-  { revalidate: 300, tags: ["services"] }
-);
-
 export async function getServices() {
   try {
-    return await cachedL1("services:list", ["services"], 120_000, async () => {
-      const rawServices = await getCachedRawServices();
-      const services = rawServices.map((s) => ({
-        ...s,
-        createdAt: new Date(s.createdAt),
-        updatedAt: new Date(s.updatedAt),
-      }));
+    const { unstable_noStore: noStore } = await import("next/cache");
+    noStore();
+    const rawServices = await prisma.service.findMany({
+      orderBy: { sortOrder: "asc" },
+    });
+    const services = rawServices.map((s) => ({
+      ...s,
+      createdAt: new Date(s.createdAt),
+      updatedAt: new Date(s.updatedAt),
+    }));
 
     const validSlugs = new Set(SERVICE_CATEGORIES.map((s) => s.slug));
     const validDbServices = services.filter((s) => validSlugs.has(s.slug));
@@ -232,15 +225,16 @@ export async function getServices() {
         updatedAt: match?.updatedAt || new Date(),
       };
     });
-    });
   } catch (error) {
     console.error("Lỗi lấy danh sách dịch vụ:", error);
     return [];
   }
 }
 
-const getCachedServiceDetail = unstable_cache(
-  async (slug: string) => {
+export async function getServiceBySlug(slug: string) {
+  try {
+    const { unstable_noStore: noStore } = await import("next/cache");
+    noStore();
     const rich = OFFICIAL_SERVICE_DETAILS[slug];
     const service = await prisma.service.findUnique({
       where: { slug },
@@ -281,14 +275,6 @@ const getCachedServiceDetail = unstable_cache(
       };
     }
     return null;
-  },
-  ["service-detail"],
-  { revalidate: 300, tags: ["services"] }
-);
-
-export async function getServiceBySlug(slug: string) {
-  try {
-    return await getCachedServiceDetail(slug);
   } catch (error) {
     console.error("Lỗi lấy chi tiết dịch vụ:", error);
     return null;

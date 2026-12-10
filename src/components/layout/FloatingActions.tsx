@@ -5,15 +5,22 @@ import { usePathname } from "next/navigation";
 import { Phone, ArrowUp } from "lucide-react";
 import { COMPANY_INFO, cleanTel, buildZaloUrl } from "@/data/site-content";
 import { useLanguage } from "@/lib/i18n/context";
+import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
 
 interface FloatingActionsProps {
   hotline?: string;
   zaloPhone?: string;
+  embeddedInStudio?: boolean;
 }
 
-export function FloatingActions({ hotline, zaloPhone }: FloatingActionsProps) {
+export function FloatingActions({
+  hotline,
+  zaloPhone,
+  embeddedInStudio = false,
+}: FloatingActionsProps) {
   const pathname = usePathname();
   const { locale } = useLanguage();
+  const { isEditing, bundle } = useVisualEdit();
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
@@ -23,7 +30,7 @@ export function FloatingActions({ hotline, zaloPhone }: FloatingActionsProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (pathname?.startsWith("/admin")) {
+  if (!embeddedInStudio && pathname?.startsWith("/admin")) {
     return null;
   }
 
@@ -34,9 +41,12 @@ export function FloatingActions({ hotline, zaloPhone }: FloatingActionsProps) {
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const displayHotline = hotline || COMPANY_INFO.hotline;
+  const displayHotline =
+    (isEditing ? bundle?.globalConfig.hotline : undefined) || hotline || COMPANY_INFO.hotline;
+  const activeZalo =
+    (isEditing ? bundle?.globalConfig.zaloPhone : undefined) || zaloPhone || displayHotline;
   const telHref = cleanTel(displayHotline);
-  const zaloHref = buildZaloUrl(zaloPhone || displayHotline);
+  const zaloHref = buildZaloUrl(activeZalo);
 
   return (
     <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-40 flex flex-col items-end gap-3">

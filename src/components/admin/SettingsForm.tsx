@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Save,
   Building2,
@@ -8,16 +9,15 @@ import {
   Mail,
   MapPin,
   FileText,
+  Clock,
   CheckCircle2,
   AlertCircle,
   BellRing,
-  Send,
-  Loader2,
-  Sparkles,
+  Image as ImageIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { updateSiteSettings } from "@/modules/settings/actions";
-import { testLeadNotification } from "@/modules/leads/actions";
+import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
 
 interface SettingsFormProps {
   initialSettings: Record<string, string>;
@@ -92,38 +92,62 @@ function MessengerLogo() {
 }
 
 export function SettingsForm({ initialSettings }: SettingsFormProps) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [testingNotify, setTestingNotify] = useState(false);
   const [notifyEnabled, setNotifyEnabled] = useState(
     initialSettings.notifyLeadEnabled === "true" || initialSettings.notifyLeadEnabled === "1"
   );
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const handleTestNotification = async () => {
-    setTestingNotify(true);
-    setFeedback(null);
-    try {
-      const res = await testLeadNotification();
-      if (res.success) {
-        setFeedback({
-          type: "success",
-          text: res.message,
-        });
-      } else {
-        setFeedback({
-          type: "error",
-          text: res.message || "Không thể gửi tin nhắn thử nghiệm.",
-        });
-      }
-    } catch (err) {
-      setFeedback({
-        type: "error",
-        text: "Lỗi kết nối khi gửi thử nghiệm: " + String(err),
-      });
-    } finally {
-      setTestingNotify(false);
-    }
-  };
+  const [companyName, setCompanyName] = useState(initialSettings.companyName || "");
+  const [companyNameEn, setCompanyNameEn] = useState(
+    initialSettings.companyNameEn || "GT LOGISTICS CO., LTD"
+  );
+  const [companyNameZh, setCompanyNameZh] = useState(
+    initialSettings.companyNameZh || "GT 物流有限责任公司"
+  );
+  const [tagline, setTagline] = useState(initialSettings.tagline || "");
+  const [taglineEn, setTaglineEn] = useState(
+    initialSettings.taglineEn ||
+      "Vietnam–China Cross-Border Freight & Co To Island Shipping"
+  );
+  const [taglineZh, setTaglineZh] = useState(
+    initialSettings.taglineZh || "中越跨境陆运 · 正规清关 · 姑苏海岛船运"
+  );
+  const [headquarters, setHeadquarters] = useState(initialSettings.headquarters || "");
+  const [headquartersEn, setHeadquartersEn] = useState(
+    initialSettings.headquartersEn ||
+      "No. 39-41 Vinhomes Golden Avenue, Bac Luan 2 Gate, Mong Cai, Quang Ninh"
+  );
+  const [headquartersZh, setHeadquartersZh] = useState(
+    initialSettings.headquartersZh ||
+      "广宁省芒街市北仑二桥口岸 Vinhomes Golden Avenue DLTC 39-41 号"
+  );
+  const manualRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    setCompanyName(initialSettings.companyName || "");
+    setCompanyNameEn(initialSettings.companyNameEn || "GT LOGISTICS CO., LTD");
+    setCompanyNameZh(initialSettings.companyNameZh || "GT 物流有限责任公司");
+    setTagline(initialSettings.tagline || "");
+    setTaglineEn(
+      initialSettings.taglineEn ||
+        "Vietnam–China Cross-Border Freight & Co To Island Shipping"
+    );
+    setTaglineZh(
+      initialSettings.taglineZh || "中越跨境陆运 · 正规清关 · 姑苏海岛船运"
+    );
+    setHeadquarters(initialSettings.headquarters || "");
+    setHeadquartersEn(
+      initialSettings.headquartersEn ||
+        "No. 39-41 Vinhomes Golden Avenue, Bac Luan 2 Gate, Mong Cai, Quang Ninh"
+    );
+    setHeadquartersZh(
+      initialSettings.headquartersZh ||
+        "广宁省芒街市北仑二桥口岸 Vinhomes Golden Avenue DLTC 39-41 号"
+    );
+    manualRef.current.clear();
+  }, [initialSettings]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -136,6 +160,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
     if (res.success) {
       setFeedback({ type: "success", text: res.message });
+      router.refresh();
     } else {
       setFeedback({ type: "error", text: res.message });
     }
@@ -178,7 +203,18 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
               <input
                 type="text"
                 name="companyName"
-                defaultValue={initialSettings.companyName}
+                value={companyName}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const prevVi = companyName;
+                  setCompanyName(val);
+                  if (!manualRef.current.has("companyNameEn")) {
+                    setCompanyNameEn((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+                  }
+                  if (!manualRef.current.has("companyNameZh")) {
+                    setCompanyNameZh((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+                  }
+                }}
                 required
                 className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white font-semibold"
               />
@@ -202,33 +238,107 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Đại Diện Pháp Luật *
-            </label>
-            <div className="relative">
-              <FileText className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                name="legalRep"
-                defaultValue={initialSettings.legalRep || "Lê Thanh Tâm"}
-                required
-                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white font-semibold"
-              />
-            </div>
+            <LocalizedSettingTripletGroup
+              nameVi="legalRep"
+              nameEn="legalRepEn"
+              nameZh="legalRepZh"
+              labelVi="Đại Diện Pháp Luật (VI) *"
+              labelEn="Đại Diện (EN)"
+              labelZh="Đại Diện (中文)"
+              defaultVi={initialSettings.legalRep || "Lê Thanh Tâm"}
+              defaultEn={initialSettings.legalRepEn || "Le Thanh Tam"}
+              defaultZh={initialSettings.legalRepZh || "黎清心"}
+            />
           </div>
         </div>
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Khẩu Hiệu / Slogan
+            Khẩu Hiệu / Slogan (Tiếng Việt)
           </label>
           <input
             type="text"
             name="tagline"
-            defaultValue={initialSettings.tagline}
+            value={tagline}
+            onChange={(e) => {
+              const val = e.target.value;
+              const prevVi = tagline;
+              setTagline(val);
+              if (!manualRef.current.has("taglineEn")) {
+                setTaglineEn((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+              }
+              if (!manualRef.current.has("taglineZh")) {
+                setTaglineZh((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+              }
+            }}
             className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
           />
         </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Tên Doanh Nghiệp (Tiếng Anh - EN)
+            </label>
+            <input
+              type="text"
+              name="companyNameEn"
+              value={companyNameEn}
+              onChange={(e) => {
+                manualRef.current.add("companyNameEn");
+                setCompanyNameEn(e.target.value);
+              }}
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Tên Doanh Nghiệp (Tiếng Trung - 中文)
+            </label>
+            <input
+              type="text"
+              name="companyNameZh"
+              value={companyNameZh}
+              onChange={(e) => {
+                manualRef.current.add("companyNameZh");
+                setCompanyNameZh(e.target.value);
+              }}
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Khẩu Hiệu / Slogan (Tiếng Anh - EN)
+            </label>
+            <input
+              type="text"
+              name="taglineEn"
+              value={taglineEn}
+              onChange={(e) => {
+                manualRef.current.add("taglineEn");
+                setTaglineEn(e.target.value);
+              }}
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Khẩu Hiệu / Slogan (Tiếng Trung - 中文)
+            </label>
+            <input
+              type="text"
+              name="taglineZh"
+              value={taglineZh}
+              onChange={(e) => {
+                manualRef.current.add("taglineZh");
+                setTaglineZh(e.target.value);
+              }}
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
+            />
+          </div>
+        </div>
+
+        <SettingsLogoField defaultLogo={initialSettings.logoUrl || "/images/gt_logo.webp"} />
       </div>
 
       {/* ========================================================================= */}
@@ -288,6 +398,26 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             </div>
           </div>
         </div>
+        <LocalizedSettingTripletGroup
+          nameVi="workingHours"
+          nameEn="workingHoursEn"
+          nameZh="workingHoursZh"
+          labelVi="Thời Gian Làm Việc / Trực Cửa Khẩu (Tiếng Việt - VI)"
+          labelEn="Thời Gian Làm Việc (Tiếng Anh - EN)"
+          labelZh="Thời Gian Làm Việc (Tiếng Trung - 中文)"
+          defaultVi={
+            initialSettings.workingHours ||
+            "Thứ Hai – Chủ Nhật: 07:30 – 18:30 (Trực hiện trường cửa khẩu 24/7)"
+          }
+          defaultEn={
+            initialSettings.workingHoursEn ||
+            "Mon – Sun: 07:30 – 18:30 (24/7 Border Gate Dispatch)"
+          }
+          defaultZh={
+            initialSettings.workingHoursZh ||
+            "周一至周日 07:30 – 18:30（口岸现场团队 24/7 全天候值守）"
+          }
+        />
       </div>
 
       {/* ========================================================================= */}
@@ -307,68 +437,117 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             <input
               type="text"
               name="headquarters"
-              defaultValue={initialSettings.headquarters}
+              value={headquarters}
+              onChange={(e) => {
+                const val = e.target.value;
+                const prevVi = headquarters;
+                setHeadquarters(val);
+                if (!manualRef.current.has("headquartersEn")) {
+                  setHeadquartersEn((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+                }
+                if (!manualRef.current.has("headquartersZh")) {
+                  setHeadquartersZh((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+                }
+              }}
               required
               className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white font-medium"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Điểm Trực Lạng Sơn
+              Địa Chỉ Trụ Sở (Tiếng Anh - EN)
             </label>
-            <div className="relative">
-              <MapPin className="w-4 h-4 text-gold-500 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                name="branchLangSon"
-                defaultValue={
-                  initialSettings.branchLangSon ||
-                  initialSettings.borderHuuNghiTanThanh ||
-                  "CK Quốc tế Móng Cái & Hữu Nghị, Tân Thanh, Chi Ma"
-                }
-                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
-              />
-            </div>
+            <input
+              type="text"
+              name="headquartersEn"
+              value={headquartersEn}
+              onChange={(e) => {
+                manualRef.current.add("headquartersEn");
+                setHeadquartersEn(e.target.value);
+              }}
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
+            />
           </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Địa Chỉ Trụ Sở (Tiếng Trung - 中文)
+            </label>
+            <input
+              type="text"
+              name="headquartersZh"
+              value={headquartersZh}
+              onChange={(e) => {
+                manualRef.current.add("headquartersZh");
+                setHeadquartersZh(e.target.value);
+              }}
+              className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
+            />
+          </div>
+        </div>
 
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Văn Phòng Cảng Hải Phòng
-            </label>
-            <div className="relative">
-              <MapPin className="w-4 h-4 text-azure-500 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                name="branchHaiPhong"
-                defaultValue={
-                  initialSettings.branchHaiPhong || "Cụm Cảng Đình Vũ, Q. Hải An, TP. Hải Phòng"
-                }
-                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1">
-              Đầu Mối Biển Đảo Cô Tô
-            </label>
-            <div className="relative">
-              <MapPin className="w-4 h-4 text-emerald-500 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                name="branchCoTo"
-                defaultValue={
-                  initialSettings.branchCoTo ||
-                  initialSettings.portCoTo ||
-                  "Bến Vân Đồn / Cẩm Phả & Quần đảo Cô Tô"
-                }
-                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white"
-              />
-            </div>
-          </div>
+        <div className="space-y-4">
+          <LocalizedSettingTripletGroup
+            nameVi="branchLangSon"
+            nameEn="branchLangSonEn"
+            nameZh="branchLangSonZh"
+            labelVi="Điểm Trực Lạng Sơn (Tiếng Việt - VI)"
+            labelEn="Điểm Trực Lạng Sơn (Tiếng Anh - EN)"
+            labelZh="Điểm Trực Lạng Sơn (Tiếng Trung - 中文)"
+            defaultVi={
+              initialSettings.branchLangSon ||
+              initialSettings.borderHuuNghiTanThanh ||
+              "Khu vực Cửa khẩu Quốc tế Hữu Nghị, Tân Thanh, Chi Ma (Tỉnh Lạng Sơn)"
+            }
+            defaultEn={
+              initialSettings.branchLangSonEn ||
+              "Huu Nghi International Gate, Tan Thanh & Chi Ma Border Area, Lang Son Province"
+            }
+            defaultZh={
+              initialSettings.branchLangSonZh ||
+              "谅山省友谊关、新清、峙马国际口岸驻地办公室"
+            }
+          />
+          <LocalizedSettingTripletGroup
+            nameVi="branchHaiPhong"
+            nameEn="branchHaiPhongEn"
+            nameZh="branchHaiPhongZh"
+            labelVi="Văn Phòng Cảng Hải Phòng (Tiếng Việt - VI)"
+            labelEn="Văn Phòng Cảng Hải Phòng (Tiếng Anh - EN)"
+            labelZh="Văn Phòng Cảng Hải Phòng (Tiếng Trung - 中文)"
+            defaultVi={
+              initialSettings.branchHaiPhong || "Khu vực Cụm Cảng Đình Vũ, Quận Hải An, TP. Hải Phòng"
+            }
+            defaultEn={
+              initialSettings.branchHaiPhongEn ||
+              "Dinh Vu Port Cluster, Hai An District, Hai Phong City"
+            }
+            defaultZh={
+              initialSettings.branchHaiPhongZh || "海防市海安郡亭武港口群驻地办事处"
+            }
+          />
+          <LocalizedSettingTripletGroup
+            nameVi="branchCoTo"
+            nameEn="branchCoToEn"
+            nameZh="branchCoToZh"
+            labelVi="Đầu Mối Biển Đảo Cô Tô (Tiếng Việt - VI)"
+            labelEn="Đầu Mối Biển Đảo Cô Tô (Tiếng Anh - EN)"
+            labelZh="Đầu Mối Biển Đảo Cô Tô (Tiếng Trung - 中文)"
+            defaultVi={
+              initialSettings.branchCoTo ||
+              initialSettings.portCoTo ||
+              "Khu vực cảng bến đất liền Vân Đồn / Cẩm Phả & Huyện đảo Cô Tô, Tỉnh Quảng Ninh"
+            }
+            defaultEn={
+              initialSettings.branchCoToEn ||
+              "Van Don / Cam Pha Mainland Piers & Co To Archipelago, Quang Ninh"
+            }
+            defaultZh={
+              initialSettings.branchCoToZh || "广宁省云屯 / 锦普陆地码头及姑苏群岛驻岛联络站"
+            }
+          />
         </div>
       </div>
 
@@ -401,59 +580,50 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
           </label>
         </div>
 
-        {/* KÊNH 1: DISCORD (NỔI BẬT KHUYÊN DÙNG) */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-[#5865F2]/[0.04] border-2 border-[#5865F2]/30 space-y-4">
+        {/* KÊNH 1: DISCORD */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <DiscordLogo />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-extrabold text-sm text-slate-950">Discord</span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#5865F2] text-white">
-                    <Sparkles className="w-3 h-3" />
-                    Khuyên dùng · Miễn phí 100%
-                  </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  Cài đặt nhanh nhất (chỉ mất 1 phút), đăng ký bằng Email, không cần duyệt doanh nghiệp, điện thoại reo chuông ngay khi có khách.
+                  Nhận thông báo trực tiếp qua kênh nội bộ Discord bằng Webhook URL.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Hướng dẫn từng bước rõ ràng cho người không rành kỹ thuật */}
-          <div className="bg-white rounded-xl border border-indigo-100 p-4 space-y-2.5">
-            <div className="text-xs font-bold text-[#4752C4]">
-              Hướng dẫn 3 bước lấy link dán vào bên dưới:
+          <div className="bg-white rounded-xl border border-slate-200/80 p-4 space-y-2.5">
+            <div className="text-xs font-bold text-slate-900">
+              Cách thiết lập đường dẫn Webhook:
             </div>
             <ol className="space-y-2 text-xs text-slate-700 leading-relaxed">
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-[#5865F2]/15 text-[#4752C4] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </span>
                 <span>
-                  Tải app <strong>Discord</strong> về điện thoại (hoặc mở{" "}
-                  <span className="font-mono text-slate-900 font-semibold">discord.com</span> trên máy tính), đăng nhập bằng Email. Bấm dấu{" "}
-                  <strong>+</strong> ở cột bên trái → chọn <strong>Tạo máy chủ riêng (Create My Own)</strong> → chọn <strong>Dành cho tôi và bạn bè</strong>.
+                  Mở ứng dụng <strong>Discord</strong>, truy cập máy chủ làm việc của công ty hoặc tạo kênh nhận báo giá riêng.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-[#5865F2]/15 text-[#4752C4] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </span>
                 <span>
-                  Bấm vào tên kênh chat (ví dụ <strong>#chung</strong> hoặc <strong>#general</strong>) → bấm biểu tượng{" "}
-                  <strong>Bánh răng (Chỉnh sửa kênh / Edit Channel)</strong> → chọn mục <strong>Tích hợp (Integrations)</strong> → chọn{" "}
-                  <strong>Webhook</strong> → bấm <strong>Tạo Webhook mới (New Webhook)</strong>.
+                  Vào mục <strong>Chỉnh sửa kênh (Edit Channel)</strong> → <strong>Tích hợp (Integrations)</strong> →{" "}
+                  <strong>Webhook</strong> → <strong>Tạo Webhook mới (New Webhook)</strong>.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="w-5 h-5 rounded-full bg-[#5865F2]/15 text-[#4752C4] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
                   3
                 </span>
                 <span>
-                  Bấm nút <strong>Sao chép URL Webhook (Copy Webhook URL)</strong> → quay lại trang này{" "}
-                  <strong>dán vào ô bên dưới</strong> → kéo xuống bấm <strong>Lưu Cấu Hình Website</strong>.
+                  Chọn <strong>Sao chép URL Webhook (Copy Webhook URL)</strong> rồi dán vào ô bên dưới và lưu cấu hình.
                 </span>
               </li>
             </ol>
@@ -461,14 +631,14 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
           <div>
             <label className="block text-xs font-bold text-slate-800 mb-1.5">
-              Dán đường dẫn Webhook Discord vào đây:
+              Đường dẫn Webhook Discord:
             </label>
             <input
               type="text"
               name="notifyDiscordWebhook"
               defaultValue={initialSettings.notifyDiscordWebhook || ""}
-              placeholder="Ví dụ: https://discord.com/api/webhooks/123456789/abcdef..."
-              className="w-full px-3.5 py-2.5 text-xs bg-white border border-indigo-200 rounded-xl text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-[#5865F2]"
+              placeholder="https://discord.com/api/webhooks/..."
+              className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-azure-500"
             />
           </div>
         </div>
@@ -483,7 +653,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                   <TelegramLogo />
                   <div>
                     <div className="font-bold text-xs text-slate-950">Telegram</div>
-                    <div className="text-[11px] text-slate-500">Miễn phí · Ổn định</div>
+                    <div className="text-[11px] text-slate-500">Qua Bot Telegram</div>
                   </div>
                 </div>
               </div>
@@ -494,8 +664,8 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     1
                   </span>
                   <span>
-                    Mở Telegram, gõ tìm <strong className="font-mono">@BotFather</strong> (có dấu tích xanh) → bấm <strong>Start</strong> → nhắn{" "}
-                    <span className="font-mono font-semibold">/newbot</span> và đặt tên bot. Telegram sẽ gửi lại đoạn mã <strong>Token</strong> → copy dán vào <strong>Ô 1</strong>.
+                    Mở Telegram, tìm <strong className="font-mono">@BotFather</strong> → nhắn{" "}
+                    <span className="font-mono font-semibold">/newbot</span> để nhận mã <strong>Token</strong> điền vào <strong>Ô 1</strong>.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -503,7 +673,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     2
                   </span>
                   <span>
-                    Bấm vào tên bot vừa tạo → nhấn <strong>Start</strong> và nhắn thử 1 câu bất kỳ (hoặc thêm bot vào nhóm chat chung của công ty).
+                    Mở bot vừa tạo và nhấn <strong>Start</strong> (hoặc thêm bot vào nhóm chat điều vận của công ty).
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -511,8 +681,8 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     3
                   </span>
                   <span>
-                    Mở bot <strong className="font-mono">@userinfobot</strong> trên Telegram, bấm <strong>Start</strong> để xem dãy số{" "}
-                    <strong>Id</strong> → copy dán vào <strong>Ô 2</strong>.
+                    Mở <strong className="font-mono">@userinfobot</strong>, nhấn <strong>Start</strong> để lấy{" "}
+                    <strong>Id</strong> điền vào <strong>Ô 2</strong>.
                   </span>
                 </li>
               </ol>
@@ -527,7 +697,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                   type="text"
                   name="notifyTelegramBotToken"
                   defaultValue={initialSettings.notifyTelegramBotToken || ""}
-                  placeholder="Ví dụ: 7123456789:AAH..."
+                  placeholder="7123456789:AAH..."
                   className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
               </div>
@@ -539,7 +709,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                   type="text"
                   name="notifyTelegramChatId"
                   defaultValue={initialSettings.notifyTelegramChatId || ""}
-                  placeholder="Ví dụ: 123456789 hoặc -100..."
+                  placeholder="123456789 hoặc -100..."
                   className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
               </div>
@@ -565,7 +735,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     1
                   </span>
                   <span>
-                    Zalo cá nhân không có sẵn nút tạo link miễn phí như Discord, nên cần tài khoản <strong>Zalo OA</strong> hoặc dịch vụ nối tự động (<strong>Make.com / n8n</strong>).
+                    Kết nối tài khoản <strong>Zalo OA</strong> hoặc dịch vụ chuyển tiếp (<strong>Make.com / n8n</strong>).
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -573,7 +743,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     2
                   </span>
                   <span>
-                    Tạo khối <strong>Custom Webhook</strong> trên Make.com / n8n nối tới Zalo của bạn, sau đó bấm <strong>Copy Webhook URL</strong>.
+                    Tạo điểm nhận <strong>Custom Webhook</strong> nối tới Zalo và sao chép URL Webhook.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -581,8 +751,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     3
                   </span>
                   <span>
-                    Dán đường dẫn vừa copy vào ô bên dưới (hệ thống sẽ gửi sẵn nội dung <span className="font-mono">message</span> &{" "}
-                    <span className="font-mono">lead</span>).
+                    Dán đường dẫn vào ô bên dưới để tự động nhận thông tin yêu cầu báo giá.
                   </span>
                 </li>
               </ol>
@@ -590,13 +759,13 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
             <div>
               <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                Dán link Zalo Webhook / Zalo OA URL:
+                Đường dẫn Zalo Webhook / Zalo OA URL:
               </label>
               <input
                 type="text"
                 name="notifyZaloWebhook"
                 defaultValue={initialSettings.notifyZaloWebhook || ""}
-                placeholder="https://hook.eu2.make.com/... hoặc Zalo OA"
+                placeholder="https://hook.eu2.make.com/..."
                 className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -621,7 +790,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     1
                   </span>
                   <span>
-                    Kết nối Fanpage nhận tin của công ty vào công cụ tự động (<strong>Make.com / n8n / ManyChat</strong>).
+                    Kết nối Fanpage nhận tin của công ty qua công cụ tự động (<strong>Make.com / n8n / ManyChat</strong>).
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -629,7 +798,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     2
                   </span>
                   <span>
-                    Tạo đầu nhận <strong>Webhook</strong> trong kịch bản và bấm <strong>Copy đường dẫn URL</strong> mà công cụ cung cấp.
+                    Tạo đầu nhận <strong>Webhook</strong> và sao chép đường dẫn URL nhận thông báo.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -637,7 +806,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                     3
                   </span>
                   <span>
-                    Dán đường dẫn đó vào ô bên dưới, sau đó kéo xuống bấm <strong>Lưu Cấu Hình Website</strong> rồi bấm thử gửi tin.
+                    Dán đường dẫn vào ô bên dưới và bấm <strong>Lưu Cấu Hình Website</strong>.
                   </span>
                 </li>
               </ol>
@@ -645,38 +814,37 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
             <div>
               <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                Dán link Messenger Webhook URL:
+                Đường dẫn Messenger Webhook URL:
               </label>
               <input
                 type="text"
                 name="notifyMessengerWebhook"
                 defaultValue={initialSettings.notifyMessengerWebhook || ""}
-                placeholder="https://hook.eu2.make.com/... hoặc Graph API"
+                placeholder="https://hook.eu2.make.com/..."
                 className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
         </div>
-
-        {/* Nút gửi thử nghiệm */}
-        <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <span className="font-bold text-xs text-amber-950">Bước cuối: Kiểm tra xem điện thoại đã nhận được tin chưa</span>
-            <p className="text-[11px] text-amber-800 leading-relaxed">
-              Nhớ bấm nút <strong>Lưu Cấu Hình Website</strong> trước khi bấm nút Gửi Thử bên cạnh để kiểm tra các link bạn vừa dán.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleTestNotification}
-            disabled={testingNotify}
-            className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition-colors shadow-xs shrink-0 disabled:opacity-50 flex items-center justify-center gap-1.5"
-          >
-            {testingNotify ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-            <span>{testingNotify ? "Đang gửi thử..." : "Gửi Thử Tin Nhắn Báo Giá"}</span>
-          </button>
-        </div>
       </div>
+
+      {feedback && (
+        <div
+          role="status"
+          className={`p-4 rounded-xl flex items-center gap-2.5 text-xs font-semibold ${
+            feedback.type === "success"
+              ? "bg-emerald-50 text-emerald-800 border border-emerald-300"
+              : "bg-rose-50 text-rose-800 border border-rose-300"
+          }`}
+        >
+          {feedback.type === "success" ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          )}
+          <span>{feedback.text}</span>
+        </div>
+      )}
 
       <div className="pt-6 border-t border-slate-200 flex justify-end">
         <Button
@@ -691,5 +859,122 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         </Button>
       </div>
     </form>
+  );
+}
+
+function SettingsLogoField({ defaultLogo }: { defaultLogo: string }) {
+  const [logoUrl, setLogoUrl] = useState(defaultLogo);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  return (
+    <div className="pt-2">
+      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+        Logo Thương Hiệu Website (Hiển thị ở Header, Chân trang & PDF)
+      </label>
+      <input type="hidden" name="logoUrl" value={logoUrl} />
+      <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
+        <div className="h-12 px-3 rounded-lg bg-[#061C3B] flex items-center justify-center shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoUrl} alt="Logo GT Logistics" className="h-9 w-auto object-contain" />
+        </div>
+        <div className="flex-1 min-w-0 text-xs font-mono text-slate-600 truncate">
+          {logoUrl}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-maritime hover:bg-cobalt text-white text-xs font-semibold shrink-0 transition-colors"
+        >
+          <ImageIcon className="w-3.5 h-3.5" />
+          <span>Đổi Logo</span>
+        </button>
+      </div>
+      {pickerOpen && (
+        <MediaPickerModal
+          isOpen
+          onClose={() => setPickerOpen(false)}
+          onSelect={(url) => setLogoUrl(url)}
+        />
+      )}
+    </div>
+  );
+}
+
+function LocalizedSettingTripletGroup({
+  nameVi,
+  nameEn,
+  nameZh,
+  labelVi,
+  labelEn,
+  labelZh,
+  defaultVi,
+  defaultEn,
+  defaultZh,
+}: {
+  nameVi: string;
+  nameEn: string;
+  nameZh: string;
+  labelVi: string;
+  labelEn: string;
+  labelZh: string;
+  defaultVi: string;
+  defaultEn: string;
+  defaultZh: string;
+}) {
+  const [vi, setVi] = useState(defaultVi);
+  const [en, setEn] = useState(defaultEn);
+  const [zh, setZh] = useState(defaultZh);
+  const manualRef = useRef<Set<"en" | "zh">>(new Set());
+
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
+      <div>
+        <label className="block text-xs font-bold text-slate-700 mb-1">{labelVi}</label>
+        <input
+          type="text"
+          name={nameVi}
+          value={vi}
+          onChange={(e) => {
+            const val = e.target.value;
+            const prevVi = vi;
+            setVi(val);
+            if (!manualRef.current.has("en")) {
+              setEn((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+            }
+            if (!manualRef.current.has("zh")) {
+              setZh((prev) => (!prev.trim() || prev === prevVi ? val : prev));
+            }
+          }}
+          className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500 font-medium"
+        />
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-600 mb-1">{labelEn}</label>
+          <input
+            type="text"
+            name={nameEn}
+            value={en}
+            onChange={(e) => {
+              manualRef.current.add("en");
+              setEn(e.target.value);
+            }}
+            className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500"
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-600 mb-1">{labelZh}</label>
+          <input
+            type="text"
+            name={nameZh}
+            value={zh}
+            onChange={(e) => {
+              manualRef.current.add("zh");
+              setZh(e.target.value);
+            }}
+            className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-azure-500"
+          />
+        </div>
+      </div>
+    </div>
   );
 }

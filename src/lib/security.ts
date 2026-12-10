@@ -1,3 +1,6 @@
+import dns from "node:dns/promises";
+import net from "node:net";
+
 const ALLOWED_TAGS = new Set([
   "p",
   "br",
@@ -277,4 +280,184 @@ export function generateSlug(text: string): string {
     .trim()
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
+}
+
+export function isSafeMediaUrl(raw: string): boolean {
+  const trimmed = String(raw || "").trim();
+  return /^(\/(?!\/)|https?:\/\/)/i.test(trimmed);
+}
+
+/**
+ * Kiểm tra tệp SVG có chứa mã kịch bản, namespace bypass hoặc thực thể XSS nguy hiểm hay không.
+ */
+export function isDangerousSvg(svgText: string): boolean {
+  if (!svgText || !/<(?:[a-z0-9_-]+:)?svg\b/i.test(svgText)) return true;
+
+  const decoded = decodeHtmlEntities(svgText);
+  const samples = [svgText, decoded];
+  const dangerousPatterns = [
+    /<\?\s*xml-stylesheet\b/i,
+    /<!\s*(?:entity|doctype)\b/i,
+    /<(?:[a-z0-9_-]+:)?(?:script|foreignobject|iframe|object|embed|animate|animatetransform|animatemotion|set|handler|listener|meta|link|base)\b/i,
+    /\bon[a-z0-9_-]+\s*=/i,
+    /@import\b/i,
+    /expression\s*\(/i,
+  ];
+
+  for (const sample of samples) {
+    if (dangerousPatterns.some((pattern) => pattern.test(sample))) {
+      return true;
+    }
+    const compact = sample.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+    if (
+      compact.includes("javascript:") ||
+      compact.includes("vbscript:") ||
+      compact.includes("data:text/html") ||
+      compact.includes("data:image/svg") ||
+      compact.includes("data:application/")
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isPrivateOrReservedIpv4(ip: string): boolean {
+  const parts = ip.split(".").map((n) => Number.parseInt(n, 10));
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+    return true;
+  }
+  const [a, b] = parts;
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 192 && b === 0 && (parts[2] === 0 || parts[2] === 2)) return true;
+  if (a === 198 && (b === 18 || b === 19)) return true;
+  return false;
+}
+
+export function isPrivateOrReservedIp(rawIp: string): boolean {
+  const ip = rawIp.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const ipType = net.isIP(ip);
+  if (ipType === 4) {
+    return isPrivateOrReservedIpv4(ip);
+  }
+  if (ipType === 6) {
+    if (ip === "::" || ip === "::1") return true;
+    if (ip.startsWith("::ffff:")) {
+      const mapped = ip.slice("::ffff:".length);
+      if (net.isIPv4(mapped)) return isPrivateOrReservedIpv4(mapped);
+      return true;
+    }
+    if (/^(fc|fd)[0-9a-f]{2}:/.test(ip) || /^fe[89ab][0-9a-f]:/.test(ip) || ip.startsWith("ff")) {
+      return true;
+    }
+    return false;
+  }
+  return true;
+}
+
+export function validateSafeWebhookUrl(raw: string): {
+  valid: boolean;
+  normalized?: string;
+  reason?: string;
+} {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return { valid: false, reason: "Empty URL" };
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { valid: false, reason: "Invalid URL syntax" };
+  }
+
+  if (parsed.protocol !== "https:") {
+    return { valid: false, reason: "Only HTTPS webhook URLs are allowed" };
+  }
+  if (parsed.username || parsed.password) {
+    return { valid: false, reason: "Embedded credentials are not allowed in URL" };
+  }
+
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (
+    !host ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host === "metadata.google.internal"
+  ) {
+    return { valid: false, reason: "Local or internal hostnames are not allowed" };
+  }
+
+  if (net.isIP(host) !== 0 && isPrivateOrReservedIp(host)) {
+    return { valid: false, reason: "Private or reserved IP addresses are not allowed" };
+  }
+
+  return { valid: true, normalized: parsed.toString() };
+}
+
+export async function resolveAndVerifyPublicWebhookUrl(raw: string): Promise<{
+  valid: boolean;
+  normalized?: string;
+  reason?: string;
+}> {
+  const syntaxCheck = validateSafeWebhookUrl(raw);
+  if (!syntaxCheck.valid || !syntaxCheck.normalized) return syntaxCheck;
+
+  const hostname = new URL(syntaxCheck.normalized).hostname.replace(/^\[|\]$/g, "");
+  if (net.isIP(hostname) !== 0) {
+    return syntaxCheck;
+  }
+
+  try {
+    const records = await dns.lookup(hostname, { all: true });
+    if (!records || records.length === 0) {
+      return { valid: false, reason: "Webhook hostname could not be resolved" };
+    }
+    if (records.some((r) => isPrivateOrReservedIp(r.address))) {
+      return { valid: false, reason: "Webhook hostname resolved to a private or reserved IP" };
+    }
+    return syntaxCheck;
+  } catch {
+    return { valid: false, reason: "DNS lookup failed for webhook hostname" };
+  }
+}
+
+export function validateTelegramBotToken(raw: string): boolean {
+  const trimmed = String(raw || "").trim();
+  return /^\d{5,16}:[A-Za-z0-9_-]{20,100}$/.test(trimmed);
+}
+
+export function validateTelegramChatId(raw: string): boolean {
+  const trimmed = String(raw || "").trim();
+  return /^-?\d{3,20}$/.test(trimmed) || /^@[A-Za-z0-9_]{5,64}$/.test(trimmed);
+}
+
+/**
+ * Resolve client IP without blindly trusting client-spoofable forwarding headers.
+ * Only honors proxy headers when deployed behind a trusted reverse proxy (VERCEL=1 or TRUST_PROXY=1).
+ */
+export function getTrustedClientIp(headerGetter: { get(name: string): string | null }): string {
+  const trustProxy = process.env.VERCEL === "1" || process.env.TRUST_PROXY === "1";
+  if (trustProxy) {
+    const realIp = headerGetter.get("x-real-ip")?.trim();
+    if (realIp && net.isIP(realIp) !== 0) {
+      return realIp;
+    }
+    const forwardedFor = headerGetter.get("x-forwarded-for");
+    if (forwardedFor) {
+      const ips = forwardedFor
+        .split(",")
+        .map((part) => part.trim())
+        .filter((part) => net.isIP(part) !== 0);
+      if (ips.length > 0) {
+        return ips[ips.length - 1];
+      }
+    }
+  }
+  return "direct-client";
 }

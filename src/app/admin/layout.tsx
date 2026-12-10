@@ -30,7 +30,7 @@ export default async function AdminLayout({
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto bg-slate-50 text-slate-900">
+      <div className="flex-1 min-w-0 bg-slate-50 text-slate-900">
         {children}
       </div>
     </div>

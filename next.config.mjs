@@ -25,6 +25,7 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+    middlewareClientMaxBodySize: "16mb",
     serverActions: {
       bodySizeLimit: "10mb",
     },

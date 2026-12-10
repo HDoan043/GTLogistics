@@ -23,6 +23,10 @@ export default async function EditPostPage({
     notFound();
   }
 
+  if (admin.role !== "ADMIN" && post.authorId !== admin.userId) {
+    redirect("/admin/posts");
+  }
+
   return (
     <div className="p-6 sm:p-10 max-w-7xl mx-auto space-y-6">
       <div>

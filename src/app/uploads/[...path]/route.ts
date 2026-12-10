@@ -28,9 +28,16 @@ async function resolveUploadFile(pathSegments: string[] | undefined): Promise<Re
     if (!seg || seg === "." || seg === ".." || seg.includes("..") || seg.includes("\\") || seg.includes("\0")) {
       return { status: 403 };
     }
+    if (seg.startsWith(".")) {
+      return { status: 403 };
+    }
   }
 
-  const safeFilename = path.basename(pathSegments.join("/"));
+  if (pathSegments.length !== 1) {
+    return { status: 404 };
+  }
+
+  const safeFilename = pathSegments[0];
   const uploadsDir = path.resolve(process.cwd(), "public", "uploads");
   const filePath = path.resolve(uploadsDir, safeFilename);
 
@@ -42,10 +49,19 @@ async function resolveUploadFile(pathSegments: string[] | undefined): Promise<Re
     return { status: 404 };
   }
 
-  const stat = await fs.promises.stat(filePath);
-  if (!stat.isFile()) {
-    return { status: 404 };
+  const lstat = await fs.promises.lstat(filePath);
+  if (lstat.isSymbolicLink() || !lstat.isFile()) {
+    return { status: 403 };
   }
+  const [realUploadsDir, realFilePath] = await Promise.all([
+    fs.promises.realpath(uploadsDir),
+    fs.promises.realpath(filePath),
+  ]);
+  if (!realFilePath.startsWith(realUploadsDir + path.sep)) {
+    return { status: 403 };
+  }
+
+  const stat = lstat;
 
   const ext = path.extname(safeFilename).toLowerCase();
   const contentType = MIME_MAP[ext] || "application/octet-stream";

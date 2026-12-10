@@ -2,7 +2,6 @@
 
 import React, { useState, useTransition, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   HardDrive,
   Image as ImageIcon,
@@ -26,6 +25,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { deletePost } from "@/modules/posts/actions";
 import type { StorageStats } from "@/lib/storage";
 
@@ -144,9 +144,9 @@ export function MediaStorageManager({
       return;
     }
 
-    // Kiểm tra dung lượng file (tối đa 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError("Kích thước file ảnh vượt quá giới hạn 5MB.");
+    // Kiểm tra dung lượng file (tối đa 15MB)
+    if (file.size > 15 * 1024 * 1024) {
+      setUploadError("Kích thước file ảnh vượt quá giới hạn 15MB.");
       return;
     }
 
@@ -382,7 +382,7 @@ export function MediaStorageManager({
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-azure-50 text-azure-700 border border-azure-200">
-              Storage & Assets Hub
+              Quản Lý Kho Lưu Trữ
             </span>
             <span className="text-[11px] text-slate-500">
               Hạn mức tối đa: <strong className="font-mono">{storage.maxFormatted}</strong>
@@ -491,7 +491,7 @@ export function MediaStorageManager({
                 Cảnh Báo: Dung Lượng Lưu Trữ Đã Vượt Quá 80%
               </strong>
               <p className="mt-0.5 leading-relaxed">
-                Hệ thống lưu trữ đang sử dụng {storage.percent}% hạn mức quy định ({storage.usedFormatted}). Khuyến nghị quản trị viên xóa các hình ảnh không còn sử dụng hoặc bài nháp cũ để giải phóng không gian máy chủ.
+                Hệ thống lưu trữ đang sử dụng {storage.percent}% hạn mức quy định ({storage.usedFormatted}). Vui lòng xóa bớt các hình ảnh không còn sử dụng hoặc bài nháp cũ để giải phóng dung lượng lưu trữ.
               </p>
             </div>
           </div>
@@ -581,7 +581,7 @@ export function MediaStorageManager({
                   Kéo thả ảnh vào đây hoặc bấm nút duyệt file từ thiết bị của bạn.
                 </p>
                 <p className="text-[11px] text-slate-400 mt-0.5 font-mono">
-                  Hỗ trợ JPG, PNG, WebP, SVG (Tối đa 5MB/ảnh)
+                  Hỗ trợ JPG, PNG, WebP, SVG (Tối đa 15MB/ảnh)
                 </p>
               </div>
 
@@ -656,7 +656,7 @@ export function MediaStorageManager({
                 >
                   <option value="all">Tất cả thư mục</option>
                   <option value="uploads">Tải lên (/uploads)</option>
-                  <option value="vietphuc">Hệ thống (/images/vietphuc)</option>
+                  <option value="vietphuc">Ảnh văn phòng &amp; đội ngũ hệ thống</option>
                 </select>
               </div>
 
@@ -718,11 +718,10 @@ export function MediaStorageManager({
                   >
                     {/* Thumbnail Image Container */}
                     <div className="relative aspect-4/3 bg-slate-100 overflow-hidden cursor-pointer" onClick={() => setPreviewImage(img)}>
-                      <Image
+                      <SafeMediaImage
                         src={img.url}
                         alt={img.name}
                         fill
-                        unoptimized={img.url.startsWith("/uploads/")}
                         className="object-cover"
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
                       />
@@ -918,11 +917,11 @@ export function MediaStorageManager({
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-3">
                             <div className="relative w-14 h-10 rounded-lg overflow-hidden shrink-0 bg-slate-100 border border-slate-200">
-                              <Image
+                              <SafeMediaImage
                                 src={post.coverImage}
                                 alt={post.title}
                                 fill
-                                unoptimized={post.coverImage.startsWith("/uploads/")}
+                                sizes="56px"
                                 className="object-cover"
                               />
                             </div>
@@ -1020,11 +1019,10 @@ export function MediaStorageManager({
 
             <div className="relative flex-1 min-h-[300px] bg-slate-900 flex items-center justify-center p-4">
               <div className="relative w-full h-[360px]">
-                <Image
+                <SafeMediaImage
                   src={previewImage.url}
                   alt={previewImage.name}
                   fill
-                  unoptimized={previewImage.url.startsWith("/uploads/")}
                   className="object-contain"
                 />
               </div>

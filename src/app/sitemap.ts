@@ -46,20 +46,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // 4 dịch vụ chiến lược chính thức
-  const defaultServices = [
-    "khai-bao-hai-quan-thong-quan",
-    "van-tai-duong-bo-viet-trung",
-    "van-chuyen-hang-dac-thu",
-    "van-tai-bien-dao-co-to",
-  ];
-
-  const serviceRoutes: MetadataRoute.Sitemap = defaultServices.map((slug) => ({
-    url: `${baseUrl}/services/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: 0.85,
-  }));
+  // Không đưa `/services/<slug>` vào sitemap vì các route đó trả về 307 redirect sang `/services#<slug>`,
+  // đảm bảo mọi URL trong sitemap.xml đều trả về HTTP 200 OK cho search crawler (M1-06).
 
   // Truy vấn thêm các bài viết tin tức đã xuất bản
   let newsRoutes: MetadataRoute.Sitemap = [];
@@ -80,5 +68,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("Lỗi tạo sitemap tin tức:", err);
   }
 
-  return [...staticRoutes, ...serviceRoutes, ...newsRoutes];
+  return [...staticRoutes, ...newsRoutes];
 }

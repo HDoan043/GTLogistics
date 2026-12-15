@@ -48,22 +48,56 @@ export function checkRateLimit(
 }
 
 /**
+ * Kiểm tra trạng thái giới hạn tần suất (READ-ONLY, KHÔNG tăng bộ đếm).
+ * Dùng cho bước kiểm tra khóa trước khi xác thực mật khẩu để các lần đăng nhập đúng không tự tăng bộ đếm brute-force (M3-01).
+ */
+export async function isClusterRateLimited(
+  identifier: string,
+  limit: number = 5
+): Promise<{ limited: boolean; reset: number }> {
+  const now = new Date();
+  try {
+    const record = await prisma.rateLimitRecord.findUnique({
+      where: { key: identifier },
+    });
+    if (record && record.expiresAt > now && record.count >= limit) {
+      return { limited: true, reset: record.expiresAt.getTime() };
+    }
+    return { limited: false, reset: record?.expiresAt.getTime() ?? now.getTime() };
+  } catch (err) {
+    console.error("Lỗi đọc trạng thái DB Rate Limit (fallback in-memory):", err);
+    const local = memoryStore.get(identifier);
+    if (local && Date.now() <= local.resetTime && local.count >= limit) {
+      return { limited: true, reset: local.resetTime };
+    }
+    return { limited: false, reset: now.getTime() };
+  }
+}
+
+/**
+ * Xóa bộ đếm giới hạn tần suất trên cả bộ nhớ worker và PostgreSQL (ví dụ sau khi đăng nhập thành công).
+ */
+export async function resetClusterRateLimit(identifier: string): Promise<void> {
+  memoryStore.delete(identifier);
+  try {
+    await prisma.rateLimitRecord.deleteMany({
+      where: { key: identifier },
+    });
+  } catch (err) {
+    console.error("Lỗi xóa DB Rate Limit:", err);
+  }
+}
+
+/**
  * Kiểm soát tần suất truy cập hợp nhất cho toàn bộ hệ thống cluster (PM2 Cluster Mode).
- * Đảm bảo các tiến trình worker không bị phân mảnh bộ nhớ và kẻ tấn công không thể nhân số lượt thử
- * theo số lượng CPU Core.
+ * Ưu tiên đọc/ghi trực tiếp PostgreSQL làm nguồn chân lý chung giữa các worker để tránh lệch trạng thái in-memory (M3-01),
+ * chỉ fallback sang bộ nhớ cục bộ khi DB gặp sự cố.
  */
 export async function checkClusterRateLimit(
   identifier: string,
   limit: number = 5,
   windowMs: number = 2 * 60 * 1000
 ): Promise<{ success: boolean; remaining: number; reset: number }> {
-  // 1. Tầng chắn 1: Kiểm tra nhanh trong bộ nhớ worker cục bộ
-  const localCheck = checkRateLimit(identifier, limit, windowMs);
-  if (!localCheck.success) {
-    return localCheck;
-  }
-
-  // 2. Tầng chắn 2: Kiểm tra hợp nhất qua cơ sở dữ liệu để chia sẻ trạng thái giữa các worker
   try {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + windowMs);
@@ -97,6 +131,6 @@ export async function checkClusterRateLimit(
     };
   } catch (err) {
     console.error("Lỗi đồng bộ DB Rate Limit (sử dụng fallback in-memory):", err);
-    return localCheck;
+    return checkRateLimit(identifier, limit, windowMs);
   }
 }

@@ -6,7 +6,8 @@ import { PostEditor } from "@/components/admin/PostEditor";
 export default async function NewPostPage() {
   const admin = await getCurrentAdmin();
   if (!admin) {
-    redirect("/admin/login");
+    // Chuyển qua Route Handler xóa cookie cũ (`pwStamp` hết hạn) trước khi về `/admin/login` (M3-07/M4-01).
+    redirect("/api/auth/clear-session");
   }
 
   return (

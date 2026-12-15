@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import QRCode from "qrcode";
 import { unstable_noStore as noStore } from "next/cache";
@@ -371,14 +372,28 @@ function sanitizeWorkingHours(locale: BrochureLocale): string {
 function isUsablePublicUrl(candidate?: string): string {
   const trimmed = (candidate || "").trim().replace(/\/+$/, "");
   if (!trimmed || !/^https?:\/\//i.test(trimmed)) return "";
-  if (
-    /htc-logistics|logisticshtc|vercel\.app|160\.191\.46\.105|localhost|127\.0\.0\.1|0\.0\.0\.0/i.test(
-      trimmed
-    )
-  ) {
+  if (/htc-logistics|logisticshtc|vercel\.app|localhost/i.test(trimmed)) {
     return "";
   }
-  return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+    // Reject bare IPv4/IPv6 hosts (e.g. 160.191.47.130, 127.0.0.1, ::1) and local hostnames
+    // so generated PDF text and QR codes never burn a raw server IP (M2-04).
+    if (
+      !host ||
+      host === "localhost" ||
+      host.endsWith(".local") ||
+      net.isIP(host) !== 0 ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(host) ||
+      host.includes(":")
+    ) {
+      return "";
+    }
+    return `${parsed.protocol}//${parsed.host}${parsed.pathname}`.replace(/\/+$/, "");
+  } catch {
+    return "";
+  }
 }
 
 function normalizeWebsite(
@@ -386,10 +401,12 @@ function normalizeWebsite(
   envUrl?: string,
   requestOrigin?: string
 ): { url: string; display: string; short: string } {
+  // Prioritize configured non-IP websiteUrl setting -> NEXT_PUBLIC_SITE_URL -> non-IP requestOrigin -> fallback.
+  // Evaluating envUrl ahead of requestOrigin guarantees NEXT_PUBLIC_SITE_URL wins over IP Host headers (M2-04).
   const resolved =
     isUsablePublicUrl(settingsUrl) ||
-    isUsablePublicUrl(requestOrigin) ||
     isUsablePublicUrl(envUrl) ||
+    isUsablePublicUrl(requestOrigin) ||
     LIVE_FALLBACK_SITE_URL;
 
   return {

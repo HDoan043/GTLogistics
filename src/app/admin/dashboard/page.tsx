@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/Button";
 export default async function AdminDashboardPage() {
   const admin = await getCurrentAdmin();
   if (!admin) {
-    redirect("/admin/login");
+    // Chuyển qua Route Handler xóa cookie cũ (`pwStamp` hết hạn) trước khi về `/admin/login` (M3-07/M4-01).
+    redirect("/api/auth/clear-session");
   }
 
   const [postCount, newLeadsCount, totalLeadsCount, servicesCount, recentLeads, recentPosts] =

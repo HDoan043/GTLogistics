@@ -8,6 +8,9 @@ import { renderCompanyProfileHtml } from "./template";
 
 const PDF_CACHE_TTL_MS = 30 * 60 * 1000;
 const PDF_CACHE_MAX_ENTRIES = 12;
+// Shared cross-worker disk cache inside .next/cache/profile-pdf avoids /tmp noexec issues
+// and prevents 2 PM2 cluster workers from each doing redundant cold Chromium renders (M2-02).
+const PDF_DISK_CACHE_DIR = path.join(process.cwd(), ".next", "cache", "profile-pdf");
 
 let renderQueueTail: Promise<void> = Promise.resolve();
 
@@ -24,10 +27,99 @@ const inFlightBrochures = new Map<
   Promise<{ buffer: Buffer; data: BrochureData; brokenImages: number }>
 >();
 
+function setMemoryPdfCache(
+  cacheKey: string,
+  rendered: { buffer: Buffer; brokenImages: number }
+) {
+  if (PDF_CACHE_MAX_ENTRIES <= 0 || PDF_CACHE_TTL_MS <= 0) return;
+  if (pdfCache.size >= PDF_CACHE_MAX_ENTRIES) {
+    const oldestKey = pdfCache.keys().next().value;
+    if (oldestKey) pdfCache.delete(oldestKey);
+  }
+  pdfCache.set(cacheKey, {
+    buffer: rendered.buffer,
+    brokenImages: rendered.brokenImages,
+    expiresAt: Date.now() + PDF_CACHE_TTL_MS,
+  });
+}
+
+async function readDiskPdfCache(cacheKey: string): Promise<Buffer | null> {
+  const filePath = path.join(PDF_DISK_CACHE_DIR, `${cacheKey}.pdf`);
+  try {
+    const stat = await fs.promises.stat(filePath);
+    if (!stat.isFile() || stat.size < 100) return null;
+    const buffer = await fs.promises.readFile(filePath);
+    if (buffer.subarray(0, 5).toString("ascii") !== "%PDF-") return null;
+    return buffer;
+  } catch {
+    // Cache miss or transient read error: fall back cleanly to Chromium render
+    return null;
+  }
+}
+
+async function writeDiskPdfCache(cacheKey: string, buffer: Buffer): Promise<void> {
+  const finalPath = path.join(PDF_DISK_CACHE_DIR, `${cacheKey}.pdf`);
+  const tempPath = path.join(
+    PDF_DISK_CACHE_DIR,
+    `.tmp-${cacheKey}-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}.pdf`
+  );
+  try {
+    await fs.promises.mkdir(PDF_DISK_CACHE_DIR, { recursive: true });
+    // Atomic write (temp -> rename) prevents another PM2 worker from reading a partial PDF
+    await fs.promises.writeFile(tempPath, buffer);
+    await fs.promises.rename(tempPath, finalPath);
+
+    // Prune oldest .pdf cache entries above PDF_CACHE_MAX_ENTRIES to keep disk usage bounded
+    const entries = await fs.promises.readdir(PDF_DISK_CACHE_DIR, { withFileTypes: true });
+    const pdfFiles = await Promise.all(
+      entries
+        .filter((e) => e.isFile() && e.name.endsWith(".pdf") && !e.name.startsWith(".tmp-"))
+        .map(async (e) => {
+          const full = path.join(PDF_DISK_CACHE_DIR, e.name);
+          try {
+            const st = await fs.promises.stat(full);
+            return { name: e.name, full, mtimeMs: st.mtimeMs };
+          } catch {
+            return null;
+          }
+        })
+    );
+    const validFiles = pdfFiles
+      .filter((item): item is { name: string; full: string; mtimeMs: number } => item !== null)
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+
+    if (validFiles.length > PDF_CACHE_MAX_ENTRIES) {
+      const toDelete = validFiles.slice(PDF_CACHE_MAX_ENTRIES);
+      await Promise.all(
+        toDelete
+          .filter((item) => item.name !== `${cacheKey}.pdf`)
+          .map((item) => fs.promises.unlink(item.full).catch(() => {}))
+      );
+    }
+  } catch {
+    await fs.promises.unlink(tempPath).catch(() => {});
+  }
+}
+
 export function clearProfilePdfCache() {
   pdfCache.clear();
   inFlightBrochures.clear();
   inFlightRenders.clear();
+  try {
+    if (fs.existsSync(PDF_DISK_CACHE_DIR)) {
+      for (const entry of fs.readdirSync(PDF_DISK_CACHE_DIR, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith(".pdf")) {
+          try {
+            fs.unlinkSync(path.join(PDF_DISK_CACHE_DIR, entry.name));
+          } catch {
+            // Ignore concurrent unlink races across PM2 workers
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore disk cache cleanup errors
+  }
 }
 
 export const DEFAULT_OUTPUT_PREVIEW_PATH = path.resolve(
@@ -237,7 +329,11 @@ export async function generateCompanyProfilePdfBuffer(options?: {
     resultPromise = (async () => {
       const data = await loadBrochureData({ requestOrigin: options?.requestOrigin, locale });
       const html = renderCompanyProfileHtml(data);
-      const cacheKey = crypto.createHash("sha256").update(html).digest("hex");
+      // Key by sha256(locale + "::" + html) so any HTML/content/URL change invalidates cache immediately
+      const cacheKey = crypto
+        .createHash("sha256")
+        .update(`${locale}::${html}`)
+        .digest("hex");
 
       const now = Date.now();
       const cached = pdfCache.get(cacheKey);
@@ -251,24 +347,20 @@ export async function generateCompanyProfilePdfBuffer(options?: {
         }
         let pending = inFlightRenders.get(cacheKey);
         if (!pending) {
-          pending = renderHtmlToPdfBuffer(html)
-            .then((rendered) => {
-              if (PDF_CACHE_MAX_ENTRIES > 0 && PDF_CACHE_TTL_MS > 0) {
-                if (pdfCache.size >= PDF_CACHE_MAX_ENTRIES) {
-                  const oldestKey = pdfCache.keys().next().value;
-                  if (oldestKey) pdfCache.delete(oldestKey);
-                }
-                pdfCache.set(cacheKey, {
-                  buffer: rendered.buffer,
-                  brokenImages: rendered.brokenImages,
-                  expiresAt: Date.now() + PDF_CACHE_TTL_MS,
-                });
-              }
-              return rendered;
-            })
-            .finally(() => {
-              inFlightRenders.delete(cacheKey);
-            });
+          pending = (async () => {
+            const diskBuffer = await readDiskPdfCache(cacheKey);
+            if (diskBuffer) {
+              const hit = { buffer: diskBuffer, brokenImages: 0 };
+              setMemoryPdfCache(cacheKey, hit);
+              return hit;
+            }
+            const rendered = await renderHtmlToPdfBuffer(html);
+            setMemoryPdfCache(cacheKey, rendered);
+            await writeDiskPdfCache(cacheKey, rendered.buffer);
+            return rendered;
+          })().finally(() => {
+            inFlightRenders.delete(cacheKey);
+          });
           inFlightRenders.set(cacheKey, pending);
         }
         result = await pending;

@@ -46,11 +46,10 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 2. Nếu đã đăng nhập mà vẫn vào `/admin/login` thì chuyển hướng thẳng về dashboard
-  if (pathname === "/admin/login" && isAuthenticated) {
-    const dashboardUrl = new URL("/admin/dashboard", request.url);
-    return NextResponse.redirect(dashboardUrl);
-  }
+  // 2. KHÔNG tự redirect `/admin/login` -> `/admin/dashboard` tại Edge Middleware:
+  // Edge không truy vấn được Prisma để kiểm tra `pwStamp`. Nếu cookie cũ có chữ ký hợp lệ nhưng `pwStamp`
+  // đã vô hiệu sau khi đổi mật khẩu, redirect tại đây sẽ lặp vô hạn với Server Component (M3-07/M4-01).
+  // Việc chuyển hướng khi đã đăng nhập thực sự được kiểm tra bằng `getCurrentAdmin()` trong `src/app/admin/login/page.tsx`.
 
   // 3. Đính kèm Security Headers cho toàn bộ phản hồi HTTP
   const response = NextResponse.next();

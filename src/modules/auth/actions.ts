@@ -9,7 +9,11 @@ import {
   getCurrentAdmin,
   requireAdminRole,
 } from "@/lib/auth";
-import { checkClusterRateLimit } from "@/lib/rate-limit";
+import {
+  checkClusterRateLimit,
+  isClusterRateLimited,
+  resetClusterRateLimit,
+} from "@/lib/rate-limit";
 import { getTrustedClientIp } from "@/lib/security";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -62,20 +66,38 @@ export async function loginAdmin(formData: FormData, explicitIp?: string) {
     return { success: false, message: "Vui lòng nhập đầy đủ Email và Mật khẩu." };
   }
 
-  // 1. Chống Brute Force đa tầng hợp nhất toàn bộ PM2 Cluster:
-  // - Theo IP: tối đa 15 lần thử sai / 15 phút
-  // - Theo Tài khoản: tối đa 10 lần thử sai / 15 phút (chống tấn công phân tán qua proxy)
-  const [ipLimiter, accountLimiter] = await Promise.all([
-    checkClusterRateLimit(`login_ip_${clientIp}`, 15, 15 * 60 * 1000),
-    checkClusterRateLimit(`login_account_${email}`, 10, 15 * 60 * 1000),
+  const ipLimitKey = `login_ip_${clientIp}`;
+  const accountLimitKey = `login_account_${email}`;
+  const windowMs = 15 * 60 * 1000;
+
+  // 1. Kiểm tra trạng thái khóa brute-force KHÔNG tăng bộ đếm (read-only) trước khi xác thực:
+  // Tránh việc admin đăng nhập đúng nhiều lần bị cộng dồn lượt và tự khóa (M3-01),
+  // đồng thời vẫn chặn ngay khi đã vượt ngưỡng (>= 10 lần sai/tài khoản hoặc >= 15 lần sai/IP trong 15 phút - M4-04).
+  const [ipLimited, accountLimited] = await Promise.all([
+    isClusterRateLimited(ipLimitKey, 15),
+    isClusterRateLimited(accountLimitKey, 10),
   ]);
 
-  if (!ipLimiter.success || !accountLimiter.success) {
+  if (ipLimited.limited || accountLimited.limited) {
     return {
       success: false,
       message: "Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng quay lại sau 15 phút.",
     };
   }
+
+  const recordFailedLoginAttempt = async () => {
+    const [ipLimiter, accountLimiter] = await Promise.all([
+      checkClusterRateLimit(ipLimitKey, 15, windowMs),
+      checkClusterRateLimit(accountLimitKey, 10, windowMs),
+    ]);
+    if (!ipLimiter.success || !accountLimiter.success) {
+      return {
+        success: false,
+        message: "Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng quay lại sau 15 phút.",
+      };
+    }
+    return { success: false, message: "Email hoặc mật khẩu không chính xác." };
+  };
 
   try {
     let user = await prisma.adminUser.findUnique({
@@ -107,7 +129,7 @@ export async function loginAdmin(formData: FormData, explicitIp?: string) {
     }
 
     if (!user) {
-      return { success: false, message: "Email hoặc mật khẩu không chính xác." };
+      return await recordFailedLoginAttempt();
     }
 
     let isValid = await verifyPassword(password, user.passwordHash);
@@ -118,8 +140,11 @@ export async function loginAdmin(formData: FormData, explicitIp?: string) {
 
     // Xác thực nghiêm ngặt dựa trên mật khẩu mã hóa trong database, loại bỏ mọi backdoor hoặc fallback hardcoded
     if (!isValid) {
-      return { success: false, message: "Email hoặc mật khẩu không chính xác." };
+      return await recordFailedLoginAttempt();
     }
+
+    // Reset bộ đếm sai theo tài khoản khi đăng nhập thành công (không reset IP để tránh bypass IP limiter).
+    await resetClusterRateLimit(accountLimitKey);
 
     await createSession({
       userId: user.id,

@@ -12,7 +12,8 @@ export const revalidate = 0;
 export default async function AdminProfilePage() {
   const admin = await getCurrentAdmin();
   if (!admin) {
-    redirect("/admin/login");
+    // Chuyển qua Route Handler xóa cookie cũ (`pwStamp` hết hạn) trước khi về `/admin/login` (M3-07/M4-01).
+    redirect("/api/auth/clear-session");
   }
 
   const [studioBundle, settings] = await Promise.all([

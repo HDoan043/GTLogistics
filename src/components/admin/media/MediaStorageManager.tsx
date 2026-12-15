@@ -173,12 +173,15 @@ export function MediaStorageManager({
       const data = await res.json();
 
       if (data.success && data.url) {
-        setUploadSuccess(`Tải lên thành công: ${file.name}`);
+        // Use the server-generated filename from data.url immediately so optimistic UI matches post-refresh state (M3-05).
+        const serverFilename =
+          String(data.url).split("?")[0].split("/").filter(Boolean).pop() || file.name;
+        setUploadSuccess(`Tải lên thành công: ${serverFilename}`);
         // Cập nhật danh sách ảnh
         setImages((prev) => [
           {
             url: data.url,
-            name: file.name,
+            name: serverFilename,
             size: file.size,
             createdAt: new Date().toISOString(),
             folder: "uploads",

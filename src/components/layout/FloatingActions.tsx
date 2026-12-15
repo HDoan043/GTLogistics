@@ -48,8 +48,21 @@ export function FloatingActions({
   const telHref = cleanTel(displayHotline);
   const zaloHref = buildZaloUrl(activeZalo);
 
+  const hideOnMobileFormPages =
+    !embeddedInStudio &&
+    (pathname === "/quote" ||
+      pathname?.startsWith("/quote/") ||
+      pathname === "/contact" ||
+      pathname?.startsWith("/contact/"));
+
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-40 flex flex-col items-end gap-3">
+    // Hide fixed FloatingActions below `sm` on /quote and /contact (where Hotline is already on-page)
+    // so scrollIntoView({ block: "end" }) on the full-width Submit button never collides at 375x812 (M1-07).
+    <div
+      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:right-[max(1.25rem,env(safe-area-inset-right))] z-40 ${
+        hideOnMobileFormPages ? "hidden sm:flex" : "flex"
+      } flex-col items-end gap-3`}
+    >
       <button
         type="button"
         onClick={scrollToTop}

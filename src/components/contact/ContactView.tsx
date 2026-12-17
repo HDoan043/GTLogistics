@@ -513,13 +513,13 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                {/* Left Column: Connected Slender Bullet Pipeline (No Icons, No Heavy Number Badges, Normal Typography) */}
+              <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                {/* Left Column: Centered Slender Horizontal Bullet Pipeline (No Icons, No Sub-Notes, Province-Sized Labels) */}
                 <div className="lg:col-span-7">
-                  <div className="relative pl-6 space-y-4 py-1">
+                  <div className="relative pl-6 space-y-3.5 py-1">
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-[4px] top-2.5 bottom-2.5 w-px bg-gradient-to-b from-[#D95B00]/80 via-cobalt/45 to-slate-300"
+                      className="pointer-events-none absolute left-[4px] top-3 bottom-3 w-px bg-gradient-to-b from-[#D95B00]/80 via-cobalt/45 to-slate-300"
                     />
 
                     {visibleCoreKeys.map((coreKey, idx) => {
@@ -533,10 +533,10 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                           <div key={coreKey} className="relative flex items-start justify-between gap-3">
                             <span
                               aria-hidden="true"
-                              className={`absolute -left-6 top-[7px] w-[9px] h-[9px] rounded-full ${dotClass}`}
+                              className={`absolute -left-6 top-[8px] w-[9px] h-[9px] rounded-full ${dotClass}`}
                             />
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="text-xs font-medium text-slateink">
+                            <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed">
+                              <span className="font-bold text-sm sm:text-[15px] text-maritime shrink-0">
                                 <EditableText
                                   value={c.cardCompanyLabel}
                                   label="Nhãn Tên doanh nghiệp"
@@ -547,8 +547,9 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     }))
                                   }
                                 />
-                              </div>
-                              <div translate="no" className="text-sm sm:text-[15px] font-medium text-maritime">
+                                :
+                              </span>
+                              <span translate="no" className="text-sm sm:text-[15px] font-normal text-slateink">
                                 <EditableText
                                   value={companyLoc}
                                   label="Tên doanh nghiệp chính thức"
@@ -563,19 +564,7 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     )
                                   }
                                 />
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                <EditableText
-                                  value={c.cardCompanySub}
-                                  label="Ghi chú Tên doanh nghiệp"
-                                  onSaveLocalized={(val) =>
-                                    updateBundle((prev) => ({
-                                      ...prev,
-                                      contact: { ...prev.contact, cardCompanySub: val },
-                                    }))
-                                  }
-                                />
-                              </p>
+                              </span>
                             </div>
                             {isEditing && (
                               <button
@@ -596,10 +585,10 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                           <div key={coreKey} className="relative flex items-start justify-between gap-3">
                             <span
                               aria-hidden="true"
-                              className={`absolute -left-6 top-[7px] w-[9px] h-[9px] rounded-full ${dotClass}`}
+                              className={`absolute -left-6 top-[8px] w-[9px] h-[9px] rounded-full ${dotClass}`}
                             />
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="text-xs font-medium text-slateink">
+                            <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed">
+                              <span className="font-bold text-sm sm:text-[15px] text-maritime shrink-0">
                                 <EditableText
                                   value={c.cardTaxLabel}
                                   label="Nhãn Mã số thuế"
@@ -610,8 +599,9 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     }))
                                   }
                                 />
-                              </div>
-                              <div translate="no" className="text-sm sm:text-[15px] font-medium text-maritime tabular-nums">
+                                :
+                              </span>
+                              <span translate="no" className="text-sm sm:text-[15px] font-normal text-slateink tabular-nums">
                                 <EditableText
                                   value={displayTaxCode}
                                   label="Mã số thuế"
@@ -621,19 +611,7 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     updateBundle((prev) => applyGlobalConfigToBundle(prev, { taxCode: val }))
                                   }
                                 />
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                <EditableText
-                                  value={c.cardTaxSub}
-                                  label="Ghi chú Mã số thuế"
-                                  onSaveLocalized={(val) =>
-                                    updateBundle((prev) => ({
-                                      ...prev,
-                                      contact: { ...prev.contact, cardTaxSub: val },
-                                    }))
-                                  }
-                                />
-                              </p>
+                              </span>
                             </div>
                             {isEditing && (
                               <button
@@ -654,10 +632,10 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                           <div key={coreKey} className="relative flex items-start justify-between gap-3">
                             <span
                               aria-hidden="true"
-                              className={`absolute -left-6 top-[7px] w-[9px] h-[9px] rounded-full ${dotClass}`}
+                              className={`absolute -left-6 top-[8px] w-[9px] h-[9px] rounded-full ${dotClass}`}
                             />
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="text-xs font-medium text-slateink">
+                            <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed">
+                              <span className="font-bold text-sm sm:text-[15px] text-maritime shrink-0">
                                 <EditableText
                                   value={c.cardRepLabel}
                                   label="Nhãn Đại diện pháp luật"
@@ -668,8 +646,9 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     }))
                                   }
                                 />
-                              </div>
-                              <div className="text-sm sm:text-[15px] font-medium text-maritime">
+                                :
+                              </span>
+                              <span className="text-sm sm:text-[15px] font-normal text-slateink">
                                 <EditableText
                                   value={displayRepLoc}
                                   label="Người đại diện pháp luật"
@@ -684,19 +663,7 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     )
                                   }
                                 />
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                <EditableText
-                                  value={c.cardRepSub}
-                                  label="Chức danh người đại diện"
-                                  onSaveLocalized={(val) =>
-                                    updateBundle((prev) => ({
-                                      ...prev,
-                                      contact: { ...prev.contact, cardRepSub: val },
-                                    }))
-                                  }
-                                />
-                              </p>
+                              </span>
                             </div>
                             {isEditing && (
                               <button
@@ -717,10 +684,10 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                           <div key={coreKey} className="relative flex items-start justify-between gap-3">
                             <span
                               aria-hidden="true"
-                              className={`absolute -left-6 top-[7px] w-[9px] h-[9px] rounded-full ${dotClass}`}
+                              className={`absolute -left-6 top-[8px] w-[9px] h-[9px] rounded-full ${dotClass}`}
                             />
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="text-xs font-medium text-slateink">
+                            <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed">
+                              <span className="font-bold text-sm sm:text-[15px] text-maritime shrink-0">
                                 <EditableText
                                   value={c.cardCompanyPhoneLabel}
                                   label="Nhãn Số điện thoại doanh nghiệp"
@@ -731,8 +698,9 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     }))
                                   }
                                 />
-                              </div>
-                              <div className="text-sm sm:text-[15px] font-medium text-maritime tabular-nums">
+                                :
+                              </span>
+                              <span className="text-sm sm:text-[15px] font-normal text-slateink tabular-nums">
                                 {isEditing ? (
                                   <EditableText
                                     value={displayCompanyPhone}
@@ -753,19 +721,7 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     {displayCompanyPhone}
                                   </a>
                                 )}
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                <EditableText
-                                  value={c.cardCompanyPhoneSub}
-                                  label="Ghi chú Số điện thoại doanh nghiệp"
-                                  onSaveLocalized={(val) =>
-                                    updateBundle((prev) => ({
-                                      ...prev,
-                                      contact: { ...prev.contact, cardCompanyPhoneSub: val },
-                                    }))
-                                  }
-                                />
-                              </p>
+                              </span>
                             </div>
                             {isEditing && (
                               <button
@@ -788,10 +744,10 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                           <div key={coreKey} className="relative flex items-start justify-between gap-3">
                             <span
                               aria-hidden="true"
-                              className={`absolute -left-6 top-[7px] w-[9px] h-[9px] rounded-full ${dotClass}`}
+                              className={`absolute -left-6 top-[9px] w-[9px] h-[9px] rounded-full ${dotClass}`}
                             />
-                            <div className="min-w-0 flex-1 space-y-1">
-                              <div className="text-xs font-medium text-slateink">
+                            <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 leading-relaxed">
+                              <span className="font-bold text-sm sm:text-[15px] text-maritime shrink-0">
                                 <EditableText
                                   value={c.cardHotlineLegalLabel}
                                   label="Nhãn Hotline liên hệ 24/7"
@@ -802,43 +758,30 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                     }))
                                   }
                                 />
-                              </div>
-                              <div>
-                                {isEditing ? (
-                                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-[#B34A00] text-sm font-medium tabular-nums">
-                                    <EditableText
-                                      value={displayHotline}
-                                      label="Hotline liên hệ 24/7"
-                                      plainText
-                                      syncHint="Đồng bộ Header, Chân trang, Nút gọi nổi, Khung báo giá & PDF."
-                                      onSavePlain={(val) =>
-                                        updateBundle((prev) =>
-                                          applyGlobalConfigToBundle(prev, { hotline: val })
-                                        )
-                                      }
-                                    />
-                                  </span>
-                                ) : (
-                                  <a
-                                    href={`tel:${telHref}`}
-                                    className="pressable inline-flex items-center px-3.5 py-1 rounded-full bg-[#D95B00] hover:bg-[#B34A00] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors tabular-nums"
-                                  >
-                                    {displayHotline}
-                                  </a>
-                                )}
-                              </div>
-                              <p className="text-xs text-slate-500">
-                                <EditableText
-                                  value={c.cardHotlineLegalSub}
-                                  label="Ghi chú Hotline liên hệ 24/7"
-                                  onSaveLocalized={(val) =>
-                                    updateBundle((prev) => ({
-                                      ...prev,
-                                      contact: { ...prev.contact, cardHotlineLegalSub: val },
-                                    }))
-                                  }
-                                />
-                              </p>
+                                :
+                              </span>
+                              {isEditing ? (
+                                <span className="inline-flex items-center px-3 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[#B34A00] text-sm font-semibold tabular-nums">
+                                  <EditableText
+                                    value={displayHotline}
+                                    label="Hotline liên hệ 24/7"
+                                    plainText
+                                    syncHint="Đồng bộ Header, Chân trang, Nút gọi nổi, Khung báo giá & PDF."
+                                    onSavePlain={(val) =>
+                                      updateBundle((prev) =>
+                                        applyGlobalConfigToBundle(prev, { hotline: val })
+                                      )
+                                    }
+                                  />
+                                </span>
+                              ) : (
+                                <a
+                                  href={`tel:${telHref}`}
+                                  className="pressable inline-flex items-center px-3 py-0.5 rounded-full bg-[#D95B00] hover:bg-[#B34A00] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors tabular-nums"
+                                >
+                                  {displayHotline}
+                                </a>
+                              )}
                             </div>
                             {isEditing && (
                               <button
@@ -859,10 +802,10 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                         <div key={coreKey} className="relative flex items-start justify-between gap-3">
                           <span
                             aria-hidden="true"
-                            className={`absolute -left-6 top-[7px] w-[9px] h-[9px] rounded-full ${dotClass}`}
+                            className={`absolute -left-6 top-[8px] w-[9px] h-[9px] rounded-full ${dotClass}`}
                           />
-                          <div className="min-w-0 flex-1 space-y-0.5">
-                            <div className="text-xs font-medium text-slateink">
+                          <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed">
+                            <span className="font-bold text-sm sm:text-[15px] text-maritime shrink-0">
                               <EditableText
                                 value={c.cardEmailLegalLabel}
                                 label="Nhãn Email chính thức"
@@ -873,8 +816,9 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                   }))
                                 }
                               />
-                            </div>
-                            <div className="text-sm sm:text-[15px] font-medium text-maritime break-all">
+                              :
+                            </span>
+                            <span className="text-sm sm:text-[15px] font-normal text-slateink break-all">
                               {isEditing ? (
                                 <EditableText
                                   value={displayEmail}
@@ -895,19 +839,7 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                                   {displayEmail}
                                 </a>
                               )}
-                            </div>
-                            <p className="text-xs text-slate-500">
-                              <EditableText
-                                value={c.cardEmailLegalSub}
-                                label="Ghi chú Email chính thức"
-                                onSaveLocalized={(val) =>
-                                  updateBundle((prev) => ({
-                                    ...prev,
-                                    contact: { ...prev.contact, cardEmailLegalSub: val },
-                                  }))
-                                }
-                              />
-                            </p>
+                            </span>
                           </div>
                           {isEditing && (
                             <button
@@ -940,13 +872,13 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                         <div key={item.id || idx} className="relative flex items-start justify-between gap-3">
                           <span
                             aria-hidden="true"
-                            className="absolute -left-6 top-[7px] w-[9px] h-[9px] rounded-full bg-cobalt/75 ring-4 ring-paper"
+                            className="absolute -left-6 top-[8px] w-[9px] h-[9px] rounded-full bg-cobalt/75 ring-4 ring-paper"
                           />
-                          <div className="min-w-0 flex-1 space-y-0.5">
-                            <div className="text-xs font-medium text-slateink">
-                              <span>{labelStr}</span>
-                            </div>
-                            <div className="text-sm sm:text-[15px] font-medium text-maritime break-words">
+                          <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 leading-relaxed">
+                            <span className="font-bold text-sm sm:text-[15px] text-maritime shrink-0">
+                              {labelStr}:
+                            </span>
+                            <span className="text-sm sm:text-[15px] font-normal text-slateink break-words">
                               {safeHref && !isEditing ? (
                                 <a
                                   href={safeHref}
@@ -959,10 +891,10 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                               ) : (
                                 <span>{valStr}</span>
                               )}
-                            </div>
+                            </span>
                           </div>
                           {isEditing && (
-                            <div className="pt-1 flex items-center gap-1 shrink-0">
+                            <div className="pt-0.5 flex items-center gap-1 shrink-0">
                               <EditableItemActions
                                 itemLabel={labelStr}
                                 index={idx}
@@ -1013,7 +945,7 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                   </div>
                 </div>
 
-                {/* Right Column: Borderless Director Portrait Directly on Background with Soft Shadow (No Caption) */}
+                {/* Right Column: Borderless Director Portrait Centered Cleanly */}
                 <div className="lg:col-span-5">
                   <div className="relative rounded-2xl overflow-hidden shadow-[0_14px_34px_-10px_rgba(11,31,58,0.22)]">
                     <div className="relative aspect-[4/3] w-full">

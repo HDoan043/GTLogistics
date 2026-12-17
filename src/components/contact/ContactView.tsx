@@ -3,7 +3,21 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, Mail, Clock, Building2, FileText, UserCheck, MapPin, FileDown } from "lucide-react";
+import {
+  Phone,
+  PhoneCall,
+  Mail,
+  Clock,
+  Building2,
+  FileText,
+  UserCheck,
+  MapPin,
+  FileDown,
+  ArrowUpRight,
+  Trash2,
+  RotateCcw,
+  Info,
+} from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import { COMPANY_INFO, tLoc, cleanTel, type OfficeStation } from "@/data/site-content";
 import { OceanWaveDivider, SilkRibbonBackdrop } from "@/components/common/OceanWaveDivider";
@@ -13,7 +27,11 @@ import {
   applyGlobalConfigToBundle,
   syncStationsToGlobalConfig,
 } from "@/modules/content/sync";
-import type { LocalizedText, VisualStudioBundle } from "@/modules/content/types";
+import type {
+  CompanyLegalItem,
+  LocalizedText,
+  VisualStudioBundle,
+} from "@/modules/content/types";
 import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
 import { EditableText } from "@/components/visual-editor/EditableText";
 import { EditableImageOverlay } from "@/components/visual-editor/EditableImageOverlay";
@@ -21,6 +39,25 @@ import {
   EditableAddButton,
   EditableItemActions,
 } from "@/components/visual-editor/EditableListControls";
+
+const CONTACT_CORE_LEGAL_KEYS = [
+  "companyName",
+  "taxCode",
+  "legalRep",
+  "companyPhone",
+  "hotline",
+  "email",
+] as const;
+
+type ContactCoreLegalKey = (typeof CONTACT_CORE_LEGAL_KEYS)[number];
+
+function normalizeSafeExternalHref(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
 
 interface ContactViewProps {
   bundle?: VisualStudioBundle;
@@ -30,7 +67,13 @@ interface ContactViewProps {
 
 export function ContactView({ bundle, settings = {} }: ContactViewProps) {
   const { locale } = useLanguage();
-  const { isEditing, bundle: studioBundle, updateBundle, openStructuredEditor } = useVisualEdit();
+  const {
+    isEditing,
+    bundle: studioBundle,
+    updateBundle,
+    openStructuredEditor,
+    openDeleteConfirm,
+  } = useVisualEdit();
 
   const activeBundle: VisualStudioBundle =
     (isEditing && studioBundle) || bundle || buildDefaultVisualStudioBundle(settings);
@@ -85,7 +128,123 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
   };
   const displayHotline = g.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
+  // Keep corporate legal phone separate from 24/7 dispatch hotline (Test.md S2)
+  const displayCompanyPhone = g.companyPhone || displayHotline;
+  const companyTelHref = cleanTel(displayCompanyPhone);
   const displayEmail = g.email || COMPANY_INFO.email;
+  const directorPhoto = c.directorPhoto || "/images/vietphuc/director_leadership.webp";
+  const pdfVersionSuffix = g.profileVersion
+    ? `&v=${encodeURIComponent(g.profileVersion)}`
+    : "";
+  const pdfHref = `/api/company-profile/pdf?download=1&lang=${locale}${pdfVersionSuffix}`;
+  const pdfDownloadName =
+    locale === "zh"
+      ? "GT物流企业能力手册.pdf"
+      : locale === "en"
+      ? "GT Logistics Company Profile.pdf"
+      : "Hồ sơ năng lực Logistics GT.pdf";
+
+  const hiddenLegalKeys = g.hiddenLegalKeys || [];
+  const hiddenKeySet = new Set(hiddenLegalKeys);
+  const visibleCoreKeys = CONTACT_CORE_LEGAL_KEYS.filter((k) => !hiddenKeySet.has(k));
+  const hiddenContactCoreKeys = CONTACT_CORE_LEGAL_KEYS.filter((k) => hiddenKeySet.has(k));
+  const legalExtraItems = g.legalExtraItems || [];
+
+  const legalItemFields = [
+    {
+      key: "label",
+      label: "Tên mục (VD: Giấy phép ĐKKD / Fax / Zalo)",
+      type: "localized" as const,
+    },
+    { key: "value", label: "Nội dung hiển thị", type: "localized" as const },
+    {
+      key: "kind",
+      label: "Loại liên kết",
+      type: "select" as const,
+      options: [
+        { value: "text", label: "Văn bản thường" },
+        { value: "tel", label: "Số điện thoại (nhấn để gọi tel:)" },
+        { value: "email", label: "Email (nhấn để gửi mailto:)" },
+        { value: "url", label: "Đường dẫn Web (https://)" },
+      ],
+    },
+  ];
+
+  const handleHideCoreLegalKey = (key: ContactCoreLegalKey, label: string) => {
+    openDeleteConfirm(`${label} (ẩn khỏi hiển thị, có thể khôi phục bất kỳ lúc nào)`, () => {
+      updateBundle((prev) => {
+        const cur = prev.globalConfig.hiddenLegalKeys || [];
+        if (cur.includes(key)) return prev;
+        return applyGlobalConfigToBundle(prev, { hiddenLegalKeys: [...cur, key] });
+      });
+    });
+  };
+
+  const handleRestoreContactCoreKeys = () => {
+    updateBundle((prev) => {
+      const cur = prev.globalConfig.hiddenLegalKeys || [];
+      return applyGlobalConfigToBundle(prev, {
+        hiddenLegalKeys: cur.filter(
+          (k) => !(CONTACT_CORE_LEGAL_KEYS as readonly string[]).includes(k)
+        ),
+      });
+    });
+  };
+
+  const handleAddLegalItem = () => {
+    const draft: CompanyLegalItem = {
+      id: `legal-${Date.now()}`,
+      label: { vi: "Thông tin bổ sung", en: "Additional Info", zh: "补充信息" },
+      value: { vi: "Nhập nội dung", en: "Enter details", zh: "请输入内容" },
+      kind: "text",
+    };
+    openStructuredEditor({
+      title: "Thêm thông tin doanh nghiệp",
+      subtitle: "Tự động đồng bộ giữa Trang Liên hệ, Chân trang (Footer) & Hồ sơ năng lực PDF.",
+      fields: legalItemFields,
+      initialValue: draft,
+      onSave: (created) => {
+        updateBundle((prev) =>
+          applyGlobalConfigToBundle(prev, {
+            legalExtraItems: [...(prev.globalConfig.legalExtraItems || []), created],
+          })
+        );
+      },
+    });
+  };
+
+  const handleEditLegalItem = (idx: number, item: CompanyLegalItem) => {
+    openStructuredEditor({
+      title: `Sửa mục: ${tLoc(item.label, locale)}`,
+      subtitle: "Thay đổi đồng bộ giữa Trang Liên hệ, Chân trang (Footer) & Hồ sơ năng lực PDF.",
+      fields: legalItemFields,
+      initialValue: item,
+      onSave: (updated) => {
+        updateBundle((prev) => {
+          const next = [...(prev.globalConfig.legalExtraItems || [])];
+          next[idx] = { ...item, ...updated };
+          return applyGlobalConfigToBundle(prev, { legalExtraItems: next });
+        });
+      },
+    });
+  };
+
+  const handleMoveLegalItem = (idx: number, dir: -1 | 1) => {
+    updateBundle((prev) => {
+      const arr = [...(prev.globalConfig.legalExtraItems || [])];
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return prev;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      return applyGlobalConfigToBundle(prev, { legalExtraItems: arr });
+    });
+  };
+
+  const handleDeleteLegalItem = (idx: number) => {
+    updateBundle((prev) => {
+      const arr = (prev.globalConfig.legalExtraItems || []).filter((_, i) => i !== idx);
+      return applyGlobalConfigToBundle(prev, { legalExtraItems: arr });
+    });
+  };
   const displayHoursLoc: LocalizedText = {
     vi: g.workingHours || "24/7 — Hỗ trợ thông quan liên tục kể cả ngày lễ",
     en: g.workingHoursEn || "24/7 — Continuous customs & dispatch support",
@@ -204,29 +363,61 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
         {/* 2. FLOATING DIRECT CONTACT BAR + CORPORATE LEGAL DOSSIER */}
         <section className="relative z-10 pb-8 sm:pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-            {/* Elevated Direct Contact Summary Bar */}
-            <div className="-mt-8 sm:-mt-10 relative z-20 bg-maritime text-white p-6 sm:p-7 rounded-2xl shadow-[0_24px_56px_-14px_rgba(11,31,58,0.38)] border border-white/15 grid grid-cols-1 md:grid-cols-3 gap-6 md:divide-x md:divide-white/15 items-center">
-              <div className="flex items-start gap-3.5">
-                <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5 text-amber-400" strokeWidth={1.5} aria-hidden="true" />
-                </span>
-                <div>
-                  <div className="text-xs text-slate-300">
+            {/* Elevated Direct Contact Summary Bar (Email removed per Test.md S2; Hotline CTA + Quote + PDF) */}
+            <div className="-mt-8 sm:-mt-10 relative z-20 bg-maritime text-white p-6 sm:p-7 rounded-2xl shadow-[0_24px_56px_-14px_rgba(11,31,58,0.38)] border border-white/15 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+                <div className="flex items-start gap-3.5">
+                  <span className="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                    <PhoneCall className="w-5 h-5 text-amber-400" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-sky-200">
+                      <EditableText
+                        value={c.hotlineCardLabel}
+                        label="Nhãn Hotline thanh liên hệ"
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) => ({
+                            ...prev,
+                            contact: { ...prev.contact, hotlineCardLabel: val },
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-300">
+                      <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                      <EditableText
+                        value={displayHoursLoc}
+                        label="Giờ làm việc / Trực điều vận"
+                        syncHint="Đồng bộ trực tiếp với Cài đặt Website (/admin/settings) & Hồ sơ PDF."
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) =>
+                            applyGlobalConfigToBundle(prev, {
+                              workingHours: val.vi,
+                              workingHoursEn: val.en,
+                              workingHoursZh: val.zh,
+                            })
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Avoid nesting interactive controls inside <a> in Visual Studio editing mode (Hydration #418) */}
+                {isEditing ? (
+                  <div className="inline-flex flex-wrap items-center gap-2 px-5 py-3 rounded-xl bg-[#D95B00] text-white text-sm sm:text-base font-extrabold shadow-[0_12px_28px_-8px_rgba(217,91,0,0.55)] tabular-nums shrink-0">
+                    <PhoneCall className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                     <EditableText
-                      value={c.hotlineCardLabel}
-                      label="Nhãn Hotline thanh liên hệ"
+                      value={c.ctaCallPrefix}
+                      label="Tiền tố nút gọi Hotline"
                       onSaveLocalized={(val) =>
                         updateBundle((prev) => ({
                           ...prev,
-                          contact: { ...prev.contact, hotlineCardLabel: val },
+                          contact: { ...prev.contact, ctaCallPrefix: val },
                         }))
                       }
                     />
-                  </div>
-                  <a
-                    href={`tel:${telHref}`}
-                    className="text-xl sm:text-2xl font-extrabold text-white hover:text-amber-300 transition-colors tabular-nums"
-                  >
+                    <span>:</span>
                     <EditableText
                       value={displayHotline}
                       label="Hotline điều vận"
@@ -236,75 +427,47 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                         updateBundle((prev) => applyGlobalConfigToBundle(prev, { hotline: val }))
                       }
                     />
-                  </a>
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-300">
-                    <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    <EditableText
-                      value={displayHoursLoc}
-                      label="Giờ làm việc / Trực điều vận"
-                      syncHint="Đồng bộ trực tiếp với Cài đặt Website (/admin/settings) & Hồ sơ PDF."
-                      onSaveLocalized={(val) =>
-                        updateBundle((prev) =>
-                          applyGlobalConfigToBundle(prev, {
-                            workingHours: val.vi,
-                            workingHoursEn: val.en,
-                            workingHoursZh: val.zh,
-                          })
-                        )
-                      }
-                    />
                   </div>
-                </div>
+                ) : (
+                  <a
+                    href={`tel:${telHref}`}
+                    className="pressable inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm sm:text-base font-extrabold shadow-[0_12px_28px_-8px_rgba(217,91,0,0.55)] transition-colors tabular-nums shrink-0"
+                  >
+                    <PhoneCall className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    <span>{tLoc(c.ctaCallPrefix, locale)}:</span>
+                    <span>{displayHotline}</span>
+                  </a>
+                )}
               </div>
 
-              <div className="md:pl-6 flex items-start gap-3.5">
-                <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5 text-sky-300" strokeWidth={1.5} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xs text-slate-300">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+                {isEditing ? (
+                  <div className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cobalt border border-sky-300/35 text-white text-sm font-semibold shadow-sm">
+                    <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <EditableText
-                      value={c.emailCardLabel}
-                      label="Nhãn Email thanh liên hệ"
+                      value={c.ctaQuoteLabel}
+                      label="Nhãn nút Đặt đơn / Báo giá"
                       onSaveLocalized={(val) =>
                         updateBundle((prev) => ({
                           ...prev,
-                          contact: { ...prev.contact, emailCardLabel: val },
+                          contact: { ...prev.contact, ctaQuoteLabel: val },
                         }))
                       }
                     />
                   </div>
-                  <a
-                    href={`mailto:${displayEmail}`}
-                    className="text-base sm:text-lg font-bold text-white hover:text-amber-300 transition-colors break-all"
+                ) : (
+                  <Link
+                    href="/quote"
+                    className="pressable inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cobalt hover:bg-[#004A82] border border-sky-300/35 text-white text-sm font-semibold shadow-sm transition-colors"
                   >
-                    <EditableText
-                      value={displayEmail}
-                      label="Email doanh nghiệp"
-                      plainText
-                      syncHint="Đồng bộ ngay sang Chân trang, Cấu hình Website & Hồ sơ PDF."
-                      onSavePlain={(val) =>
-                        updateBundle((prev) => applyGlobalConfigToBundle(prev, { email: val }))
-                      }
-                    />
-                  </a>
-                </div>
-              </div>
+                    <ArrowUpRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{tLoc(c.ctaQuoteLabel, locale)}</span>
+                  </Link>
+                )}
 
-              <div className="md:pl-6 flex md:justify-end">
-                <a
-                  href={`/api/company-profile/pdf?download=1&lang=${locale}${g.profileVersion ? `&v=${encodeURIComponent(g.profileVersion)}` : ""}`}
-                  download={
-                    locale === "zh"
-                      ? "GT物流企业能力手册.pdf"
-                      : locale === "en"
-                      ? "GT Logistics Company Profile.pdf"
-                      : "Hồ sơ năng lực Logistics GT.pdf"
-                  }
-                  className="pressable w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm font-semibold shadow-sm transition-colors"
-                >
-                  <FileDown className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                  <span>
+                {isEditing ? (
+                  <div className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/25 bg-white/10 text-white text-sm font-semibold">
+                    <FileDown className="w-4 h-4 text-sky-300 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     <EditableText
                       value={c.pdfButtonLabel}
                       label="Nhãn nút tải PDF"
@@ -315,13 +478,22 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                         }))
                       }
                     />
-                  </span>
-                </a>
+                  </div>
+                ) : (
+                  <a
+                    href={pdfHref}
+                    download={pdfDownloadName}
+                    className="pressable inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors"
+                  >
+                    <FileDown className="w-4 h-4 text-sky-300 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                    <span>{tLoc(c.pdfButtonLabel, locale)}</span>
+                  </a>
+                )}
               </div>
             </div>
 
-            {/* Corporate Legal Ledger Cards */}
-            <div className="space-y-6">
+            {/* Section 01: Corporate Legal Pipeline + Director Portrait (heavy cards removed per Test.md S2) */}
+            <div className="space-y-8">
               <div className="relative pt-10 sm:pt-12 space-y-3">
                 <span
                   aria-hidden="true"
@@ -347,141 +519,553 @@ export function ContactView({ bundle, settings = {} }: ContactViewProps) {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-2 relative overflow-hidden">
-                  <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-cobalt" />
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt pt-1">
-                    <Building2 className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
-                    <span>
-                      <EditableText
-                        value={c.cardCompanyLabel}
-                        label="Nhãn thẻ Tên doanh nghiệp"
-                        onSaveLocalized={(val) =>
-                          updateBundle((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, cardCompanyLabel: val },
-                          }))
-                        }
-                      />
-                    </span>
-                  </div>
-                  <div translate="no" className="text-base sm:text-lg font-bold text-maritime">
-                    <EditableText
-                      value={companyLoc}
-                      label="Tên doanh nghiệp chính thức"
-                      syncHint="Đồng bộ ngay Header, Chân trang, Giới thiệu, Cấu hình & Hồ sơ PDF."
-                      onSaveLocalized={(val) =>
-                        updateBundle((prev) =>
-                          applyGlobalConfigToBundle(prev, {
-                            companyName: val.vi,
-                            companyNameEn: val.en,
-                            companyNameZh: val.zh,
-                          })
-                        )
-                      }
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                {/* Left Column: Connected Vertical Pipeline Directly Over White Canvas */}
+                <div className="lg:col-span-7">
+                  <div className="relative pl-14 space-y-6 py-2">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-[19px] top-6 bottom-6 w-[2px] bg-gradient-to-b from-[#D95B00] via-cobalt/70 to-maritime/40"
                     />
-                  </div>
-                  <p className="text-xs text-slateink">
-                    <EditableText
-                      value={c.cardCompanySub}
-                      label="Ghi chú thẻ Tên doanh nghiệp"
-                      onSaveLocalized={(val) =>
-                        updateBundle((prev) => ({
-                          ...prev,
-                          contact: { ...prev.contact, cardCompanySub: val },
-                        }))
+
+                    {visibleCoreKeys.map((coreKey, idx) => {
+                      const stepLabel = String(idx + 1).padStart(2, "0");
+                      const isPrimary = idx === 0;
+                      const nodeClass = isPrimary
+                        ? "bg-[#D95B00] text-white shadow-[0_8px_20px_rgba(217,91,0,0.42)] ring-4 ring-white/90"
+                        : "bg-white text-maritime border-2 border-cobalt/45 shadow-sm";
+
+                      if (coreKey === "companyName") {
+                        return (
+                          <div key={coreKey} className="relative flex items-start justify-between gap-3">
+                            <span className={`absolute -left-14 top-0.5 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center ${nodeClass}`}>
+                              {stepLabel}
+                            </span>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cobalt">
+                                <Building2 className="w-3.5 h-3.5 text-[#D95B00]" strokeWidth={1.75} aria-hidden="true" />
+                                <EditableText
+                                  value={c.cardCompanyLabel}
+                                  label="Nhãn Tên doanh nghiệp"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardCompanyLabel: val },
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <div translate="no" className="text-base sm:text-lg font-extrabold text-maritime">
+                                <EditableText
+                                  value={companyLoc}
+                                  label="Tên doanh nghiệp chính thức"
+                                  syncHint="Đồng bộ ngay Header, Chân trang, Giới thiệu, Cấu hình & Hồ sơ PDF."
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) =>
+                                      applyGlobalConfigToBundle(prev, {
+                                        companyName: val.vi,
+                                        companyNameEn: val.en,
+                                        companyNameZh: val.zh,
+                                      })
+                                    )
+                                  }
+                                />
+                              </div>
+                              <p className="text-xs sm:text-sm text-slateink">
+                                <EditableText
+                                  value={c.cardCompanySub}
+                                  label="Ghi chú Tên doanh nghiệp"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardCompanySub: val },
+                                    }))
+                                  }
+                                />
+                              </p>
+                            </div>
+                            {isEditing && (
+                              <button
+                                type="button"
+                                onClick={() => handleHideCoreLegalKey("companyName", "Tên doanh nghiệp")}
+                                title="Ẩn Tên doanh nghiệp"
+                                className="p-1.5 rounded-full border border-slate-300 bg-white text-rose-500 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+                              </button>
+                            )}
+                          </div>
+                        );
                       }
-                    />
-                  </p>
+
+                      if (coreKey === "taxCode") {
+                        return (
+                          <div key={coreKey} className="relative flex items-start justify-between gap-3">
+                            <span className={`absolute -left-14 top-0.5 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center ${nodeClass}`}>
+                              {stepLabel}
+                            </span>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cobalt">
+                                <FileText className="w-3.5 h-3.5 text-[#D95B00]" strokeWidth={1.75} aria-hidden="true" />
+                                <EditableText
+                                  value={c.cardTaxLabel}
+                                  label="Nhãn Mã số thuế"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardTaxLabel: val },
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <div translate="no" className="text-lg sm:text-xl font-extrabold text-maritime tabular-nums">
+                                <EditableText
+                                  value={displayTaxCode}
+                                  label="Mã số thuế"
+                                  plainText
+                                  syncHint="Đồng bộ ngay toàn trang, Chân trang, Khung báo giá, Giới thiệu & Hồ sơ PDF."
+                                  onSavePlain={(val) =>
+                                    updateBundle((prev) => applyGlobalConfigToBundle(prev, { taxCode: val }))
+                                  }
+                                />
+                              </div>
+                              <p className="text-xs sm:text-sm text-slateink">
+                                <EditableText
+                                  value={c.cardTaxSub}
+                                  label="Ghi chú Mã số thuế"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardTaxSub: val },
+                                    }))
+                                  }
+                                />
+                              </p>
+                            </div>
+                            {isEditing && (
+                              <button
+                                type="button"
+                                onClick={() => handleHideCoreLegalKey("taxCode", "Mã số thuế")}
+                                title="Ẩn Mã số thuế"
+                                className="p-1.5 rounded-full border border-slate-300 bg-white text-rose-500 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      if (coreKey === "legalRep") {
+                        return (
+                          <div key={coreKey} className="relative flex items-start justify-between gap-3">
+                            <span className={`absolute -left-14 top-0.5 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center ${nodeClass}`}>
+                              {stepLabel}
+                            </span>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cobalt">
+                                <UserCheck className="w-3.5 h-3.5 text-[#D95B00]" strokeWidth={1.75} aria-hidden="true" />
+                                <EditableText
+                                  value={c.cardRepLabel}
+                                  label="Nhãn Đại diện pháp luật"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardRepLabel: val },
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <div className="text-base sm:text-lg font-bold text-maritime">
+                                <EditableText
+                                  value={displayRepLoc}
+                                  label="Người đại diện pháp luật"
+                                  syncHint="Đồng bộ ngay sang Chân trang, Cấu hình Website & Hồ sơ PDF."
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) =>
+                                      applyGlobalConfigToBundle(prev, {
+                                        legalRep: val.vi,
+                                        legalRepEn: val.en,
+                                        legalRepZh: val.zh,
+                                      })
+                                    )
+                                  }
+                                />
+                              </div>
+                              <p className="text-xs sm:text-sm text-slateink">
+                                <EditableText
+                                  value={c.cardRepSub}
+                                  label="Chức danh người đại diện"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardRepSub: val },
+                                    }))
+                                  }
+                                />
+                              </p>
+                            </div>
+                            {isEditing && (
+                              <button
+                                type="button"
+                                onClick={() => handleHideCoreLegalKey("legalRep", "Đại diện pháp luật")}
+                                title="Ẩn Đại diện pháp luật"
+                                className="p-1.5 rounded-full border border-slate-300 bg-white text-rose-500 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      if (coreKey === "companyPhone") {
+                        return (
+                          <div key={coreKey} className="relative flex items-start justify-between gap-3">
+                            <span className={`absolute -left-14 top-0.5 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center ${nodeClass}`}>
+                              {stepLabel}
+                            </span>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cobalt">
+                                <Phone className="w-3.5 h-3.5 text-[#D95B00]" strokeWidth={1.75} aria-hidden="true" />
+                                <EditableText
+                                  value={c.cardCompanyPhoneLabel}
+                                  label="Nhãn Số điện thoại doanh nghiệp"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardCompanyPhoneLabel: val },
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <div className="text-base sm:text-lg font-extrabold text-maritime tabular-nums">
+                                {isEditing ? (
+                                  <EditableText
+                                    value={displayCompanyPhone}
+                                    label="Số điện thoại doanh nghiệp"
+                                    plainText
+                                    syncHint="Đồng bộ Chân trang, Cài đặt Website & Hồ sơ PDF (tách biệt với Hotline)."
+                                    onSavePlain={(val) =>
+                                      updateBundle((prev) =>
+                                        applyGlobalConfigToBundle(prev, { companyPhone: val })
+                                      )
+                                    }
+                                  />
+                                ) : (
+                                  <a
+                                    href={`tel:${companyTelHref}`}
+                                    className="hover:text-cobalt transition-colors"
+                                  >
+                                    {displayCompanyPhone}
+                                  </a>
+                                )}
+                              </div>
+                              <p className="text-xs sm:text-sm text-slateink">
+                                <EditableText
+                                  value={c.cardCompanyPhoneSub}
+                                  label="Ghi chú Số điện thoại doanh nghiệp"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardCompanyPhoneSub: val },
+                                    }))
+                                  }
+                                />
+                              </p>
+                            </div>
+                            {isEditing && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleHideCoreLegalKey("companyPhone", "Số điện thoại doanh nghiệp")
+                                }
+                                title="Ẩn Số điện thoại doanh nghiệp"
+                                className="p-1.5 rounded-full border border-slate-300 bg-white text-rose-500 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      if (coreKey === "hotline") {
+                        return (
+                          <div key={coreKey} className="relative flex items-start justify-between gap-3">
+                            <span className={`absolute -left-14 top-0.5 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center ${nodeClass}`}>
+                              {stepLabel}
+                            </span>
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cobalt">
+                                <PhoneCall className="w-3.5 h-3.5 text-[#D95B00]" strokeWidth={1.75} aria-hidden="true" />
+                                <EditableText
+                                  value={c.cardHotlineLegalLabel}
+                                  label="Nhãn Hotline liên hệ 24/7"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardHotlineLegalLabel: val },
+                                    }))
+                                  }
+                                />
+                              </div>
+                              <div>
+                                {isEditing ? (
+                                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-300 text-[#B34A00] text-sm sm:text-base font-extrabold tabular-nums">
+                                    <PhoneCall className="w-3.5 h-3.5 text-[#D95B00] shrink-0" strokeWidth={2} aria-hidden="true" />
+                                    <EditableText
+                                      value={displayHotline}
+                                      label="Hotline liên hệ 24/7"
+                                      plainText
+                                      syncHint="Đồng bộ Header, Chân trang, Nút gọi nổi, Khung báo giá & PDF."
+                                      onSavePlain={(val) =>
+                                        updateBundle((prev) =>
+                                          applyGlobalConfigToBundle(prev, { hotline: val })
+                                        )
+                                      }
+                                    />
+                                  </span>
+                                ) : (
+                                  <a
+                                    href={`tel:${telHref}`}
+                                    className="pressable inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#D95B00] hover:bg-[#B34A00] text-white text-sm sm:text-base font-extrabold shadow-sm transition-colors tabular-nums"
+                                  >
+                                    <PhoneCall className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                                    <span>{displayHotline}</span>
+                                  </a>
+                                )}
+                              </div>
+                              <p className="text-xs sm:text-sm text-slateink">
+                                <EditableText
+                                  value={c.cardHotlineLegalSub}
+                                  label="Ghi chú Hotline liên hệ 24/7"
+                                  onSaveLocalized={(val) =>
+                                    updateBundle((prev) => ({
+                                      ...prev,
+                                      contact: { ...prev.contact, cardHotlineLegalSub: val },
+                                    }))
+                                  }
+                                />
+                              </p>
+                            </div>
+                            {isEditing && (
+                              <button
+                                type="button"
+                                onClick={() => handleHideCoreLegalKey("hotline", "Hotline liên hệ 24/7")}
+                                title="Ẩn Hotline liên hệ 24/7"
+                                className="p-1.5 rounded-full border border-slate-300 bg-white text-rose-500 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      // coreKey === "email"
+                      return (
+                        <div key={coreKey} className="relative flex items-start justify-between gap-3">
+                          <span className={`absolute -left-14 top-0.5 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center ${nodeClass}`}>
+                            {stepLabel}
+                          </span>
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cobalt">
+                              <Mail className="w-3.5 h-3.5 text-[#D95B00]" strokeWidth={1.75} aria-hidden="true" />
+                              <EditableText
+                                value={c.cardEmailLegalLabel}
+                                label="Nhãn Email chính thức"
+                                onSaveLocalized={(val) =>
+                                  updateBundle((prev) => ({
+                                    ...prev,
+                                    contact: { ...prev.contact, cardEmailLegalLabel: val },
+                                  }))
+                                }
+                              />
+                            </div>
+                            <div className="text-base sm:text-lg font-bold text-maritime break-all">
+                              {isEditing ? (
+                                <EditableText
+                                  value={displayEmail}
+                                  label="Email doanh nghiệp"
+                                  plainText
+                                  syncHint="Đồng bộ ngay sang Chân trang, Cấu hình Website & Hồ sơ PDF."
+                                  onSavePlain={(val) =>
+                                    updateBundle((prev) =>
+                                      applyGlobalConfigToBundle(prev, { email: val })
+                                    )
+                                  }
+                                />
+                              ) : (
+                                <a
+                                  href={`mailto:${displayEmail}`}
+                                  className="hover:text-cobalt transition-colors"
+                                >
+                                  {displayEmail}
+                                </a>
+                              )}
+                            </div>
+                            <p className="text-xs sm:text-sm text-slateink">
+                              <EditableText
+                                value={c.cardEmailLegalSub}
+                                label="Ghi chú Email chính thức"
+                                onSaveLocalized={(val) =>
+                                  updateBundle((prev) => ({
+                                    ...prev,
+                                    contact: { ...prev.contact, cardEmailLegalSub: val },
+                                  }))
+                                }
+                              />
+                            </p>
+                          </div>
+                          {isEditing && (
+                            <button
+                              type="button"
+                              onClick={() => handleHideCoreLegalKey("email", "Email doanh nghiệp")}
+                              title="Ẩn Email"
+                              className="p-1.5 rounded-full border border-slate-300 bg-white text-rose-500 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={2} />
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {legalExtraItems.map((item, idx) => {
+                      const stepLabel = String(visibleCoreKeys.length + idx + 1).padStart(2, "0");
+                      const labelStr = tLoc(item.label, locale);
+                      const valStr = tLoc(item.value, locale);
+                      const kind = item.kind || "text";
+                      const safeHref =
+                        kind === "tel"
+                          ? `tel:${cleanTel(valStr)}`
+                          : kind === "email"
+                          ? `mailto:${valStr.trim()}`
+                          : kind === "url"
+                          ? normalizeSafeExternalHref(valStr)
+                          : "";
+
+                      return (
+                        <div key={item.id || idx} className="relative flex items-start justify-between gap-3">
+                          <span className="absolute -left-14 top-0.5 w-10 h-10 rounded-full text-xs font-extrabold tabular-nums flex items-center justify-center bg-white text-maritime border-2 border-cobalt/45 shadow-sm">
+                            {stepLabel}
+                          </span>
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-cobalt">
+                              <Info className="w-3.5 h-3.5 text-[#D95B00]" strokeWidth={1.75} aria-hidden="true" />
+                              <span>{labelStr}</span>
+                            </div>
+                            <div className="text-base sm:text-lg font-bold text-maritime break-words">
+                              {safeHref && !isEditing ? (
+                                <a
+                                  href={safeHref}
+                                  target={kind === "url" ? "_blank" : undefined}
+                                  rel={kind === "url" ? "noopener noreferrer" : undefined}
+                                  className="hover:text-cobalt transition-colors"
+                                >
+                                  {valStr}
+                                </a>
+                              ) : (
+                                <span>{valStr}</span>
+                              )}
+                            </div>
+                          </div>
+                          {isEditing && (
+                            <div className="pt-1 flex items-center gap-1 shrink-0">
+                              <EditableItemActions
+                                itemLabel={labelStr}
+                                index={idx}
+                                total={legalExtraItems.length}
+                                onEdit={() => handleEditLegalItem(idx, item)}
+                                onMoveUp={() => handleMoveLegalItem(idx, -1)}
+                                onMoveDown={() => handleMoveLegalItem(idx, 1)}
+                                onDelete={() => handleDeleteLegalItem(idx)}
+                              />
+                              {legalExtraItems.length === 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    openDeleteConfirm(labelStr, () => handleDeleteLegalItem(idx))
+                                  }
+                                  title={`Xóa ${labelStr}`}
+                                  className="p-1.5 rounded-full border border-slate-300 bg-white/95 text-rose-500 hover:bg-rose-600 hover:text-white transition-colors shadow-md"
+                                >
+                                  <Trash2 className="w-3 h-3" strokeWidth={2} />
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    {isEditing && (
+                      <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                        <EditableAddButton
+                          label="Thêm thông tin doanh nghiệp"
+                          onClick={handleAddLegalItem}
+                        />
+                        {hiddenContactCoreKeys.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleRestoreContactCoreKeys}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-sky-300 bg-sky-50 text-cobalt hover:bg-cobalt hover:text-white transition-colors"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
+                            <span>
+                              Khôi phục {hiddenContactCoreKeys.length} mục mặc định đã ẩn
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-2 relative overflow-hidden">
-                  <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[#D95B00]" />
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt pt-1">
-                    <FileText className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
-                    <span>
-                      <EditableText
-                        value={c.cardTaxLabel}
-                        label="Nhãn thẻ Mã số thuế"
-                        onSaveLocalized={(val) =>
+                {/* Right Column: Editorial 3D Layered Director Portrait */}
+                <div className="lg:col-span-5 relative py-2 sm:py-4">
+                  <div
+                    aria-hidden="true"
+                    className="hidden sm:block absolute top-4 left-4 right-0 bottom-0 rounded-2xl bg-blueprint-dots border border-slate-200/80 bg-[#F8FAFC]/85"
+                  />
+                  <figure className="relative z-10 w-[94%] mr-auto rounded-2xl overflow-hidden border-[6px] border-white shadow-[0_32px_72px_-16px_rgba(6,19,38,0.34)] bg-paper">
+                    <div className="relative aspect-[4/3] w-full">
+                      <Image
+                        src={directorPhoto}
+                        alt={`${tLoc(c.cardRepSub, locale)} ${tLoc(displayRepLoc, locale)}`}
+                        fill
+                        loading="lazy"
+                        unoptimized={directorPhoto.startsWith("/uploads/")}
+                        className="object-cover object-top"
+                        sizes="(max-width: 1024px) 92vw, 38vw"
+                      />
+                      <EditableImageOverlay
+                        label="Đổi ảnh Giám đốc"
+                        currentUrl={directorPhoto}
+                        compact
+                        onSelect={(url) =>
                           updateBundle((prev) => ({
                             ...prev,
-                            contact: { ...prev.contact, cardTaxLabel: val },
+                            contact: { ...prev.contact, directorPhoto: url },
                           }))
                         }
                       />
-                    </span>
-                  </div>
-                  <div translate="no" className="text-xl font-extrabold text-maritime tabular-nums">
-                    <EditableText
-                      value={displayTaxCode}
-                      label="Mã số thuế"
-                      plainText
-                      syncHint="Đồng bộ ngay toàn trang, Chân trang, Khung báo giá, Giới thiệu & Hồ sơ PDF."
-                      onSavePlain={(val) =>
-                        updateBundle((prev) => applyGlobalConfigToBundle(prev, { taxCode: val }))
-                      }
-                    />
-                  </div>
-                  <p className="text-xs text-slateink">
-                    <EditableText
-                      value={c.cardTaxSub}
-                      label="Ghi chú thẻ Mã số thuế"
-                      onSaveLocalized={(val) =>
-                        updateBundle((prev) => ({
-                          ...prev,
-                          contact: { ...prev.contact, cardTaxSub: val },
-                        }))
-                      }
-                    />
-                  </p>
-                </div>
-
-                <div className="surface-3d-card rounded-2xl bg-paper border border-slate-200/90 p-6 space-y-2 relative overflow-hidden">
-                  <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-maritime" />
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-cobalt pt-1">
-                    <UserCheck className="w-4 h-4 text-[#D95B00]" strokeWidth={1.5} aria-hidden="true" />
-                    <span>
-                      <EditableText
-                        value={c.cardRepLabel}
-                        label="Nhãn thẻ Đại diện pháp luật"
-                        onSaveLocalized={(val) =>
-                          updateBundle((prev) => ({
-                            ...prev,
-                            contact: { ...prev.contact, cardRepLabel: val },
-                          }))
-                        }
-                      />
-                    </span>
-                  </div>
-                  <div className="text-lg font-bold text-maritime">
-                    <EditableText
-                      value={displayRepLoc}
-                      label="Người đại diện pháp luật"
-                      syncHint="Đồng bộ ngay sang Chân trang, Cấu hình Website & Hồ sơ PDF."
-                      onSaveLocalized={(val) =>
-                        updateBundle((prev) =>
-                          applyGlobalConfigToBundle(prev, {
-                            legalRep: val.vi,
-                            legalRepEn: val.en,
-                            legalRepZh: val.zh,
-                          })
-                        )
-                      }
-                    />
-                  </div>
-                  <p className="text-xs text-slateink">
-                    <EditableText
-                      value={c.cardRepSub}
-                      label="Chức danh người đại diện"
-                      onSaveLocalized={(val) =>
-                        updateBundle((prev) => ({
-                          ...prev,
-                          contact: { ...prev.contact, cardRepSub: val },
-                        }))
-                      }
-                    />
-                  </p>
+                    </div>
+                    <figcaption className="px-5 py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-cobalt">
+                          {tLoc(c.cardRepSub, locale)}
+                        </div>
+                        <div className="font-display text-base font-extrabold text-maritime truncate">
+                          {tLoc(displayRepLoc, locale)}
+                        </div>
+                      </div>
+                      <span className="shrink-0 w-9 h-9 rounded-full bg-[#D95B00]/10 text-[#D95B00] flex items-center justify-center">
+                        <UserCheck className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                      </span>
+                    </figcaption>
+                  </figure>
                 </div>
               </div>
             </div>

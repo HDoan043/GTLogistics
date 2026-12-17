@@ -99,6 +99,8 @@ export interface SiteSettingPair {
 }
 
 export function bundleToSiteSettingsRecords(cfg: GlobalCompanyConfig): SiteSettingPair[] {
+  // Keep corporate legal phone distinct from dispatch hotline; mirror to legacy `phone` key only.
+  const companyPhone = cfg.companyPhone?.trim() || cfg.hotline?.trim() || "";
   return [
     { key: "companyName", value: cfg.companyName, description: "Tên doanh nghiệp (VI)" },
     { key: "companyNameEn", value: cfg.companyNameEn, description: "Tên doanh nghiệp (EN)" },
@@ -113,9 +115,21 @@ export function bundleToSiteSettingsRecords(cfg: GlobalCompanyConfig): SiteSetti
     { key: "legalRep", value: cfg.legalRep, description: "Người đại diện pháp luật (VI)" },
     { key: "legalRepEn", value: cfg.legalRepEn || cfg.legalRep, description: "Người đại diện pháp luật (EN)" },
     { key: "legalRepZh", value: cfg.legalRepZh || cfg.legalRep, description: "Người đại diện pháp luật (ZH)" },
+    { key: "companyPhone", value: companyPhone, description: "Số điện thoại doanh nghiệp / pháp nhân" },
+    { key: "phone", value: companyPhone, description: "Số điện thoại doanh nghiệp (legacy)" },
     { key: "hotline", value: cfg.hotline, description: "Số hotline điều vận" },
     { key: "zaloPhone", value: cfg.zaloPhone, description: "Số điện thoại Zalo" },
     { key: "email", value: cfg.email, description: "Email nghiệp vụ" },
+    {
+      key: "companyLegalExtras",
+      value: JSON.stringify(cfg.legalExtraItems || []),
+      description: "Các mục hồ sơ pháp nhân mở rộng",
+    },
+    {
+      key: "companyHiddenLegalKeys",
+      value: JSON.stringify(cfg.hiddenLegalKeys || []),
+      description: "Các mục hồ sơ pháp nhân mặc định đang ẩn",
+    },
     { key: "workingHours", value: cfg.workingHours, description: "Thời gian trực (VI)" },
     { key: "workingHoursEn", value: cfg.workingHoursEn, description: "Thời gian trực (EN)" },
     { key: "workingHoursZh", value: cfg.workingHoursZh, description: "Thời gian trực (ZH)" },
@@ -181,6 +195,19 @@ export function applyGlobalConfigToBundle(
   next.globalConfig = {
     ...prevCfg,
     ...patched,
+    // Deep-clone legal customization arrays and keep companyPhone/hotline decoupled
+    companyPhone:
+      patched.companyPhone !== undefined
+        ? patched.companyPhone
+        : prevCfg.companyPhone || prevCfg.hotline,
+    legalExtraItems:
+      patched.legalExtraItems !== undefined
+        ? cloneData(patched.legalExtraItems)
+        : cloneData(prevCfg.legalExtraItems || []),
+    hiddenLegalKeys:
+      patched.hiddenLegalKeys !== undefined
+        ? [...patched.hiddenLegalKeys]
+        : [...(prevCfg.hiddenLegalKeys || [])],
   };
 
   if (next.contact?.stations?.length > 0) {

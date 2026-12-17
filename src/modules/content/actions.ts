@@ -54,12 +54,16 @@ export async function savePageSectionContent<T>(
     // Đồng bộ 2 chiều: Nếu lưu content_contact thì tự động đồng bộ sang cấu hình hệ thống (Settings)
     if (key === "content_contact" && typeof content === "object" && content !== null) {
       const c = content as any;
+      // Keep corporate phone (companyPhone/phone) independent from dispatch hotline
+      const resolvedCompanyPhone = c.companyPhone || c.phone;
       const syncPairs: [string, string | undefined][] = [
         ["companyName", c.companyName],
         ["taxCode", c.taxCode],
         ["legalRep", c.legalRep],
-        ["hotline", c.hotline || c.phone],
-        ["hotlineDisplay", c.hotline || c.phone],
+        ["companyPhone", resolvedCompanyPhone],
+        ["phone", resolvedCompanyPhone],
+        ["hotline", c.hotline],
+        ["hotlineDisplay", c.hotline],
         ["zaloPhone", c.zaloPhone],
         ["email", c.email],
         ["headquarters", typeof c.headquarters === "string" ? c.headquarters : c.headquarters?.address],

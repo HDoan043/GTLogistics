@@ -31,7 +31,10 @@ const ALLOWED_SITE_SETTING_KEYS = new Set([
   "hotlineDisplay",
   "zaloPhone",
   "zaloUrl",
+  "companyPhone",
   "phone",
+  "companyLegalExtras",
+  "companyHiddenLegalKeys",
   "email",
   "websiteUrl",
   "workingHours",
@@ -216,10 +219,26 @@ export async function updateSiteSettings(
         });
       }
       if (key === "hotline") {
+        // Only mirror dispatch hotline to hotlineDisplay; never overwrite companyPhone/phone
         await prisma.siteSetting.upsert({
           where: { key: "hotlineDisplay" },
           update: { value },
           create: { key: "hotlineDisplay", value },
+        });
+      }
+      if (key === "companyPhone") {
+        // Mirror corporate legal phone to legacy `phone` key while leaving dispatch `hotline` intact
+        await prisma.siteSetting.upsert({
+          where: { key: "phone" },
+          update: { value },
+          create: { key: "phone", value },
+        });
+      }
+      if (key === "phone" && submitted.companyPhone === undefined) {
+        await prisma.siteSetting.upsert({
+          where: { key: "companyPhone" },
+          update: { value },
+          create: { key: "companyPhone", value },
         });
       }
     }
@@ -234,6 +253,9 @@ export async function updateSiteSettings(
       if (submitted.companyName) contactObj.companyName = submitted.companyName;
       if (submitted.taxCode) contactObj.taxCode = submitted.taxCode;
       if (submitted.legalRep) contactObj.legalRep = submitted.legalRep;
+      if (submitted.companyPhone || submitted.phone) {
+        contactObj.companyPhone = submitted.companyPhone || submitted.phone;
+      }
       if (submitted.hotline) contactObj.hotline = submitted.hotline;
       if (submitted.email) contactObj.email = submitted.email;
       if (submitted.headquarters) {

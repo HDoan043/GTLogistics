@@ -8,6 +8,14 @@ import type {
 
 export type { BorderGate, EcosystemUnit, LocalizedText, OfficeStation, ServiceDetail };
 
+// Custom legal dossier row editable in Visual Studio and synced to Settings, Contact, Footer & PDF
+export interface CompanyLegalItem {
+  id: string;
+  label: LocalizedText;
+  value: LocalizedText;
+  kind?: "text" | "tel" | "email" | "url";
+}
+
 export interface GlobalCompanyConfig {
   companyName: string;
   companyNameEn: string;
@@ -22,6 +30,8 @@ export interface GlobalCompanyConfig {
   legalRep: string;
   legalRepEn?: string;
   legalRepZh?: string;
+  // Separate official corporate phone from 24/7 dispatch hotline so editing one never overwrites the other
+  companyPhone: string;
   hotline: string;
   zaloPhone: string;
   email: string;
@@ -42,6 +52,8 @@ export interface GlobalCompanyConfig {
   branchCoToZh?: string;
   logoUrl: string;
   profileVersion?: string;
+  legalExtraItems?: CompanyLegalItem[];
+  hiddenLegalKeys?: string[];
 }
 
 export interface HeroMetricCard {
@@ -229,6 +241,9 @@ export interface ContactCms {
   breadcrumb: LocalizedText;
   heroTitle: LocalizedText;
   heroSubtitle: LocalizedText;
+  directorPhoto: string;
+  ctaCallPrefix: LocalizedText;
+  ctaQuoteLabel: LocalizedText;
   hotlineCardLabel: LocalizedText;
   emailCardLabel: LocalizedText;
   pdfButtonLabel: LocalizedText;
@@ -239,6 +254,12 @@ export interface ContactCms {
   cardTaxSub: LocalizedText;
   cardRepLabel: LocalizedText;
   cardRepSub: LocalizedText;
+  cardCompanyPhoneLabel: LocalizedText;
+  cardCompanyPhoneSub: LocalizedText;
+  cardHotlineLegalLabel: LocalizedText;
+  cardHotlineLegalSub: LocalizedText;
+  cardEmailLegalLabel: LocalizedText;
+  cardEmailLegalSub: LocalizedText;
   stationsHeading: LocalizedText;
   photo1: string;
   photo2: string;

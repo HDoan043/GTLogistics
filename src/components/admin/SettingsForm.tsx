@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Save,
@@ -349,10 +350,11 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
           Kênh Liên Hệ & Nút Nổi Trên Website
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Keep operational dispatch hotline separate from corporate legal phone so edits don't overwrite each other */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Số Hotline (Hiển thị & Gọi) *
+              Số Hotline Liên Hệ Điều Vận (Header, Nút Gọi Nổi, Đặt Đơn) *
             </label>
             <div className="relative">
               <Phone className="w-4 h-4 text-azure-600 absolute left-3 top-2.5" />
@@ -360,6 +362,22 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
                 type="text"
                 name="hotline"
                 defaultValue={initialSettings.hotline}
+                required
+                className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white font-mono font-bold"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Số Điện Thoại Doanh Nghiệp / Pháp Nhân (Chân trang, Hồ sơ Pháp nhân &amp; PDF) *
+            </label>
+            <div className="relative">
+              <Phone className="w-4 h-4 text-emerald-600 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                name="companyPhone"
+                defaultValue={initialSettings.companyPhone || initialSettings.phone || initialSettings.hotline}
                 required
                 className="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-azure-500 focus:bg-white font-mono font-bold"
               />
@@ -398,6 +416,13 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
             </div>
           </div>
         </div>
+        <p className="text-[11px] text-slate-600 bg-azure-50/70 border border-azure-200/70 rounded-xl px-3.5 py-2.5">
+          Gợi ý: Các dòng thông tin pháp nhân bổ sung hoặc ẩn/hiện trường pháp nhân mặc định có thể thêm, sửa, xóa trực tiếp trong{" "}
+          <Link href="/admin/content" className="font-bold text-azure-700 hover:underline">
+            Visual Studio (/admin/content)
+          </Link>{" "}
+          và sẽ tự động đồng bộ giữa Cấu hình, Chân trang, Trang Liên hệ &amp; Hồ sơ PDF.
+        </p>
         <LocalizedSettingTripletGroup
           nameVi="workingHours"
           nameEn="workingHoursEn"

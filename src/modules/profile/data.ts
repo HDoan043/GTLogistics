@@ -117,8 +117,17 @@ export interface BrochureData {
   taglineEn: string;
   taxCode: string;
   legalRep: string;
+  // Separate corporate phone + customizable legal dossier fields (Test.md S2)
+  companyPhone: string;
   hotline: string;
   email: string;
+  legalExtraItems: Array<{
+    id: string;
+    label: string;
+    value: string;
+    kind: "text" | "tel" | "email" | "url";
+  }>;
+  hiddenLegalKeys: string[];
   websiteUrl: string;
   websiteDisplay: string;
   websiteShort: string;
@@ -163,6 +172,7 @@ export interface BrochureData {
     hqLabel: string;
     gatesLabel: string;
     hotlineTitle: string;
+    companyPhoneLabel: string;
     dispatchLabel: string;
     portalTitle: string;
     portsTitle: string;
@@ -275,6 +285,7 @@ export interface BrochureData {
   backLabels: {
     hq: string;
     gates: string;
+    companyPhone: string;
     hotline: string;
     tax: string;
     email: string;
@@ -445,7 +456,17 @@ export async function loadBrochureData(options?: {
       ? g.legalRepZh || g.legalRep
       : g.legalRep;
   const hotline = g.hotline;
+  const companyPhone = g.companyPhone || g.hotline;
   const email = g.email;
+  const hiddenLegalKeys = Array.isArray(g.hiddenLegalKeys) ? g.hiddenLegalKeys : [];
+  const legalExtraItems = (g.legalExtraItems || [])
+    .map((item) => ({
+      id: item.id,
+      label: tLoc(item.label, locale),
+      value: tLoc(item.value, locale),
+      kind: (item.kind || "text") as "text" | "tel" | "email" | "url",
+    }))
+    .filter((it) => it.label || it.value);
   const workingHours =
     locale === "en"
       ? g.workingHoursEn || sanitizeWorkingHours("en")
@@ -549,8 +570,11 @@ export async function loadBrochureData(options?: {
     taglineEn: g.taglineEn,
     taxCode,
     legalRep,
+    companyPhone,
     hotline,
     email,
+    legalExtraItems,
+    hiddenLegalKeys,
     websiteUrl,
     websiteDisplay,
     websiteShort,
@@ -595,6 +619,7 @@ export async function loadBrochureData(options?: {
       hqLabel: tLoc(p.companyFields.hqLabel, locale),
       gatesLabel: tLoc(p.companyFields.gatesLabel, locale),
       hotlineTitle: tLoc(p.companyFields.hotlineTitle, locale),
+      companyPhoneLabel: tLoc(p.companyFields.companyPhoneLabel, locale),
       dispatchLabel: tLoc(p.companyFields.dispatchLabel, locale),
       portalTitle: tLoc(p.companyFields.portalTitle, locale),
       portsTitle: tLoc(p.companyFields.portsTitle, locale),
@@ -771,6 +796,7 @@ export async function loadBrochureData(options?: {
     backLabels: {
       hq: tLoc(p.backLabels.hq, locale),
       gates: tLoc(p.backLabels.gates, locale),
+      companyPhone: tLoc(p.backLabels.companyPhone, locale),
       hotline: tLoc(p.backLabels.hotline, locale),
       tax: tLoc(p.backLabels.tax, locale),
       email: tLoc(p.backLabels.email, locale),

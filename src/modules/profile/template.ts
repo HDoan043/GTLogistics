@@ -222,11 +222,40 @@ function renderPage03OpenLetter(data: BrochureData): string {
 function renderPage04CompanyInfo(data: BrochureData): string {
   const F = data.companyFields;
   const mstLabel = data.locale === "zh" ? "税号" : data.locale === "en" ? "TAX ID" : "MST";
+  const hidden = new Set(data.hiddenLegalKeys || []);
+
+  // Respect hiddenLegalKeys and show both corporate companyPhone & 24/7 hotline (Test.md S2)
+  const nameLines = [
+    !hidden.has("companyName") ? `<strong>${esc(data.companyName)}</strong>` : "",
+    `${esc(F.tradeNameLabel)} <strong>${esc(data.shortName)}</strong>`,
+    !hidden.has("taxCode") ? `${esc(F.taxLabel)} <strong class="tabular">${esc(data.taxCode)}</strong>` : "",
+  ].filter(Boolean);
+
+  const phoneLines = [
+    !hidden.has("companyPhone")
+      ? `${esc(F.companyPhoneLabel)} <strong class="tabular">${esc(data.companyPhone)}</strong>`
+      : "",
+    !hidden.has("hotline")
+      ? `${esc(F.dispatchLabel)} <strong class="tabular">${esc(data.hotline)}</strong>`
+      : "",
+    esc(data.workingHours),
+  ].filter(Boolean);
+
+  const portalLines = [
+    !hidden.has("email") ? `Email: <strong>${esc(data.email)}</strong>` : "",
+    `Website: <strong>${esc(data.websiteDisplay)}</strong>`,
+  ].filter(Boolean);
+
+  const repLines = [
+    !hidden.has("legalRep") ? `${esc(F.directorLabel)} <strong>${esc(data.legalRep)}</strong>` : "",
+    `${esc(F.ecosystemLabel)} <strong>${esc(F.ecosystemValue)}</strong>`,
+  ].filter(Boolean);
+
   const fields: Array<{ icon: IconKey; title: string; html: string }> = [
     {
       icon: "building",
       title: F.nameTitle,
-      html: `<strong>${esc(data.companyName)}</strong><br/>${esc(F.tradeNameLabel)} <strong>${esc(data.shortName)}</strong><br/>${esc(F.taxLabel)} <strong class="tabular">${esc(data.taxCode)}</strong>`,
+      html: nameLines.join("<br/>"),
     },
     {
       icon: "mapPin",
@@ -236,12 +265,12 @@ function renderPage04CompanyInfo(data: BrochureData): string {
     {
       icon: "phone",
       title: F.hotlineTitle,
-      html: `${esc(F.dispatchLabel)} <strong class="tabular">${esc(data.hotline)}</strong><br/>${esc(data.workingHours)}`,
+      html: phoneLines.join("<br/>"),
     },
     {
       icon: "mail",
       title: F.portalTitle,
-      html: `Email: <strong>${esc(data.email)}</strong><br/>Website: <strong>${esc(data.websiteDisplay)}</strong>`,
+      html: portalLines.join("<br/>"),
     },
     {
       icon: "globe",
@@ -251,9 +280,23 @@ function renderPage04CompanyInfo(data: BrochureData): string {
     {
       icon: "userCheck",
       title: F.repTitle,
-      html: `${esc(F.directorLabel)} <strong>${esc(data.legalRep)}</strong><br/>${esc(F.ecosystemLabel)} <strong>${esc(F.ecosystemValue)}</strong>`,
+      html: repLines.join("<br/>"),
     },
   ];
+
+  const extrasHtml =
+    data.legalExtraItems.length > 0
+      ? `
+        <div class="legal-extras-strip">
+          ${data.legalExtraItems
+            .map(
+              (it) =>
+                `<div class="legal-extra-item"><strong>${esc(it.label)}:</strong> ${esc(it.value)}</div>`
+            )
+            .join("")}
+        </div>
+      `
+      : "";
 
   return `
     <section class="sheet" aria-label="${esc(data.companyName)}">
@@ -292,6 +335,8 @@ function renderPage04CompanyInfo(data: BrochureData): string {
             .join("")}
         </div>
       </div>
+
+      ${extrasHtml}
 
       <div class="legal-bottom-split">
         <div class="legal-bottom-photo">
@@ -1214,12 +1259,22 @@ function renderCustomPage(cp: BrochureCustomPageData, data: BrochureData): strin
 
 function renderPage19BackCover(data: BrochureData): string {
   const BL = data.backLabels;
+  const hidden = new Set(data.hiddenLegalKeys || []);
   const contacts: Array<{ icon: IconKey; text: string }> = [
     { icon: "mapPin", text: `<strong>${esc(BL.hq)}</strong> ${esc(data.headquarters)}` },
     { icon: "compass", text: `<strong>${esc(BL.gates)}</strong> ${esc(data.branchLangSon)}` },
-    { icon: "phone", text: `<strong>${esc(BL.hotline)}</strong> <span class="tabular">${esc(data.hotline)}</span>` },
-    { icon: "tax", text: `<strong>${esc(BL.tax)}</strong> <span class="tabular">${esc(data.taxCode)}</span>` },
-    { icon: "mail", text: `<strong>${esc(BL.email)}</strong> ${esc(data.email)}` },
+    ...(!hidden.has("companyPhone")
+      ? [{ icon: "phone" as IconKey, text: `<strong>${esc(BL.companyPhone)}</strong> <span class="tabular">${esc(data.companyPhone)}</span>` }]
+      : []),
+    ...(!hidden.has("hotline")
+      ? [{ icon: "phone" as IconKey, text: `<strong>${esc(BL.hotline)}</strong> <span class="tabular">${esc(data.hotline)}</span>` }]
+      : []),
+    ...(!hidden.has("taxCode")
+      ? [{ icon: "tax" as IconKey, text: `<strong>${esc(BL.tax)}</strong> <span class="tabular">${esc(data.taxCode)}</span>` }]
+      : []),
+    ...(!hidden.has("email")
+      ? [{ icon: "mail" as IconKey, text: `<strong>${esc(BL.email)}</strong> ${esc(data.email)}` }]
+      : []),
     { icon: "globe", text: `<strong>${esc(BL.website)}</strong> ${esc(data.websiteDisplay)}` },
   ];
 

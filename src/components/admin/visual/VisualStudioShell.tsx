@@ -433,9 +433,11 @@ function GlobalConfigDrawer({
     zhKey: keyof GlobalCompanyConfig,
     val: string
   ) => {
+    // GlobalCompanyConfig includes non-string fields (legalExtraItems, hiddenLegalKeys), so narrow dynamic string writes.
     const patch: Partial<GlobalCompanyConfig> = { [viKey]: val };
-    if (!manualFieldsRef.current.has(String(enKey))) patch[enKey] = val;
-    if (!manualFieldsRef.current.has(String(zhKey))) patch[zhKey] = val;
+    const patchRecord = patch as Record<string, unknown>;
+    if (!manualFieldsRef.current.has(String(enKey))) patchRecord[String(enKey)] = val;
+    if (!manualFieldsRef.current.has(String(zhKey))) patchRecord[String(zhKey)] = val;
     onPatch(patch);
   };
 

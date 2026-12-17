@@ -6,6 +6,8 @@ export const DEFAULT_COMPANY_INFO = {
   tagline: "Đồng hành tin cậy, phát triển bền vững",
   taglineEn: "Reliable Partner, Sustainable Growth",
   taglineZh: "值得信赖的伙伴，可持续发展",
+  // Keep corporate registration phone (companyPhone) distinct from 24/7 dispatch hotline
+  companyPhone: "0904.382.777",
   hotline: "0904.382.777",
   hotlineDisplay: "0904.382.777",
   zaloPhone: "0904382777",

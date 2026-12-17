@@ -288,6 +288,9 @@ export function BrochureStudioCanvas({
   const websiteShort = websiteUrl.replace(/^https?:\/\//i, "");
   const yearText = String(new Date().getFullYear());
   const mstLabel = locale === "zh" ? "税号" : locale === "en" ? "TAX ID" : "MST";
+  const companyPhoneVal = g.companyPhone || g.hotline;
+  const hiddenLegalSet = new Set(g.hiddenLegalKeys || []);
+  const legalExtraItems = g.legalExtraItems || [];
 
   const logoSrc =
     profile.assets.logoTransparent && profile.assets.logoTransparent !== "/images/gt_logo.png"
@@ -1267,23 +1270,33 @@ export function BrochureStudioCanvas({
                   </span>
                 </div>
                 <div className="legal-field-val">
-                  <strong>
-                    <EditableText
-                      value={companyLoc}
-                      label="Tên công ty chính thức"
-                      onSaveLocalized={(val) => syncGlobalTriplet("companyName", val)}
-                    />
-                  </strong>
-                  <br />
-                  {tLoc(profile.companyFields.taxLabel, locale)}{" "}
-                  <strong className="tabular">
-                    <EditableText
-                      value={g.taxCode}
-                      plainText
-                      label="Mã số thuế"
-                      onSavePlain={(val) => onPatchGlobal({ taxCode: val })}
-                    />
-                  </strong>
+                  {!hiddenLegalSet.has("companyName") && (
+                    <>
+                      <strong>
+                        <EditableText
+                          value={companyLoc}
+                          label="Tên công ty chính thức"
+                          onSaveLocalized={(val) => syncGlobalTriplet("companyName", val)}
+                        />
+                      </strong>
+                      <br />
+                    </>
+                  )}
+                  {tLoc(profile.companyFields.tradeNameLabel, locale)} <strong>{shortName}</strong>
+                  {!hiddenLegalSet.has("taxCode") && (
+                    <>
+                      <br />
+                      {tLoc(profile.companyFields.taxLabel, locale)}{" "}
+                      <strong className="tabular">
+                        <EditableText
+                          value={g.taxCode}
+                          plainText
+                          label="Mã số thuế"
+                          onSavePlain={(val) => onPatchGlobal({ taxCode: val })}
+                        />
+                      </strong>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -1337,17 +1350,36 @@ export function BrochureStudioCanvas({
                     />
                   </span>
                 </div>
+                {/* Show both corporate companyPhone (editable via onPatchGlobal) and 24/7 hotline (Test.md S2) */}
                 <div className="legal-field-val">
-                  {tLoc(profile.companyFields.dispatchLabel, locale)}{" "}
-                  <strong className="tabular">
-                    <EditableText
-                      value={g.hotline}
-                      plainText
-                      label="Số Hotline"
-                      onSavePlain={(val) => onPatchGlobal({ hotline: val })}
-                    />
-                  </strong>
-                  <br />
+                  {!hiddenLegalSet.has("companyPhone") && (
+                    <>
+                      {tLoc(profile.companyFields.companyPhoneLabel, locale)}{" "}
+                      <strong className="tabular">
+                        <EditableText
+                          value={companyPhoneVal}
+                          plainText
+                          label="Số điện thoại doanh nghiệp"
+                          onSavePlain={(val) => onPatchGlobal({ companyPhone: val })}
+                        />
+                      </strong>
+                      <br />
+                    </>
+                  )}
+                  {!hiddenLegalSet.has("hotline") && (
+                    <>
+                      {tLoc(profile.companyFields.dispatchLabel, locale)}{" "}
+                      <strong className="tabular">
+                        <EditableText
+                          value={g.hotline}
+                          plainText
+                          label="Số Hotline"
+                          onSavePlain={(val) => onPatchGlobal({ hotline: val })}
+                        />
+                      </strong>
+                      <br />
+                    </>
+                  )}
                   <EditableText
                     value={hoursLoc}
                     label="Thời gian làm việc"
@@ -1373,16 +1405,20 @@ export function BrochureStudioCanvas({
                   </span>
                 </div>
                 <div className="legal-field-val">
-                  Email:{" "}
-                  <strong>
-                    <EditableText
-                      value={g.email}
-                      plainText
-                      label="Email doanh nghiệp"
-                      onSavePlain={(val) => onPatchGlobal({ email: val })}
-                    />
-                  </strong>
-                  <br />
+                  {!hiddenLegalSet.has("email") && (
+                    <>
+                      Email:{" "}
+                      <strong>
+                        <EditableText
+                          value={g.email}
+                          plainText
+                          label="Email doanh nghiệp"
+                          onSavePlain={(val) => onPatchGlobal({ email: val })}
+                        />
+                      </strong>
+                      <br />
+                    </>
+                  )}
                   Website: <strong>{websiteUrl}</strong>
                 </div>
               </div>
@@ -1437,15 +1473,19 @@ export function BrochureStudioCanvas({
                   </span>
                 </div>
                 <div className="legal-field-val">
-                  {tLoc(profile.companyFields.directorLabel, locale)}{" "}
-                  <strong>
-                    <EditableText
-                      value={legalRepLoc}
-                      label="Người đại diện pháp luật"
-                      onSaveLocalized={(val) => syncGlobalTriplet("legalRep", val)}
-                    />
-                  </strong>
-                  <br />
+                  {!hiddenLegalSet.has("legalRep") && (
+                    <>
+                      {tLoc(profile.companyFields.directorLabel, locale)}{" "}
+                      <strong>
+                        <EditableText
+                          value={legalRepLoc}
+                          label="Người đại diện pháp luật"
+                          onSaveLocalized={(val) => syncGlobalTriplet("legalRep", val)}
+                        />
+                      </strong>
+                      <br />
+                    </>
+                  )}
                   {tLoc(profile.companyFields.ecosystemLabel, locale)}{" "}
                   <strong>
                     <EditableText
@@ -1463,6 +1503,16 @@ export function BrochureStudioCanvas({
               </div>
             </div>
           </div>
+
+          {legalExtraItems.length > 0 && (
+            <div className="legal-extras-strip">
+              {legalExtraItems.map((it) => (
+                <div key={it.id} className="legal-extra-item">
+                  <strong>{tLoc(it.label, locale)}:</strong> {tLoc(it.value, locale)}
+                </div>
+              ))}
+            </div>
+          )}
 
           <div className="legal-bottom-split">
             <div className="legal-bottom-photo">
@@ -4001,26 +4051,55 @@ export function BrochureStudioCanvas({
                       <strong>{tLoc(profile.backLabels.gates, locale)}</strong> {tLoc(branchLangSonLoc, locale)}
                     </span>
                   </li>
-                  <li>
-                    <span className="back-contact-icon"><BrochureIconSvg name="phone" size={15} color="#005B9E" /></span>
-                    <span>
-                      <strong>{tLoc(profile.backLabels.hotline, locale)}</strong>{" "}
-                      <span className="tabular">{g.hotline}</span>
-                    </span>
-                  </li>
-                  <li>
-                    <span className="back-contact-icon"><BrochureIconSvg name="tax" size={15} color="#005B9E" /></span>
-                    <span>
-                      <strong>{tLoc(profile.backLabels.tax, locale)}</strong>{" "}
-                      <span className="tabular">{g.taxCode}</span>
-                    </span>
-                  </li>
-                  <li>
-                    <span className="back-contact-icon"><BrochureIconSvg name="mail" size={15} color="#005B9E" /></span>
-                    <span>
-                      <strong>{tLoc(profile.backLabels.email, locale)}</strong> {g.email}
-                    </span>
-                  </li>
+                  {!hiddenLegalSet.has("companyPhone") && (
+                    <li>
+                      <span className="back-contact-icon"><BrochureIconSvg name="phone" size={15} color="#005B9E" /></span>
+                      <span>
+                        <strong>{tLoc(profile.backLabels.companyPhone, locale)}</strong>{" "}
+                        <span className="tabular">
+                          <EditableText
+                            value={companyPhoneVal}
+                            plainText
+                            label="SĐT doanh nghiệp (Bìa sau)"
+                            onSavePlain={(val) => onPatchGlobal({ companyPhone: val })}
+                          />
+                        </span>
+                      </span>
+                    </li>
+                  )}
+                  {!hiddenLegalSet.has("hotline") && (
+                    <li>
+                      <span className="back-contact-icon"><BrochureIconSvg name="phone" size={15} color="#005B9E" /></span>
+                      <span>
+                        <strong>{tLoc(profile.backLabels.hotline, locale)}</strong>{" "}
+                        <span className="tabular">
+                          <EditableText
+                            value={g.hotline}
+                            plainText
+                            label="Hotline 24/7 (Bìa sau)"
+                            onSavePlain={(val) => onPatchGlobal({ hotline: val })}
+                          />
+                        </span>
+                      </span>
+                    </li>
+                  )}
+                  {!hiddenLegalSet.has("taxCode") && (
+                    <li>
+                      <span className="back-contact-icon"><BrochureIconSvg name="tax" size={15} color="#005B9E" /></span>
+                      <span>
+                        <strong>{tLoc(profile.backLabels.tax, locale)}</strong>{" "}
+                        <span className="tabular">{g.taxCode}</span>
+                      </span>
+                    </li>
+                  )}
+                  {!hiddenLegalSet.has("email") && (
+                    <li>
+                      <span className="back-contact-icon"><BrochureIconSvg name="mail" size={15} color="#005B9E" /></span>
+                      <span>
+                        <strong>{tLoc(profile.backLabels.email, locale)}</strong> {g.email}
+                      </span>
+                    </li>
+                  )}
                   <li>
                     <span className="back-contact-icon"><BrochureIconSvg name="globe" size={15} color="#005B9E" /></span>
                     <span>

@@ -176,6 +176,8 @@ export interface CompanyProfileCms {
     hqLabel: LocalizedText;
     gatesLabel: LocalizedText;
     hotlineTitle: LocalizedText;
+    // Separate corporate phone label from 24/7 dispatch hotline label (Test.md S2)
+    companyPhoneLabel: LocalizedText;
     dispatchLabel: LocalizedText;
     portalTitle: LocalizedText;
     portsTitle: LocalizedText;
@@ -288,6 +290,7 @@ export interface CompanyProfileCms {
   backLabels: {
     hq: LocalizedText;
     gates: LocalizedText;
+    companyPhone: LocalizedText;
     hotline: LocalizedText;
     tax: LocalizedText;
     email: LocalizedText;

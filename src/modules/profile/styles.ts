@@ -735,7 +735,7 @@ img.logo-img {
 .legal-header-block {
   position: relative;
   z-index: 3;
-  padding: 25mm 16mm 0;
+  padding: 23mm 16mm 0;
 }
 
 .legal-header-block h2 {
@@ -752,13 +752,14 @@ img.logo-img {
   background: var(--hero-gantry);
 }
 
+/* Slightly tightened vertical rhythm so Page 04 fits companyPhone + optional legalExtras cleanly without A4 overflow (Test.md S2) */
 .legal-navy-band {
   position: relative;
-  margin-top: 8mm;
-  height: 150mm;
+  margin-top: 6mm;
+  height: 146mm;
   background: linear-gradient(155deg, var(--ink-navy) 0%, #07284E 60%, var(--cobalt-gt) 100%);
   z-index: 1;
-  padding: 14mm 16mm 11mm;
+  padding: 11mm 16mm 9mm;
   color: #FFFFFF;
 }
 
@@ -793,12 +794,12 @@ img.logo-img {
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1.15fr;
-  gap: 9mm 12mm;
-  margin-top: 13mm;
+  gap: 7mm 12mm;
+  margin-top: 10mm;
 }
 
 .legal-field {
-  padding-bottom: 5mm;
+  padding-bottom: 4mm;
   border-bottom: 1px dotted rgba(255, 255, 255, 0.32);
 }
 
@@ -841,6 +842,35 @@ img.logo-img {
 
 .legal-field-val strong {
   color: #FFFFFF;
+  font-weight: 700;
+}
+
+.legal-extras-strip {
+  position: relative;
+  z-index: 3;
+  margin: 3.5mm 16mm 0;
+  padding: 2.5mm 4mm;
+  border-radius: 8px;
+  border: 1px solid var(--rule-grid);
+  background: var(--canvas-mineral);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5mm 8mm;
+  max-height: 28mm;
+  overflow: hidden;
+}
+
+.legal-extra-item {
+  font-size: 7.8pt;
+  line-height: 1.38;
+  color: var(--ink-navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legal-extra-item strong {
+  color: var(--cobalt-gt);
   font-weight: 700;
 }
 
@@ -3109,8 +3139,9 @@ img.logo-img {
 /* =========================================================
    PAGE 18: SYMMETRIC BACK COVER
    ========================================================= */
+/* Tightened Back Cover spacing so both companyPhone and hotline fit inside 297mm A4 sheet (Test.md S2) */
 .back-top-logo {
-  padding: 18mm 16mm 12mm;
+  padding: 13mm 16mm 9mm;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3134,19 +3165,19 @@ img.logo-img {
 
 .back-fleet-band {
   position: relative;
-  height: 112mm;
+  height: 102mm;
   border-top: 5mm solid var(--ink-navy);
   border-bottom: 5mm solid var(--ink-navy);
   overflow: hidden;
 }
 
 .back-bottom-contact {
-  padding: 13mm 16mm 0;
+  padding: 10mm 16mm 0;
 }
 
 .back-title-wrap {
   text-align: center;
-  margin-bottom: 10mm;
+  margin-bottom: 7mm;
 }
 
 .back-title-light {
@@ -3179,14 +3210,14 @@ img.logo-img {
   font-size: 13pt;
   font-weight: 800;
   color: var(--hero-gantry);
-  margin-bottom: 4mm;
+  margin-bottom: 3mm;
 }
 
 .back-contact-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 3.2mm;
+  gap: 2.3mm;
   max-width: 132mm;
 }
 
@@ -3194,9 +3225,9 @@ img.logo-img {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 9pt;
+  font-size: 8.8pt;
   color: var(--ink-navy);
-  line-height: 1.44;
+  line-height: 1.4;
 }
 
 .back-contact-icon {

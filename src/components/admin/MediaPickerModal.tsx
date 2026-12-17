@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Upload, Image as ImageIcon, X, Check, Loader2, RefreshCw } from "lucide-react";
+import { Upload, Image as ImageIcon, X, Check, Loader2, RefreshCw, Copy } from "lucide-react";
 import Image from "next/image";
+import { copyTextSafely } from "@/lib/clipboard";
 
 interface MediaPickerModalProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export function MediaPickerModal({
   const [uploading, setUploading] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState(currentImage || "");
   const [manualUrl, setManualUrl] = useState(currentImage || "");
+  const [copiedPath, setCopiedPath] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Tải danh sách ảnh từ server
@@ -278,15 +280,49 @@ export function MediaPickerModal({
         </div>
 
         {/* Footer controls */}
-        <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between gap-3">
-          <div className="text-xs text-slate-400 truncate max-w-sm">
+        <div className="p-4 border-t border-slate-800 bg-slate-950/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
             {selectedUrl ? (
-              <span className="truncate block text-xs">Đã chọn: <span className="font-mono text-[11px]">{selectedUrl}</span></span>
+              <>
+                <span className="text-xs text-slate-400 shrink-0">Đã chọn:</span>
+                <input
+                  type="text"
+                  readOnly
+                  value={selectedUrl}
+                  onClick={(e) => e.currentTarget.select()}
+                  aria-label="Đường dẫn ảnh đã chọn"
+                  className="flex-1 min-w-0 px-2.5 py-1.5 text-[11px] font-mono bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:ring-1 focus:ring-azure-500"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const ok = await copyTextSafely(selectedUrl);
+                    if (ok) {
+                      setCopiedPath(true);
+                      setTimeout(() => setCopiedPath(false), 2000);
+                    }
+                  }}
+                  title="Sao chép đường dẫn ảnh"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 shrink-0 transition-colors"
+                >
+                  {copiedPath ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Đã chép</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Chép Path</span>
+                    </>
+                  )}
+                </button>
+              </>
             ) : (
-              <span>Chưa chọn ảnh nào</span>
+              <span className="text-xs text-slate-400">Chưa chọn ảnh nào</span>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             <button
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 transition-colors"

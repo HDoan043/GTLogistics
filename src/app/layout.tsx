@@ -132,8 +132,10 @@ export default async function RootLayout({
           <main id="main-content" tabIndex={-1} className="flex-1">
             {children}
           </main>
+          {/* Pass separate corporate companyPhone alongside 24/7 dispatch hotline (Test.md S2) */}
           <SiteFooter
             companyName={g.companyName}
+            companyPhone={g.companyPhone}
             hotline={g.hotline}
             email={g.email}
             headquarters={g.headquarters}

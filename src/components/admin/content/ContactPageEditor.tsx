@@ -130,14 +130,25 @@ export function ContactPageEditor({ initialData }: { initialData?: any }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {/* Keep dispatch hotline separate from corporate legal phone */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Hotline (Gọi 24/7):</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Hotline (Điều vận 24/7):</label>
                 <input
                   type="text"
-                  value={data.hotline || data.phone || "0904.382.777"}
-                  onChange={(e) => setData({ ...data, hotline: e.target.value, phone: e.target.value })}
+                  value={data.hotline || "0904.382.777"}
+                  onChange={(e) => setData({ ...data, hotline: e.target.value })}
                   className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-azure-700 text-sm font-bold font-mono focus:border-azure-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold text-slate-700 block mb-1">SĐT Doanh Nghiệp (Pháp nhân):</label>
+                <input
+                  type="text"
+                  value={data.companyPhone || data.phone || data.hotline || "0904.382.777"}
+                  onChange={(e) => setData({ ...data, companyPhone: e.target.value, phone: e.target.value })}
+                  className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-emerald-700 text-sm font-bold font-mono focus:border-azure-500 focus:bg-white focus:outline-none"
                 />
               </div>
 

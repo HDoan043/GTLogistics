@@ -193,6 +193,7 @@ export const DEFAULT_COMPANY_PROFILE_CMS: CompanyProfileCms = {
     hqLabel: { vi: "Trụ sở Móng Cái:", en: "Mong Cai HQ:", zh: "芒街总部：" },
     gatesLabel: { vi: "Điểm trực cửa khẩu:", en: "Border Field Desks:", zh: "口岸驻点：" },
     hotlineTitle: { vi: "Hotline & Điều phối 24/7", en: "24/7 Hotline & Dispatch", zh: "24/7 业务热线与调度" },
+    companyPhoneLabel: { vi: "SĐT doanh nghiệp:", en: "Company Phone:", zh: "企业电话：" },
     dispatchLabel: { vi: "Hotline điều vận 24/7:", en: "24/7 Dispatch Line:", zh: "24/7 调度热线：" },
     portalTitle: { vi: "Cổng thông tin & Email", en: "Digital Portal & Email", zh: "官方门户与电子邮箱" },
     portsTitle: { vi: "Văn phòng Cảng & Biển đảo", en: "Seaport & Island Offices", zh: "海防港口与海岛办事处" },
@@ -563,6 +564,7 @@ export const DEFAULT_COMPANY_PROFILE_CMS: CompanyProfileCms = {
   backLabels: {
     hq: { vi: "Trụ sở chính:", en: "Headquarters:", zh: "总运营部：" },
     gates: { vi: "Điểm trực cửa khẩu:", en: "Border Gates:", zh: "口岸驻点：" },
+    companyPhone: { vi: "SĐT doanh nghiệp:", en: "Company Phone:", zh: "企业电话：" },
     hotline: { vi: "Hotline 24/7:", en: "Hotline 24/7:", zh: "24/7 热线：" },
     tax: { vi: "Mã số thuế:", en: "Tax ID (MST):", zh: "企业税号：" },
     email: { vi: "Email:", en: "Email:", zh: "电子邮箱：" },
@@ -649,6 +651,7 @@ export function mergeCompanyProfileCms(raw: any): CompanyProfileCms {
       hqLabel: mergeLocalized(raw.companyFields?.hqLabel, def.companyFields.hqLabel),
       gatesLabel: mergeLocalized(raw.companyFields?.gatesLabel, def.companyFields.gatesLabel),
       hotlineTitle: mergeLocalized(raw.companyFields?.hotlineTitle, def.companyFields.hotlineTitle),
+      companyPhoneLabel: mergeLocalized(raw.companyFields?.companyPhoneLabel, def.companyFields.companyPhoneLabel),
       dispatchLabel: mergeLocalized(raw.companyFields?.dispatchLabel, def.companyFields.dispatchLabel),
       portalTitle: mergeLocalized(raw.companyFields?.portalTitle, def.companyFields.portalTitle),
       portsTitle: mergeLocalized(raw.companyFields?.portsTitle, def.companyFields.portsTitle),
@@ -856,6 +859,7 @@ export function mergeCompanyProfileCms(raw: any): CompanyProfileCms {
     backLabels: {
       hq: mergeLocalized(raw.backLabels?.hq, def.backLabels.hq),
       gates: mergeLocalized(raw.backLabels?.gates, def.backLabels.gates),
+      companyPhone: mergeLocalized(raw.backLabels?.companyPhone, def.backLabels.companyPhone),
       hotline: mergeLocalized(raw.backLabels?.hotline, def.backLabels.hotline),
       tax: mergeLocalized(raw.backLabels?.tax, def.backLabels.tax),
       email: mergeLocalized(raw.backLabels?.email, def.backLabels.email),

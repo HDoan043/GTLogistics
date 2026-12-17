@@ -25,6 +25,7 @@ import type {
   AboutPillarItem,
   BorderGateCms,
   BorderGatesCms,
+  CompanyLegalItem,
   ContactCms,
   GlobalCompanyConfig,
   HomeHeroCms,
@@ -110,6 +111,8 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalCompanyConfig = {
     "整合北部芒街、友谊关、新清、峙马四大口岸正贸报关、50辆自营集装箱拖车及姑苏群岛海运驳船业务。",
   taxCode: COMPANY_INFO.taxCode,
   legalRep: COMPANY_INFO.legalRep,
+  // Keep corporate legal phone distinct from operational dispatch hotline
+  companyPhone: COMPANY_INFO.hotline,
   hotline: COMPANY_INFO.hotline,
   zaloPhone: COMPANY_INFO.zaloUrl.replace(/^https?:\/\/zalo\.me\//i, "") || "0904382777",
   email: COMPANY_INFO.email,
@@ -131,7 +134,49 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalCompanyConfig = {
   branchCoToEn: OFFICE_STATIONS[3].address.en,
   branchCoToZh: OFFICE_STATIONS[3].address.zh,
   logoUrl: "/images/gt_logo.webp",
+  legalExtraItems: [],
+  hiddenLegalKeys: [],
 };
+
+const VALID_LEGAL_KINDS = new Set(["text", "tel", "email", "url"]);
+
+// Guard against malformed JSON in SiteSetting so broken admin inputs never crash SSR/PDF rendering.
+function parseLegalExtrasSafe(raw: string | undefined): CompanyLegalItem[] {
+  if (!raw || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const items: CompanyLegalItem[] = [];
+    for (let i = 0; i < parsed.length; i += 1) {
+      const entry = parsed[i];
+      if (!entry || typeof entry !== "object") continue;
+      const obj = entry as Record<string, unknown>;
+      const id = typeof obj.id === "string" && obj.id.trim() ? obj.id.trim() : `legal-extra-${i + 1}`;
+      const rawKind = typeof obj.kind === "string" ? obj.kind : "text";
+      const kind = (VALID_LEGAL_KINDS.has(rawKind) ? rawKind : "text") as CompanyLegalItem["kind"];
+      items.push({
+        id,
+        label: mergeLocalized(obj.label, { vi: "", en: "", zh: "" }),
+        value: mergeLocalized(obj.value, { vi: "", en: "", zh: "" }),
+        kind,
+      });
+    }
+    return items;
+  } catch {
+    return [];
+  }
+}
+
+function parseHiddenLegalKeysSafe(raw: string | undefined): string[] {
+  if (!raw || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((k): k is string => typeof k === "string" && k.trim().length > 0);
+  } catch {
+    return [];
+  }
+}
 
 const normCmp = (val: string | undefined) =>
   (val || "")
@@ -209,6 +254,8 @@ export function buildGlobalConfigFromSettings(
     legalRep,
     legalRepEn: pickGlobalPair(legalRep, DEFAULT_GLOBAL_CONFIG.legalRep, s.legalRepEn, COMPANY_INFO.legalRepLoc.en),
     legalRepZh: pickGlobalPair(legalRep, DEFAULT_GLOBAL_CONFIG.legalRep, s.legalRepZh, COMPANY_INFO.legalRepLoc.zh),
+    // Keep corporate legal phone separate from dispatch hotline (fallback to legacy phone/hotline only when unset)
+    companyPhone: s.companyPhone?.trim() || s.phone?.trim() || s.hotline?.trim() || DEFAULT_GLOBAL_CONFIG.companyPhone,
     hotline: s.hotline?.trim() || DEFAULT_GLOBAL_CONFIG.hotline,
     zaloPhone: s.zaloPhone?.trim() || s.hotline?.trim() || DEFAULT_GLOBAL_CONFIG.zaloPhone,
     email: s.email?.trim() || DEFAULT_GLOBAL_CONFIG.email,
@@ -229,6 +276,8 @@ export function buildGlobalConfigFromSettings(
     branchCoToZh: pickGlobalPair(branchCoTo, DEFAULT_GLOBAL_CONFIG.branchCoTo, s.branchCoToZh, OFFICE_STATIONS[3].address.zh, branchCtLegacy),
     logoUrl: s.logoUrl?.trim() || DEFAULT_GLOBAL_CONFIG.logoUrl,
     profileVersion: s.content_profile_version?.trim() || "1",
+    legalExtraItems: parseLegalExtrasSafe(s.companyLegalExtras),
+    hiddenLegalKeys: parseHiddenLegalKeysSafe(s.companyHiddenLegalKeys),
   };
 }
 
@@ -951,6 +1000,17 @@ export const DEFAULT_CONTACT_CMS: ContactCms = {
     en: "Direct access to Mong Cai headquarters, Lang Son border desks, Hai Phong port office, and Co To Island marine terminal.",
     zh: "直连芒街北仑二桥总指挥部、谅山口岸现场站、海防亭武港办事处及姑苏岛海运码头。",
   },
+  directorPhoto: "/images/vietphuc/director_leadership.webp",
+  ctaCallPrefix: {
+    vi: "Gọi Hotline ngay",
+    en: "Call Hotline Now",
+    zh: "立即拨打热线",
+  },
+  ctaQuoteLabel: {
+    vi: "Đặt đơn / Báo giá",
+    en: "Request a Quote",
+    zh: "立即下单报价",
+  },
   hotlineCardLabel: {
     vi: "Hotline điều vận 24/7",
     en: "24/7 Dispatch Hotline",
@@ -992,6 +1052,36 @@ export const DEFAULT_CONTACT_CMS: ContactCms = {
     vi: "Giám đốc điều hành",
     en: "Managing Director",
     zh: "执行董事 / 总经理",
+  },
+  cardCompanyPhoneLabel: {
+    vi: "Số điện thoại công ty",
+    en: "Company Phone",
+    zh: "企业联系电话",
+  },
+  cardCompanyPhoneSub: {
+    vi: "Số điện thoại chính thức theo hồ sơ pháp nhân doanh nghiệp",
+    en: "Official phone number on corporate registration dossier",
+    zh: "工商登记档案正式企业电话",
+  },
+  cardHotlineLegalLabel: {
+    vi: "Hotline liên hệ điều vận",
+    en: "24/7 Dispatch Hotline",
+    zh: "24/7 业务调度热线",
+  },
+  cardHotlineLegalSub: {
+    vi: "Đường dây trực tiếp đặt xe, thông quan & xử lý hiện trường 24/7",
+    en: "Direct line for dispatch, customs & 24/7 on-site support",
+    zh: "直接联系报关、拖车及现场 24/7 应急处理",
+  },
+  cardEmailLegalLabel: {
+    vi: "Email tiếp nhận chứng từ",
+    en: "Official Document Email",
+    zh: "官方单证邮箱",
+  },
+  cardEmailLegalSub: {
+    vi: "Tiếp nhận chứng từ hải quan, hợp đồng & thông tin đối soát",
+    en: "Receives customs dossiers, contracts & billing records",
+    zh: "接收报关单证、合同与对账文件",
   },
   stationsHeading: {
     vi: "Hệ thống văn phòng và điểm trực cửa khẩu",
@@ -1541,6 +1631,12 @@ export function mergeContactCms(
     breadcrumb: mergeLocalized(r.breadcrumb, def.breadcrumb),
     heroTitle: mergeLocalized(r.heroTitle, def.heroTitle),
     heroSubtitle: mergeLocalized(r.heroSubtitle, def.heroSubtitle),
+    directorPhoto:
+      typeof r.directorPhoto === "string" && r.directorPhoto.trim()
+        ? r.directorPhoto
+        : def.directorPhoto,
+    ctaCallPrefix: mergeLocalized(r.ctaCallPrefix, def.ctaCallPrefix),
+    ctaQuoteLabel: mergeLocalized(r.ctaQuoteLabel, def.ctaQuoteLabel),
     hotlineCardLabel: mergeLocalized(r.hotlineCardLabel, def.hotlineCardLabel),
     emailCardLabel: mergeLocalized(r.emailCardLabel, def.emailCardLabel),
     pdfButtonLabel: mergeLocalized(r.pdfButtonLabel, def.pdfButtonLabel),
@@ -1551,6 +1647,12 @@ export function mergeContactCms(
     cardTaxSub: mergeLocalized(r.cardTaxSub, def.cardTaxSub),
     cardRepLabel: mergeLocalized(r.cardRepLabel, def.cardRepLabel),
     cardRepSub: mergeLocalized(r.cardRepSub, def.cardRepSub),
+    cardCompanyPhoneLabel: mergeLocalized(r.cardCompanyPhoneLabel, def.cardCompanyPhoneLabel),
+    cardCompanyPhoneSub: mergeLocalized(r.cardCompanyPhoneSub, def.cardCompanyPhoneSub),
+    cardHotlineLegalLabel: mergeLocalized(r.cardHotlineLegalLabel, def.cardHotlineLegalLabel),
+    cardHotlineLegalSub: mergeLocalized(r.cardHotlineLegalSub, def.cardHotlineLegalSub),
+    cardEmailLegalLabel: mergeLocalized(r.cardEmailLegalLabel, def.cardEmailLegalLabel),
+    cardEmailLegalSub: mergeLocalized(r.cardEmailLegalSub, def.cardEmailLegalSub),
     stationsHeading: mergeLocalized(r.stationsHeading, def.stationsHeading),
     photo1: typeof r.photo1 === "string" && r.photo1.trim() ? r.photo1 : def.photo1,
     photo2: typeof r.photo2 === "string" && r.photo2.trim() ? r.photo2 : def.photo2,

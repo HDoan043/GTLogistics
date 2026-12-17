@@ -37,6 +37,7 @@ export interface BrochureLabels {
     hqLabel: string;
     gatesLabel: string;
     hotlineTitle: string;
+    companyPhoneLabel: string;
     dispatchLabel: string;
     portalTitle: string;
     portsTitle: string;
@@ -109,6 +110,7 @@ export interface BrochureLabels {
   backLabels: {
     hq: string;
     gates: string;
+    companyPhone: string;
     hotline: string;
     tax: string;
     email: string;
@@ -167,6 +169,7 @@ const LABELS_VI: BrochureLabels = {
     hqLabel: "Trụ sở Móng Cái:",
     gatesLabel: "Điểm trực cửa khẩu:",
     hotlineTitle: "Hotline & Điều phối 24/7",
+    companyPhoneLabel: "SĐT doanh nghiệp:",
     dispatchLabel: "Hotline điều vận 24/7:",
     portalTitle: "Cổng thông tin & Email",
     portsTitle: "Văn phòng Cảng & Biển đảo",
@@ -360,6 +363,7 @@ const LABELS_VI: BrochureLabels = {
   backLabels: {
     hq: "Trụ sở chính:",
     gates: "Điểm trực cửa khẩu:",
+    companyPhone: "SĐT doanh nghiệp:",
     hotline: "Hotline 24/7:",
     tax: "Mã số thuế:",
     email: "Email:",
@@ -418,6 +422,7 @@ const LABELS_EN: BrochureLabels = {
     hqLabel: "Mong Cai HQ:",
     gatesLabel: "Border Field Desks:",
     hotlineTitle: "24/7 Hotline & Dispatch",
+    companyPhoneLabel: "Company Phone:",
     dispatchLabel: "24/7 Dispatch Line:",
     portalTitle: "Digital Portal & Email",
     portsTitle: "Seaport & Island Offices",
@@ -611,6 +616,7 @@ const LABELS_EN: BrochureLabels = {
   backLabels: {
     hq: "Headquarters:",
     gates: "Border Gates:",
+    companyPhone: "Company Phone:",
     hotline: "Hotline 24/7:",
     tax: "Tax ID (MST):",
     email: "Email:",
@@ -669,6 +675,7 @@ const LABELS_ZH: BrochureLabels = {
     hqLabel: "芒街总部：",
     gatesLabel: "口岸驻点：",
     hotlineTitle: "24/7 业务热线与调度",
+    companyPhoneLabel: "企业电话：",
     dispatchLabel: "24/7 调度热线：",
     portalTitle: "官方门户与电子邮箱",
     portsTitle: "海防港口与海岛办事处",
@@ -862,6 +869,7 @@ const LABELS_ZH: BrochureLabels = {
   backLabels: {
     hq: "总运营部：",
     gates: "口岸驻点：",
+    companyPhone: "企业电话：",
     hotline: "24/7 热线：",
     tax: "企业税号：",
     email: "电子邮箱：",

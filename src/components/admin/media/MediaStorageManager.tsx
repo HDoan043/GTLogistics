@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
+import { copyTextSafely } from "@/lib/clipboard";
 import { deletePost } from "@/modules/posts/actions";
 import type { StorageStats } from "@/lib/storage";
 
@@ -123,14 +124,20 @@ export function MediaStorageManager({
     }
   };
 
-  // Sao chép liên kết vào Clipboard
-  const handleCopy = (url: string) => {
+  // Sao chép liên kết vào Clipboard (hỗ trợ cả HTTP IP không có navigator.clipboard)
+  const handleCopy = async (url: string, copyValue?: string) => {
     const fullUrl = url.startsWith("http") ? url : `${window.location.origin}${url}`;
-    navigator.clipboard.writeText(fullUrl);
-    setCopiedUrl(url);
-    setTimeout(() => {
-      setCopiedUrl(null);
-    }, 2500);
+    const targetText = copyValue ?? fullUrl;
+    const copied = await copyTextSafely(targetText);
+    if (copied) {
+      const token = copyValue ? `${url}::path` : url;
+      setCopiedUrl(token);
+      setTimeout(() => {
+        setCopiedUrl((prev) => (prev === token ? null : prev));
+      }, 2500);
+    } else {
+      setUploadError("Trình duyệt không cho phép tự động sao chép. Vui lòng chọn trực tiếp đường dẫn trong khung xem trước.");
+    }
   };
 
   // Xử lý upload ảnh mới
@@ -1031,35 +1038,76 @@ export function MediaStorageManager({
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleCopy(previewImage.url)}
-                className="text-xs font-semibold text-slate-700"
-              >
-                {copiedUrl === previewImage.url ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
-                    <span>Đã sao chép URL!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 mr-1.5" />
-                    <span>Sao Chép Đường Dẫn</span>
-                  </>
-                )}
-              </Button>
+            <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+              {/* Selectable path input + full URL so admins on HTTP IP can always inspect & copy paths */}
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-slate-600 shrink-0">Đường dẫn tương đối:</span>
+                  <input
+                    type="text"
+                    readOnly
+                    value={previewImage.url}
+                    onClick={(e) => e.currentTarget.select()}
+                    aria-label="Đường dẫn ảnh tương đối"
+                    className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-azure-500"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleCopy(previewImage.url, previewImage.url)}
+                    className="text-xs font-semibold text-slate-700 shrink-0"
+                  >
+                    {copiedUrl === `${previewImage.url}::path` ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                        <span>Đã chép Path</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 mr-1" />
+                        <span>Chép Path</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+                <div className="text-[11px] text-slate-500 font-mono truncate">
+                  URL đầy đủ:{" "}
+                  {previewImage.url.startsWith("http") || typeof window === "undefined"
+                    ? previewImage.url
+                    : `${window.location.origin}${previewImage.url}`}
+                </div>
+              </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-3">
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setPreviewImage(null)}
-                  className="text-xs font-semibold text-slate-600"
+                  onClick={() => handleCopy(previewImage.url)}
+                  className="text-xs font-semibold text-slate-700"
                 >
-                  Đóng
+                  {copiedUrl === previewImage.url ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
+                      <span>Đã sao chép URL!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 mr-1.5" />
+                      <span>Sao Chép URL Đầy Đủ</span>
+                    </>
+                  )}
                 </Button>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPreviewImage(null)}
+                    className="text-xs font-semibold text-slate-600"
+                  >
+                    Đóng
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Mail, MapPin, PhoneCall, ArrowUpRight, FileDown } from "lucide-react";
+import { Mail, MapPin, PhoneCall, ArrowUpRight, FileDown, Trash2, RotateCcw } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 import {
   COMPANY_INFO,
@@ -16,14 +16,39 @@ import {
 } from "@/data/site-content";
 import { DEFAULT_GLOBAL_CONFIG } from "@/modules/content/defaults";
 import { applyGlobalConfigToBundle } from "@/modules/content/sync";
-import type { GlobalCompanyConfig, LocalizedText } from "@/modules/content/types";
+import type {
+  CompanyLegalItem,
+  GlobalCompanyConfig,
+  LocalizedText,
+} from "@/modules/content/types";
 import type { HeaderServiceNavItem } from "@/components/layout/SiteHeader";
 import { useVisualEdit } from "@/components/visual-editor/VisualEditContext";
 import { EditableText } from "@/components/visual-editor/EditableText";
 import { EditableImageOverlay } from "@/components/visual-editor/EditableImageOverlay";
+import {
+  EditableAddButton,
+  EditableItemActions,
+} from "@/components/visual-editor/EditableListControls";
+
+const FOOTER_CORE_LEGAL_KEYS = [
+  "taxCode",
+  "legalRep",
+  "companyPhone",
+  "hotline",
+  "email",
+] as const;
+
+function normalizeSafeExternalHref(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
 
 interface SiteFooterProps {
   companyName?: string;
+  companyPhone?: string;
   hotline?: string;
   email?: string;
   headquarters?: string;
@@ -39,6 +64,7 @@ interface SiteFooterProps {
 
 export function SiteFooter({
   companyName,
+  companyPhone,
   hotline,
   email,
   headquarters,
@@ -53,7 +79,8 @@ export function SiteFooter({
 }: SiteFooterProps) {
   const pathname = usePathname();
   const { locale } = useLanguage();
-  const { isEditing, bundle, updateBundle } = useVisualEdit();
+  const { isEditing, bundle, updateBundle, openStructuredEditor, openDeleteConfirm } =
+    useVisualEdit();
 
   if (!embeddedInStudio && pathname?.startsWith("/admin")) {
     return null;
@@ -64,6 +91,7 @@ export function SiteFooter({
     globalConfig || {
       ...DEFAULT_GLOBAL_CONFIG,
       ...(companyName ? { companyName } : {}),
+      ...(companyPhone ? { companyPhone } : {}),
       ...(hotline ? { hotline } : {}),
       ...(email ? { email } : {}),
       ...(headquarters ? { headquarters } : {}),
@@ -102,8 +130,11 @@ export function SiteFooter({
     zh: activeConfig.taglineZh || COMPANY_INFO.slogan.zh,
   };
 
+  // Keep corporate companyPhone separate from 24/7 dispatch hotline (Test.md S2)
   const displayHotline = activeConfig.hotline || COMPANY_INFO.hotline;
   const telHref = cleanTel(displayHotline);
+  const displayCompanyPhone = activeConfig.companyPhone || displayHotline;
+  const companyTelHref = cleanTel(displayCompanyPhone);
   const displayEmail = activeConfig.email || COMPANY_INFO.email;
   const displayTaxCode = activeConfig.taxCode || COMPANY_INFO.taxCode;
   const displayRepLoc: LocalizedText = {
@@ -112,6 +143,107 @@ export function SiteFooter({
     zh: activeConfig.legalRepZh || COMPANY_INFO.legalRepLoc.zh,
   };
   const displayLogo = activeConfig.logoUrl || "/images/gt_logo.webp";
+
+  const hiddenLegalKeys = activeConfig.hiddenLegalKeys || [];
+  const hiddenKeySet = new Set(hiddenLegalKeys);
+  const hiddenFooterCoreKeys = FOOTER_CORE_LEGAL_KEYS.filter((k) => hiddenKeySet.has(k));
+  const legalExtraItems = activeConfig.legalExtraItems || [];
+
+  const legalItemFields = [
+    {
+      key: "label",
+      label: "Tên mục (VD: Giấy phép ĐKKD / Fax / Zalo)",
+      type: "localized" as const,
+    },
+    { key: "value", label: "Nội dung hiển thị", type: "localized" as const },
+    {
+      key: "kind",
+      label: "Loại liên kết",
+      type: "select" as const,
+      options: [
+        { value: "text", label: "Văn bản thường" },
+        { value: "tel", label: "Số điện thoại (nhấn để gọi tel:)" },
+        { value: "email", label: "Email (nhấn để gửi mailto:)" },
+        { value: "url", label: "Đường dẫn Web (https://)" },
+      ],
+    },
+  ];
+
+  const handleHideCoreLegalKey = (key: string, label: string) => {
+    openDeleteConfirm(`${label} (ẩn khỏi hiển thị, có thể khôi phục bất kỳ lúc nào)`, () => {
+      updateBundle((prev) => {
+        const cur = prev.globalConfig.hiddenLegalKeys || [];
+        if (cur.includes(key)) return prev;
+        return applyGlobalConfigToBundle(prev, { hiddenLegalKeys: [...cur, key] });
+      });
+    });
+  };
+
+  const handleRestoreFooterCoreKeys = () => {
+    updateBundle((prev) => {
+      const cur = prev.globalConfig.hiddenLegalKeys || [];
+      return applyGlobalConfigToBundle(prev, {
+        hiddenLegalKeys: cur.filter(
+          (k) => !(FOOTER_CORE_LEGAL_KEYS as readonly string[]).includes(k)
+        ),
+      });
+    });
+  };
+
+  const handleAddLegalItem = () => {
+    const draft: CompanyLegalItem = {
+      id: `legal-${Date.now()}`,
+      label: { vi: "Thông tin bổ sung", en: "Additional Info", zh: "补充信息" },
+      value: { vi: "Nhập nội dung", en: "Enter details", zh: "请输入内容" },
+      kind: "text",
+    };
+    openStructuredEditor({
+      title: "Thêm thông tin doanh nghiệp",
+      subtitle: "Tự động đồng bộ giữa Chân trang (Footer), Trang Liên hệ & Hồ sơ năng lực PDF.",
+      fields: legalItemFields,
+      initialValue: draft,
+      onSave: (created) => {
+        updateBundle((prev) =>
+          applyGlobalConfigToBundle(prev, {
+            legalExtraItems: [...(prev.globalConfig.legalExtraItems || []), created],
+          })
+        );
+      },
+    });
+  };
+
+  const handleEditLegalItem = (idx: number, item: CompanyLegalItem) => {
+    openStructuredEditor({
+      title: `Sửa mục: ${tLoc(item.label, locale)}`,
+      subtitle: "Thay đổi đồng bộ giữa Chân trang (Footer), Trang Liên hệ & Hồ sơ năng lực PDF.",
+      fields: legalItemFields,
+      initialValue: item,
+      onSave: (updated) => {
+        updateBundle((prev) => {
+          const next = [...(prev.globalConfig.legalExtraItems || [])];
+          next[idx] = { ...item, ...updated };
+          return applyGlobalConfigToBundle(prev, { legalExtraItems: next });
+        });
+      },
+    });
+  };
+
+  const handleMoveLegalItem = (idx: number, dir: -1 | 1) => {
+    updateBundle((prev) => {
+      const arr = [...(prev.globalConfig.legalExtraItems || [])];
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return prev;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      return applyGlobalConfigToBundle(prev, { legalExtraItems: arr });
+    });
+  };
+
+  const handleDeleteLegalItem = (idx: number) => {
+    updateBundle((prev) => {
+      const arr = (prev.globalConfig.legalExtraItems || []).filter((_, i) => i !== idx);
+      return applyGlobalConfigToBundle(prev, { legalExtraItems: arr });
+    });
+  };
 
   const pdfVersionSuffix = activeConfig.profileVersion ? `&v=${encodeURIComponent(activeConfig.profileVersion)}` : "";
   const pdfHref = `/api/company-profile/pdf?download=1&lang=${locale}${pdfVersionSuffix}`;
@@ -225,85 +357,295 @@ export function SiteFooter({
             </p>
 
             <dl className="pt-2 space-y-2 text-xs text-slate-300">
-              <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[116px]">
-                  {locale === "zh" ? "企业税号" : locale === "en" ? "Tax ID" : "Mã số thuế"}
-                </dt>
-                <dd translate="no" className="font-semibold text-white tabular-nums">
-                  <EditableText
-                    value={displayTaxCode}
-                    label="Mã số thuế"
-                    plainText
-                    syncHint="Đồng bộ toàn trang, trang Liên hệ & Hồ sơ PDF."
-                    onSavePlain={(val) =>
-                      updateBundle((prev) => applyGlobalConfigToBundle(prev, { taxCode: val }))
-                    }
+              {!hiddenKeySet.has("taxCode") && (
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex gap-2 min-w-0">
+                    <dt className="text-slate-400 min-w-[116px] shrink-0">
+                      {locale === "zh" ? "企业税号" : locale === "en" ? "Tax ID" : "Mã số thuế"}
+                    </dt>
+                    <dd translate="no" className="font-semibold text-white tabular-nums">
+                      <EditableText
+                        value={displayTaxCode}
+                        label="Mã số thuế"
+                        plainText
+                        syncHint="Đồng bộ toàn trang, trang Liên hệ & Hồ sơ PDF."
+                        onSavePlain={(val) =>
+                          updateBundle((prev) => applyGlobalConfigToBundle(prev, { taxCode: val }))
+                        }
+                      />
+                    </dd>
+                  </div>
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => handleHideCoreLegalKey("taxCode", "Mã số thuế")}
+                      title="Ẩn Mã số thuế"
+                      className="p-1 rounded-full text-slate-400 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" strokeWidth={2} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {!hiddenKeySet.has("legalRep") && (
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex gap-2 min-w-0">
+                    <dt className="text-slate-400 min-w-[116px] shrink-0">
+                      {locale === "zh"
+                        ? "法定代表人"
+                        : locale === "en"
+                        ? "Legal Rep."
+                        : "Đại diện pháp luật"}
+                    </dt>
+                    <dd className="font-medium text-white">
+                      <EditableText
+                        value={displayRepLoc}
+                        label="Người đại diện pháp luật"
+                        syncHint="Đồng bộ toàn trang, trang Liên hệ & Hồ sơ PDF."
+                        onSaveLocalized={(val) =>
+                          updateBundle((prev) =>
+                            applyGlobalConfigToBundle(prev, {
+                              legalRep: val.vi,
+                              legalRepEn: val.en,
+                              legalRepZh: val.zh,
+                            })
+                          )
+                        }
+                      />
+                    </dd>
+                  </div>
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => handleHideCoreLegalKey("legalRep", "Đại diện pháp luật")}
+                      title="Ẩn Đại diện pháp luật"
+                      className="p-1 rounded-full text-slate-400 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" strokeWidth={2} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Separate corporate phone from 24/7 dispatch hotline (Test.md S2) */}
+              {!hiddenKeySet.has("companyPhone") && (
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex gap-2 min-w-0">
+                    <dt className="text-slate-400 min-w-[116px] shrink-0">
+                      {locale === "zh"
+                        ? "公司电话"
+                        : locale === "en"
+                        ? "Company Phone"
+                        : "SĐT doanh nghiệp"}
+                    </dt>
+                    <dd className="min-w-0">
+                      {isEditing ? (
+                        <span className="font-semibold text-white tabular-nums">
+                          <EditableText
+                            value={displayCompanyPhone}
+                            label="Số điện thoại doanh nghiệp"
+                            plainText
+                            syncHint="Đồng bộ Trang Liên hệ, Cài đặt Website & Hồ sơ PDF (tách biệt với Hotline)."
+                            onSavePlain={(val) =>
+                              updateBundle((prev) =>
+                                applyGlobalConfigToBundle(prev, { companyPhone: val })
+                              )
+                            }
+                          />
+                        </span>
+                      ) : (
+                        <a
+                          href={`tel:${companyTelHref}`}
+                          className="font-semibold text-white hover:text-amber-300 transition-colors tabular-nums"
+                        >
+                          {displayCompanyPhone}
+                        </a>
+                      )}
+                    </dd>
+                  </div>
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => handleHideCoreLegalKey("companyPhone", "SĐT doanh nghiệp")}
+                      title="Ẩn SĐT doanh nghiệp"
+                      className="p-1 rounded-full text-slate-400 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" strokeWidth={2} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {!hiddenKeySet.has("hotline") && (
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex gap-2 min-w-0">
+                    <dt className="text-slate-400 min-w-[116px] shrink-0">
+                      {locale === "zh"
+                        ? "24/7 业务热线"
+                        : locale === "en"
+                        ? "24/7 Contact Hotline"
+                        : "Hotline liên hệ 24/7"}
+                    </dt>
+                    <dd className="min-w-0">
+                      {isEditing ? (
+                        <span className="font-semibold text-amber-300 tabular-nums">
+                          <EditableText
+                            value={displayHotline}
+                            label="Hotline liên hệ 24/7"
+                            plainText
+                            syncHint="Đồng bộ Header, Nút gọi nổi, Khung báo giá, Liên hệ & PDF."
+                            onSavePlain={(val) =>
+                              updateBundle((prev) => applyGlobalConfigToBundle(prev, { hotline: val }))
+                            }
+                          />
+                        </span>
+                      ) : (
+                        <a
+                          href={`tel:${telHref}`}
+                          className="font-semibold text-amber-300 hover:text-amber-200 tabular-nums"
+                        >
+                          {displayHotline}
+                        </a>
+                      )}
+                    </dd>
+                  </div>
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => handleHideCoreLegalKey("hotline", "Hotline liên hệ 24/7")}
+                      title="Ẩn Hotline liên hệ 24/7"
+                      className="p-1 rounded-full text-slate-400 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" strokeWidth={2} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {!hiddenKeySet.has("email") && (
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex gap-2 min-w-0">
+                    <dt className="text-slate-400 min-w-[116px] shrink-0">
+                      {locale === "zh" ? "电子邮箱" : "Email"}
+                    </dt>
+                    <dd className="min-w-0 break-all">
+                      {isEditing ? (
+                        <span className="text-white">
+                          <EditableText
+                            value={displayEmail}
+                            label="Email doanh nghiệp"
+                            plainText
+                            syncHint="Đồng bộ Trang Liên hệ, Cấu hình & Hồ sơ PDF."
+                            onSavePlain={(val) =>
+                              updateBundle((prev) => applyGlobalConfigToBundle(prev, { email: val }))
+                            }
+                          />
+                        </span>
+                      ) : (
+                        <a
+                          href={`mailto:${displayEmail}`}
+                          className="text-white hover:text-amber-300 transition-colors"
+                        >
+                          {displayEmail}
+                        </a>
+                      )}
+                    </dd>
+                  </div>
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={() => handleHideCoreLegalKey("email", "Email doanh nghiệp")}
+                      title="Ẩn Email"
+                      className="p-1 rounded-full text-slate-400 hover:bg-rose-600 hover:text-white transition-colors shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" strokeWidth={2} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {legalExtraItems.map((item, idx) => {
+                const labelStr = tLoc(item.label, locale);
+                const valStr = tLoc(item.value, locale);
+                const kind = item.kind || "text";
+                const safeHref =
+                  kind === "tel"
+                    ? `tel:${cleanTel(valStr)}`
+                    : kind === "email"
+                    ? `mailto:${valStr.trim()}`
+                    : kind === "url"
+                    ? normalizeSafeExternalHref(valStr)
+                    : "";
+
+                return (
+                  <div key={item.id || idx} className="flex items-start justify-between gap-2">
+                    <div className="flex gap-2 min-w-0">
+                      <dt className="text-slate-400 min-w-[116px] shrink-0">{labelStr}</dt>
+                      <dd className="min-w-0 break-words font-medium text-white">
+                        {safeHref && !isEditing ? (
+                          <a
+                            href={safeHref}
+                            target={kind === "url" ? "_blank" : undefined}
+                            rel={kind === "url" ? "noopener noreferrer" : undefined}
+                            className="text-white hover:text-amber-300 transition-colors"
+                          >
+                            {valStr}
+                          </a>
+                        ) : (
+                          <span>{valStr}</span>
+                        )}
+                      </dd>
+                    </div>
+                    {isEditing && (
+                      <div className="flex items-center gap-1 shrink-0">
+                        <EditableItemActions
+                          dark
+                          itemLabel={labelStr}
+                          index={idx}
+                          total={legalExtraItems.length}
+                          onEdit={() => handleEditLegalItem(idx, item)}
+                          onMoveUp={() => handleMoveLegalItem(idx, -1)}
+                          onMoveDown={() => handleMoveLegalItem(idx, 1)}
+                          onDelete={() => handleDeleteLegalItem(idx)}
+                        />
+                        {legalExtraItems.length === 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openDeleteConfirm(labelStr, () => handleDeleteLegalItem(idx))
+                            }
+                            title={`Xóa ${labelStr}`}
+                            className="p-1.5 rounded-full border border-white/25 bg-[#061C3B]/95 text-rose-400 hover:bg-rose-600 hover:text-white transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3" strokeWidth={2} />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {isEditing && (
+                <div className="pt-2 flex flex-wrap items-center gap-2">
+                  <EditableAddButton
+                    dark
+                    label="Thêm thông tin doanh nghiệp"
+                    onClick={handleAddLegalItem}
                   />
-                </dd>
-              </div>
-              <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[116px]">
-                  {locale === "zh"
-                    ? "法定代表人"
-                    : locale === "en"
-                    ? "Legal Rep."
-                    : "Đại diện pháp luật"}
-                </dt>
-                <dd className="font-medium text-white">
-                  <EditableText
-                    value={displayRepLoc}
-                    label="Người đại diện pháp luật"
-                    syncHint="Đồng bộ toàn trang, trang Liên hệ & Hồ sơ PDF."
-                    onSaveLocalized={(val) =>
-                      updateBundle((prev) =>
-                        applyGlobalConfigToBundle(prev, {
-                          legalRep: val.vi,
-                          legalRepEn: val.en,
-                          legalRepZh: val.zh,
-                        })
-                      )
-                    }
-                  />
-                </dd>
-              </div>
-              <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[116px]">Hotline 24/7</dt>
-                <dd>
-                  <a
-                    href={`tel:${telHref}`}
-                    className="font-semibold text-amber-300 hover:text-amber-200 tabular-nums"
-                  >
-                    <EditableText
-                      value={displayHotline}
-                      label="Số Hotline 24/7"
-                      plainText
-                      syncHint="Đồng bộ Header, Nút gọi nổi, Khung báo giá, Liên hệ & PDF."
-                      onSavePlain={(val) =>
-                        updateBundle((prev) => applyGlobalConfigToBundle(prev, { hotline: val }))
-                      }
-                    />
-                  </a>
-                </dd>
-              </div>
-              <div className="flex gap-2">
-                <dt className="text-slate-400 min-w-[116px]">Email</dt>
-                <dd>
-                  <a
-                    href={`mailto:${displayEmail}`}
-                    className="text-white hover:text-amber-300 transition-colors"
-                  >
-                    <EditableText
-                      value={displayEmail}
-                      label="Email doanh nghiệp"
-                      plainText
-                      syncHint="Đồng bộ Trang Liên hệ, Cấu hình & Hồ sơ PDF."
-                      onSavePlain={(val) =>
-                        updateBundle((prev) => applyGlobalConfigToBundle(prev, { email: val }))
-                      }
-                    />
-                  </a>
-                </dd>
-              </div>
+                  {hiddenFooterCoreKeys.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleRestoreFooterCoreKeys}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-sky-300/50 bg-white/10 text-sky-200 hover:bg-sky-500 hover:text-white transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
+                      <span>Khôi phục ({hiddenFooterCoreKeys.length})</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </dl>
           </div>
 

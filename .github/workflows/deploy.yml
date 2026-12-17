@@ -27,56 +27,82 @@ jobs:
             echo "🚀 BẮT ĐẦU TRIỂN KHAI LÊN VPS"
             echo "==========================================="
 
+            # Fix FIX-B1 (M4H-03): Conditional sudo, safe NVM check, npm ci, guarded Playwright/fonts,
+            # PM2 stop + .next wipe before retry-safe 1536MB build, and strict nginx -t without touching Certbot sites-available.
+            SUDO=""
+            if [ "$(id -u)" -ne 0 ]; then
+              SUDO="sudo"
+            fi
+
             # 1. Di chuyển vào thư mục dự án
             cd /var/www/gt-logistics || exit 1
 
             # 2. Nhận diện Node.js và NPM trong môi trường non-interactive shell
+            export PATH="$PATH:/usr/local/bin:/usr/bin"
             export NVM_DIR="$HOME/.nvm"
             if [ -s "$NVM_DIR/nvm.sh" ]; then
               . "$NVM_DIR/nvm.sh"
             fi
-            export PATH=$PATH:/usr/local/bin:/usr/bin:~/.nvm/versions/node/$(ls ~/.nvm/versions/node 2>/dev/null | tail -n 1)/bin
+            if [ -d "$HOME/.nvm/versions/node" ]; then
+              NVM_NODE_VER=$(ls "$HOME/.nvm/versions/node" 2>/dev/null | tail -n 1)
+              if [ -n "$NVM_NODE_VER" ]; then
+                export PATH="$HOME/.nvm/versions/node/$NVM_NODE_VER/bin:$PATH"
+              fi
+            fi
 
             # 3. Kéo code mới nhất từ GitHub
             echo "📥 Đang kéo code mới từ nhánh main..."
             git reset --hard HEAD
             git pull origin main
 
-            # 4. Cài đặt các package (bỏ qua các cảnh báo thừa)
-            echo "📦 Cài đặt thư viện..."
-            npm install --production=false
+            # 4. Cài đặt các package sạch theo lockfile
+            echo "📦 Cài đặt thư viện (npm ci)..."
+            npm ci
 
-            # 4b. Đảm bảo Chromium & font CJK khả dụng cho Playwright xuất PDF Hồ sơ năng lực
+            # 4b. Chỉ cài Chromium & font CJK khi thiếu để tránh chạy apt-get thừa và không nuốt lỗi thật
             echo "🌐 Kiểm tra Chromium & font tiếng Trung cho chức năng xuất PDF..."
-            npx playwright install chromium || true
-            sudo npx playwright install-deps chromium 2>/dev/null || true
+            if [ ! -d "$HOME/.cache/ms-playwright" ] || ! find "$HOME/.cache/ms-playwright" -maxdepth 1 -name "chromium-*" -print -quit | grep -q .; then
+              npx playwright install chromium
+              $SUDO npx playwright install-deps chromium
+            fi
             if ! fc-list :lang=zh 2>/dev/null | grep -qi "noto\|cjk\|han"; then
-              sudo apt-get update -qq 2>/dev/null && sudo apt-get install -y fonts-noto-cjk 2>/dev/null || true
+              $SUDO apt-get update -qq && $SUDO apt-get install -y fonts-noto-cjk
             fi
 
-            # 5. Đồng bộ cấu trúc Database Prisma
+            # 5. Dừng PM2 & xóa .next cũ để giải phóng RAM trên VPS 2GB trước khi generate/build
+            echo "🛑 Dừng PM2 và dọn .next..."
+            pm2 delete gt-logistics 2>/dev/null || true
+            rm -rf .next
+
+            # 6. Đồng bộ cấu trúc Database Prisma
             echo "🗄️ Cập nhật Prisma Schema..."
             npx prisma generate
             npx prisma db push
 
-            # 6. Build ứng dụng Next.js
+            # 7. Build ứng dụng Next.js (retry-safe với giới hạn heap 1536MB)
             echo "⚙️ Đang build Next.js..."
-            npm run build
+            if ! NODE_OPTIONS="--max-old-space-size=1536" npm run build; then
+              echo "⚠️ Build lần 1 thất bại, dọn .next và thử lại..."
+              rm -rf .next
+              NODE_OPTIONS="--max-old-space-size=1536" npm run build
+            fi
 
-            # 7. Khởi động lại dịch vụ qua PM2 (hỗ trợ chuyển đổi mượt mà sang Cluster Mode)
+            # 8. Khởi động lại dịch vụ qua PM2 Cluster Mode
             echo "🔄 Khởi động lại ứng dụng qua PM2 Cluster Mode..."
-            pm2 delete gt-logistics 2>/dev/null || true
             pm2 start ecosystem.config.js
             pm2 save
 
-            # 8. Cấu hình Bảo mật Nginx (server_tokens off)
-            echo "🛡️ Cập nhật cấu hình bảo mật Nginx (server_tokens off)..."
+            # 9. Kiểm tra cấu hình Bảo mật Nginx (server_tokens off) — KHÔNG ghi đè sites-available hoặc /etc/letsencrypt
+            echo "🛡️ Kiểm tra cấu hình bảo mật Nginx (server_tokens off)..."
             if command -v nginx >/dev/null 2>&1; then
-              sudo sed -i 's/# server_tokens off;/server_tokens off;/g' /etc/nginx/nginx.conf 2>/dev/null || true
-              if ! grep -q "server_tokens off;" /etc/nginx/nginx.conf 2>/dev/null; then
-                sudo sed -i '/http {/a \    server_tokens off;' /etc/nginx/nginx.conf 2>/dev/null || true
+              if ! grep -qE '^[[:space:]]*server_tokens[[:space:]]+off;' /etc/nginx/nginx.conf; then
+                $SUDO sed -i -E 's/^[[:space:]]*#[[:space:]]*server_tokens[[:space:]]+off;/\tserver_tokens off;/' /etc/nginx/nginx.conf
+                if ! grep -qE '^[[:space:]]*server_tokens[[:space:]]+off;' /etc/nginx/nginx.conf; then
+                  $SUDO sed -i '/http {/a \    server_tokens off;' /etc/nginx/nginx.conf
+                fi
               fi
-              sudo nginx -t 2>/dev/null && sudo nginx -s reload 2>/dev/null || true
+              $SUDO nginx -t
+              $SUDO systemctl reload nginx || $SUDO nginx -s reload
             fi
 
             echo "==========================================="

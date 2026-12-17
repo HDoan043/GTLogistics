@@ -88,10 +88,33 @@ export async function resetClusterRateLimit(identifier: string): Promise<void> {
   }
 }
 
+const CLUSTER_PRUNE_INTERVAL_MS = 5 * 60 * 1000;
+let lastClusterPruneAt = 0;
+
+/**
+ * FIX-A2 (M4H-04): Dọn toàn cục các bản ghi RateLimitRecord quá hạn (`expiresAt < now`) định kỳ tối đa mỗi 5 phút/worker
+ * để tránh tích tụ row rác trong PostgreSQL từ các key IP/SĐT không lặp lại. Bọc try/catch riêng để không làm gián đoạn luồng rate limit;
+ * agent sau giữ nguyên throttle và try/catch này để tránh tăng tải DB hoặc lỗi dây chuyền.
+ */
+async function maybePruneExpiredClusterRecords(now: Date): Promise<void> {
+  const nowMs = now.getTime();
+  if (nowMs - lastClusterPruneAt < CLUSTER_PRUNE_INTERVAL_MS) {
+    return;
+  }
+  lastClusterPruneAt = nowMs;
+  try {
+    await prisma.rateLimitRecord.deleteMany({
+      where: { expiresAt: { lt: now } },
+    });
+  } catch (err) {
+    console.error("Lỗi dọn các bản ghi DB Rate Limit quá hạn:", err);
+  }
+}
+
 /**
  * Kiểm soát tần suất truy cập hợp nhất cho toàn bộ hệ thống cluster (PM2 Cluster Mode).
  * Ưu tiên đọc/ghi trực tiếp PostgreSQL làm nguồn chân lý chung giữa các worker để tránh lệch trạng thái in-memory (M3-01),
- * chỉ fallback sang bộ nhớ cục bộ khi DB gặp sự cố.
+ * kết hợp tự dọn các bản ghi quá hạn theo chu kỳ (M4H-04) và chỉ fallback sang bộ nhớ cục bộ khi DB gặp sự cố.
  */
 export async function checkClusterRateLimit(
   identifier: string,
@@ -102,11 +125,13 @@ export async function checkClusterRateLimit(
     const now = new Date();
     const expiresAt = new Date(now.getTime() + windowMs);
 
+    await maybePruneExpiredClusterRecords(now);
+
     const record = await prisma.rateLimitRecord.findUnique({
       where: { key: identifier },
     });
 
-    if (!record || record.expiresAt < now) {
+    if (!record || record.expiresAt <= now) {
       await prisma.rateLimitRecord.upsert({
         where: { key: identifier },
         update: { count: 1, expiresAt },

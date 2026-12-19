@@ -283,6 +283,10 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
       const flushed = normalizeEditorHtml(editorRef.current.innerHTML || "");
       setFormData((prev) => ({ ...prev, [currentField]: flushed }));
     }
+    // PE-BUG-02: Xóa selection cũ khi rời chế độ visual vì editorRef sắp unmount
+    if (nextMode !== "visual") {
+      savedSelectionRef.current = null;
+    }
     setActiveMode(nextMode);
   };
 
@@ -319,12 +323,15 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
     savedSelectionRef.current = null;
   };
 
-  // Lưu vùng chọn con trỏ chuột
+  // Lưu vùng chọn con trỏ chuột (chỉ lưu khi selection nằm bên trong contentEditable editorRef)
   const saveCurrentSelection = () => {
     if (typeof window !== "undefined") {
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0) {
-        savedSelectionRef.current = sel.getRangeAt(0).cloneRange();
+        const range = sel.getRangeAt(0);
+        if (editorRef.current && editorRef.current.contains(range.commonAncestorContainer)) {
+          savedSelectionRef.current = range.cloneRange();
+        }
       }
     }
   };
@@ -384,8 +391,24 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
 
     setTimeout(() => {
       if (editorRef.current) {
+        // PE-BUG-02: Chỉ khôi phục selection nếu còn thuộc editorRef; nếu không (chưa focus hoặc vừa đổi tab/mode),
+        // đặt caret ở cuối editorRef và dùng insertAdjacentHTML làm fallback nếu execCommand không chèn được ảnh.
         editorRef.current.focus();
-        restoreSavedSelection();
+        if (
+          savedSelectionRef.current &&
+          editorRef.current.contains(savedSelectionRef.current.commonAncestorContainer)
+        ) {
+          restoreSavedSelection();
+        } else if (typeof window !== "undefined") {
+          const sel = window.getSelection();
+          if (sel) {
+            const range = document.createRange();
+            range.selectNodeContents(editorRef.current);
+            range.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
 
         let alignClass = "my-6 text-center max-w-full";
         let imgClass = "rounded-2xl max-w-full h-auto mx-auto shadow-xs border border-slate-200/80";
@@ -420,7 +443,13 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
 
         const figureHtml = `<figure class="${alignClass}"><img src="${safeUrl}" alt="${escapedAlt}" class="${imgClass}" />${figcaptionHtml}</figure><p><br/></p>`;
 
-        document.execCommand("insertHTML", false, figureHtml);
+        const beforeImgCount = editorRef.current.querySelectorAll("img").length;
+        const execOk = document.execCommand("insertHTML", false, figureHtml);
+        const afterImgCount = editorRef.current.querySelectorAll("img").length;
+        if (!execOk || afterImgCount <= beforeImgCount) {
+          editorRef.current.insertAdjacentHTML("beforeend", figureHtml);
+        }
+        savedSelectionRef.current = null;
         handleEditorInput();
       }
       setPendingImageUrl(null);
@@ -446,6 +475,9 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
     const coverImage = latestFormData.coverImage.trim();
 
     const failValidation = (text: string, targetLang: LangKey = "vi", switchToVisual = true) => {
+      if (targetLang !== activeLang) {
+        savedSelectionRef.current = null;
+      }
       setActiveLang(targetLang);
       if (switchToVisual) setActiveMode("visual");
       setMessage({ type: "error", text });

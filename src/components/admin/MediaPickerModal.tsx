@@ -95,6 +95,7 @@ export function MediaPickerModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+      {/* PE-BUG-01: Modal được render bên trong <form> của PostEditor; mọi <button> phải có type="button" để tránh submit nhầm form */}
       <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
@@ -103,6 +104,7 @@ export function MediaPickerModal({
             <h3 className="font-bold text-white text-sm sm:text-base">{title}</h3>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
@@ -113,6 +115,7 @@ export function MediaPickerModal({
         {/* Tab navigation */}
         <div className="flex border-b border-slate-800 bg-slate-950/60 px-4 pt-2 gap-2 text-xs font-semibold">
           <button
+            type="button"
             onClick={() => setActiveTab("library")}
             className={`px-4 py-2 border-b-2 transition-colors ${
               activeTab === "library"
@@ -123,6 +126,7 @@ export function MediaPickerModal({
             Thư Viện Ảnh Có Sẵn ({images.length})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("upload")}
             className={`px-4 py-2 border-b-2 transition-colors ${
               activeTab === "upload"
@@ -133,6 +137,7 @@ export function MediaPickerModal({
             Tải Ảnh Mới Từ Máy
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("url")}
             className={`px-4 py-2 border-b-2 transition-colors ${
               activeTab === "url"
@@ -157,6 +162,7 @@ export function MediaPickerModal({
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Nhấp vào ảnh để chọn (bao gồm ảnh vừa tải lên &amp; kho ảnh hệ thống):</span>
                 <button
+                  type="button"
                   onClick={fetchLibrary}
                   className="flex items-center gap-1 hover:text-azure-400 transition-colors"
                 >
@@ -324,12 +330,14 @@ export function MediaPickerModal({
           </div>
           <div className="flex items-center justify-end gap-2 shrink-0">
             <button
+              type="button"
               onClick={onClose}
               className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 transition-colors"
             >
               Hủy
             </button>
             <button
+              type="button"
               onClick={() => {
                 const cleanSelected = selectedUrl.trim();
                 if (!/^(\/(?!\/)|https?:\/\/)/i.test(cleanSelected)) {

@@ -95,10 +95,11 @@ const DEFAULT_VI_CONTENT = `<h2>1. Giới thiệu tổng quan nội dung</h2>
   <li>Điểm lưu ý số 2 về chứng từ thông quan hải quan chính ngạch</li>
 </ul>`;
 
+// PE-UX-01: Nhãn ngắn gọn + không dùng truncate để hiển thị đủ 1 dòng trên cả desktop (1440px) và mobile (375px)
 const LANG_TABS: { key: LangKey; label: string }[] = [
-  { key: "vi", label: "🇻🇳 Tiếng Việt (Bắt buộc)" },
-  { key: "en", label: "🇬🇧 English (Tùy chọn)" },
-  { key: "zh", label: "🇨🇳 中文 / Tiếng Trung (Tùy chọn)" },
+  { key: "vi", label: "🇻🇳 Tiếng Việt" },
+  { key: "en", label: "🇬🇧 English" },
+  { key: "zh", label: "🇨🇳 中文 (Trung)" },
 ];
 
 const LANG_FIELDS: Record<
@@ -635,21 +636,21 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                     key={tab.key}
                     type="button"
                     onClick={() => switchLanguage(tab.key)}
-                    className={`px-3.5 py-2.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${
+                    className={`px-3 py-2.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${
                       isActive
                         ? "bg-azure-50 border-azure-400 text-azure-950 ring-2 ring-azure-400/25 shadow-xs"
                         : "bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100"
                     }`}
                   >
-                    <span className="text-xs font-bold truncate">{tab.label}</span>
+                    <span className="text-xs font-bold whitespace-nowrap">{tab.label}</span>
                     <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                         filled
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-slate-100 text-slate-500 border-slate-200"
                       }`}
                     >
-                      {filled ? "Đã nhập" : "Chưa nhập"}
+                      {filled ? "Đã nhập" : tab.key === "vi" ? "Bắt buộc" : "Chưa nhập"}
                     </span>
                   </button>
                 );
@@ -737,30 +738,30 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                 </span>
               </div>
 
-              <div className="flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold gap-1">
+              <div className="flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => switchMode("visual")}
-                  className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeMode === "visual"
                       ? "bg-white text-azure-700 shadow-xs"
                       : "text-slate-600 hover:text-slate-950"
                   }`}
                 >
-                  <FileEdit className="w-3.5 h-3.5" />
+                  <FileEdit className="w-3.5 h-3.5 shrink-0" />
                   <span>Soạn Thảo Trực Quan</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => switchMode("preview")}
-                  className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 ${
                     activeMode === "preview"
                       ? "bg-white text-azure-700 shadow-xs"
                       : "text-slate-600 hover:text-slate-950"
                   }`}
                 >
-                  <Eye className="w-3.5 h-3.5" />
+                  <Eye className="w-3.5 h-3.5 shrink-0" />
                   <span>Xem Trước</span>
                 </button>
               </div>
@@ -1106,16 +1107,16 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
           {/* Chọn Ảnh Bìa Tuyển Chọn */}
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between gap-2 mb-2">
                 <label className="text-xs font-bold text-slate-800">
                   Ảnh Bìa Bài Viết (Cover Image)
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsCoverPickerOpen(true)}
-                  className="text-xs font-bold text-azure-700 hover:text-azure-900 flex items-center gap-1 transition-colors"
+                  className="text-xs font-bold text-azure-700 hover:text-azure-900 flex items-center gap-1 transition-colors whitespace-nowrap shrink-0"
                 >
-                  <ImagePlus className="w-3.5 h-3.5" />
+                  <ImagePlus className="w-3.5 h-3.5 shrink-0" />
                   <span>Chọn từ kho ảnh</span>
                 </button>
               </div>

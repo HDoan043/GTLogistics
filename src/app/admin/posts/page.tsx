@@ -70,6 +70,8 @@ export default async function AdminPostsPage() {
               <tbody className="divide-y divide-slate-100">
                 {posts.map((post) => {
                   const canManage = admin.role === "ADMIN" || post.authorId === admin.userId;
+                  const hasEn = Boolean(post.titleEn?.trim() || post.contentEn?.trim());
+                  const hasZh = Boolean(post.titleZh?.trim() || post.contentZh?.trim());
                   return (
                   <tr key={post.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-4 px-6">
@@ -83,12 +85,43 @@ export default async function AdminPostsPage() {
                             className="object-cover"
                           />
                         </div>
-                        <div className="max-w-xs sm:max-w-md">
+                        <div className="max-w-xs sm:max-w-md space-y-1">
                           <div className="font-bold text-slate-900 line-clamp-1 text-sm">
                             {post.title}
                           </div>
-                          <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                          <div className="text-[11px] text-slate-500 line-clamp-1">
                             {post.excerpt}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                              {post.category}
+                            </span>
+                            {!post.isPublished && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
+                                Bản nháp
+                              </span>
+                            )}
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              VI
+                            </span>
+                            <span
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] border ${
+                                hasEn
+                                  ? "font-bold bg-azure-50 text-azure-700 border-azure-200"
+                                  : "font-medium bg-slate-50 text-slate-400 border-slate-200"
+                              }`}
+                            >
+                              EN
+                            </span>
+                            <span
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] border ${
+                                hasZh
+                                  ? "font-bold bg-azure-50 text-azure-700 border-azure-200"
+                                  : "font-medium bg-slate-50 text-slate-400 border-slate-200"
+                              }`}
+                            >
+                              ZH
+                            </span>
                           </div>
                         </div>
                       </div>

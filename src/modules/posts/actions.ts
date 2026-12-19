@@ -242,7 +242,17 @@ function normalizeOptionalText(value?: string | null): string | null {
 
 function normalizeOptionalHtml(value?: string | null): string | null {
   const trimmed = typeof value === "string" ? value.trim() : "";
-  return trimmed.length > 0 ? sanitizeHtml(trimmed) : null;
+  if (!trimmed) return null;
+  const sanitized = sanitizeHtml(trimmed).trim();
+  if (!sanitized) return null;
+  // Chuẩn hóa HTML rỗng (<p><br></p>, &nbsp;, không có <img> và không có chữ hiển thị) về null để fallback tiếng Việt hoạt động chuẩn
+  if (/<img\b/i.test(sanitized)) return sanitized;
+  const visibleText = sanitized
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\u00a0/g, " ")
+    .trim();
+  return visibleText.length > 0 ? sanitized : null;
 }
 
 export async function createPost(rawInput: unknown) {
@@ -295,6 +305,7 @@ export async function createPost(rawInput: unknown) {
     revalidatePath(`/news/${slug}`);
     revalidatePath("/admin/posts");
     revalidatePath("/admin/content");
+    revalidatePath("/sitemap.xml");
     return { success: true, message: "Đăng bài viết thành công!", post: newPost };
   } catch (error) {
     console.error("Lỗi tạo bài viết:", error);
@@ -349,6 +360,7 @@ export async function updatePost(id: string, rawInput: unknown) {
     revalidatePath(`/news/${updated.slug}`);
     revalidatePath("/admin/posts");
     revalidatePath("/admin/content");
+    revalidatePath("/sitemap.xml");
     return { success: true, message: "Cập nhật bài viết thành công!" };
   } catch (error) {
     console.error("Lỗi cập nhật bài viết:", error);
@@ -378,6 +390,7 @@ export async function deletePost(id: string) {
     revalidatePath("/news");
     revalidatePath("/admin/posts");
     revalidatePath("/admin/content");
+    revalidatePath("/sitemap.xml");
     return { success: true, message: "Đã xóa bài viết thành công!" };
   } catch (error) {
     console.error("Lỗi xóa bài viết:", error);

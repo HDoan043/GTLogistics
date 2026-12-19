@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-const optionalTranslationText = z.string().max(12000).optional().nullable();
+// Nâng giới hạn bản dịch rich-text lên 100k ký tự để hỗ trợ bài viết đầy đủ kèm ảnh định dạng (trước là 12000).
+const optionalTranslationText = z.string().max(100000, "Nội dung bản dịch quá dài").optional().nullable();
 
 export const PostSchema = z.object({
   title: z.string().min(5, "Tiêu đề phải có ít nhất 5 ký tự").max(200, "Tiêu đề quá dài"),

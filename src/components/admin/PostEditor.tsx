@@ -6,13 +6,11 @@ import Image from "next/image";
 import {
   Save,
   ArrowLeft,
-  Image as ImageIcon,
   ImagePlus,
   CheckCircle2,
   AlertCircle,
   Eye,
   FileEdit,
-  Code,
   Bold,
   Italic,
   Underline,
@@ -26,17 +24,19 @@ import {
   Heading1,
   Heading2,
   Heading3,
-  Type,
   Undo,
   Redo,
-  Sparkles,
   X,
   Check,
+  Copy,
+  Eraser,
+  Globe,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SafeMediaImage } from "@/components/common/SafeMediaImage";
 import { createPost, updatePost } from "@/modules/posts/actions";
 import { MediaPickerModal } from "@/components/admin/MediaPickerModal";
+import { CATEGORY_TRANSLATIONS, localizeCategory } from "@/data/site-content";
 
 // Kho ảnh Logistics gợi ý sẵn chất lượng cao
 const SUGGESTED_IMAGES = [
@@ -85,6 +85,106 @@ interface PostEditorProps {
   isEdit?: boolean;
 }
 
+type LangKey = "vi" | "en" | "zh";
+
+const DEFAULT_VI_CONTENT = `<h2>1. Giới thiệu tổng quan nội dung</h2>
+<p>Nhập nội dung bài viết tin tức, thông báo hoặc cẩm nang xuất nhập khẩu tại đây. Bạn có thể chọn bôi đen chữ để in đậm, in nghiêng, căn chỉnh lề hoặc bấm nút chèn ảnh từ kho ảnh có kèm chú thích trực quan.</p>
+<h3>2. Các lưu ý nghiệp vụ quan trọng</h3>
+<ul>
+  <li>Điểm lưu ý thực tế số 1 trong quy trình logistics</li>
+  <li>Điểm lưu ý số 2 về chứng từ thông quan hải quan chính ngạch</li>
+</ul>`;
+
+const LANG_TABS: { key: LangKey; label: string }[] = [
+  { key: "vi", label: "🇻🇳 Tiếng Việt (Bắt buộc)" },
+  { key: "en", label: "🇬🇧 English (Tùy chọn)" },
+  { key: "zh", label: "🇨🇳 中文 / Tiếng Trung (Tùy chọn)" },
+];
+
+const LANG_FIELDS: Record<
+  LangKey,
+  {
+    title: "title" | "titleEn" | "titleZh";
+    excerpt: "excerpt" | "excerptEn" | "excerptZh";
+    content: "content" | "contentEn" | "contentZh";
+  }
+> = {
+  vi: { title: "title", excerpt: "excerpt", content: "content" },
+  en: { title: "titleEn", excerpt: "excerptEn", content: "contentEn" },
+  zh: { title: "titleZh", excerpt: "excerptZh", content: "contentZh" },
+};
+
+const LANG_COPY: Record<
+  LangKey,
+  {
+    titleLabel: string;
+    titlePlaceholder: string;
+    excerptLabel: string;
+    excerptPlaceholder: string;
+    editorPlaceholder: string;
+    dateLocale: string;
+    previewDatePrefix: string;
+  }
+> = {
+  vi: {
+    titleLabel: "Tiêu Đề Bài Viết (Tiếng Việt) *",
+    titlePlaceholder:
+      "Ví dụ: Quy trình làm thủ tục thông quan hàng hóa qua Cửa khẩu Quốc tế Móng Cái 2026…",
+    excerptLabel: "Đoạn Trích Tóm Tắt (Excerpt) *",
+    excerptPlaceholder:
+      "Nhập 1 - 2 câu tóm lược ngắn gọn nội dung bài viết để hiển thị trên thẻ bài và kết quả tìm kiếm…",
+    editorPlaceholder: "Nhập nội dung bài viết Tiếng Việt tại đây…",
+    dateLocale: "vi-VN",
+    previewDatePrefix: "Ngày đăng:",
+  },
+  en: {
+    titleLabel: "Tiêu Đề Tiếng Anh (English Title — Tùy chọn)",
+    titlePlaceholder: "Nhập tiêu đề tiếng Anh (để trống sẽ tự dùng tiêu đề Tiếng Việt)…",
+    excerptLabel: "Tóm Tắt Tiếng Anh (English Excerpt — Tùy chọn)",
+    excerptPlaceholder:
+      "Nhập 1 - 2 câu tóm tắt tiếng Anh (để trống sẽ tự dùng tóm tắt Tiếng Việt)…",
+    editorPlaceholder:
+      "Tùy chọn: Nhập nội dung tiếng Anh tại đây (để trống sẽ tự hiển thị bản Tiếng Việt)…",
+    dateLocale: "en-US",
+    previewDatePrefix: "Published:",
+  },
+  zh: {
+    titleLabel: "Tiêu Đề Tiếng Trung (中文标题 — Tùy chọn)",
+    titlePlaceholder: "Nhập tiêu đề tiếng Trung (để trống sẽ tự dùng tiêu đề Tiếng Việt)…",
+    excerptLabel: "Tóm Tắt Tiếng Trung (中文摘要 — Tùy chọn)",
+    excerptPlaceholder:
+      "Nhập 1 - 2 câu tóm tắt tiếng Trung (để trống sẽ tự dùng tóm tắt Tiếng Việt)…",
+    editorPlaceholder:
+      "Tùy chọn: Nhập nội dung tiếng Trung (中文) tại đây (để trống sẽ tự hiển thị bản Tiếng Việt)…",
+    dateLocale: "zh-CN",
+    previewDatePrefix: "发布日期：",
+  },
+};
+
+function hasMeaningfulHtml(html: string): boolean {
+  if (!html) return false;
+  if (/<img\b/i.test(html)) return true;
+  const plainText = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\u00a0/g, " ")
+    .trim();
+  return plainText.length > 0;
+}
+
+function normalizeEditorHtml(html: string): string {
+  return hasMeaningfulHtml(html) ? html : "";
+}
+
+function escText(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
   const router = useRouter();
   const editorRef = useRef<HTMLDivElement>(null);
@@ -98,22 +198,19 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
     excerpt: initialData?.excerpt || "",
     excerptEn: initialData?.excerptEn || "",
     excerptZh: initialData?.excerptZh || "",
-    content:
-      initialData?.content ||
-      `<h2>1. Giới thiệu tổng quan nội dung</h2>
-<p>Nhập nội dung bài viết tin tức, thông báo hoặc cẩm nang xuất nhập khẩu tại đây. Bạn có thể chọn bôi đen chữ để in đậm, in nghiêng, căn chỉnh lề hoặc bấm nút chèn ảnh từ kho ảnh có kèm chú thích trực quan.</p>
-<h3>2. Các lưu ý nghiệp vụ quan trọng</h3>
-<ul>
-  <li>Điểm lưu ý thực tế số 1 trong quy trình logistics</li>
-  <li>Điểm lưu ý số 2 về chứng từ thông quan hải quan chính ngạch</li>
-</ul>`,
-    contentEn: initialData?.contentEn || "",
-    contentZh: initialData?.contentZh || "",
+    content: initialData?.content || DEFAULT_VI_CONTENT,
+    contentEn: normalizeEditorHtml(initialData?.contentEn || ""),
+    contentZh: normalizeEditorHtml(initialData?.contentZh || ""),
     coverImage:
       initialData?.coverImage ||
       "https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=1200&q=80",
     isPublished: initialData?.isPublished ?? true,
   });
+
+  // Ngôn ngữ đang soạn thảo: "vi" (bắt buộc) | "en" | "zh" (tùy chọn)
+  const [activeLang, setActiveLang] = useState<LangKey>("vi");
+  const activeLangRef = useRef<LangKey>("vi");
+  activeLangRef.current = activeLang;
 
   // Chế độ xem: "visual" (Trực quan WYSIWYG), "preview" (Xem trước như bài thật)
   const [activeMode, setActiveMode] = useState<"visual" | "preview">("visual");
@@ -132,21 +229,93 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
   const [imageCaption, setImageCaption] = useState("");
   const [imageAlign, setImageAlign] = useState<"center" | "left" | "right" | "full">("center");
 
-  // Đồng bộ nội dung vào editorRef khi mount hoặc chuyển đổi tab
+  // Danh sách chuyên mục chuẩn + giữ lại chuyên mục cũ nếu chưa có trong CATEGORY_TRANSLATIONS
+  const categoryOptions = React.useMemo(() => {
+    const base = Object.keys(CATEGORY_TRANSLATIONS);
+    if (initialData?.category && !base.includes(initialData.category)) {
+      return [initialData.category, ...base];
+    }
+    return base;
+  }, [initialData?.category]);
+
+  // Đồng bộ nội dung vào editorRef khi mount hoặc chuyển đổi tab ngôn ngữ / chế độ xem
   useEffect(() => {
     if (editorRef.current && activeMode === "visual") {
-      editorRef.current.innerHTML = formData.content;
+      const targetHtml = formData[LANG_FIELDS[activeLang].content];
+      if (editorRef.current.innerHTML !== targetHtml) {
+        editorRef.current.innerHTML = targetHtml;
+      }
     }
-  }, [activeMode]);
+    // Chỉ đồng bộ lại DOM khi chuyển chế độ xem hoặc chuyển tab ngôn ngữ để tránh nhảy con trỏ khi đang gõ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMode, activeLang]);
 
-  // Cập nhật nội dung khi người dùng gõ trong contentEditable
+  // Cập nhật nội dung ngôn ngữ đang hoạt động khi người dùng gõ trong contentEditable
   const handleEditorInput = () => {
     if (editorRef.current) {
+      const contentField = LANG_FIELDS[activeLangRef.current].content;
+      const normalized = normalizeEditorHtml(editorRef.current.innerHTML || "");
       setFormData((prev) => ({
         ...prev,
-        content: editorRef.current?.innerHTML || "",
+        [contentField]: normalized,
       }));
     }
+  };
+
+  // Chuyển tab ngôn ngữ (flush nội dung editor hiện tại trước khi đổi tab)
+  const switchLanguage = (nextLang: LangKey) => {
+    if (nextLang === activeLang) return;
+    if (activeMode === "visual" && editorRef.current) {
+      const currentField = LANG_FIELDS[activeLang].content;
+      const flushed = normalizeEditorHtml(editorRef.current.innerHTML || "");
+      setFormData((prev) => ({ ...prev, [currentField]: flushed }));
+    }
+    savedSelectionRef.current = null;
+    setActiveLang(nextLang);
+  };
+
+  // Chuyển chế độ Soạn thảo <-> Xem trước (flush nội dung trước khi xem trước)
+  const switchMode = (nextMode: "visual" | "preview") => {
+    if (nextMode === activeMode) return;
+    if (activeMode === "visual" && editorRef.current) {
+      const currentField = LANG_FIELDS[activeLang].content;
+      const flushed = normalizeEditorHtml(editorRef.current.innerHTML || "");
+      setFormData((prev) => ({ ...prev, [currentField]: flushed }));
+    }
+    setActiveMode(nextMode);
+  };
+
+  // Chép bố cục & ảnh từ Tiếng Việt sang tab EN/ZH để dịch trực tiếp tại chỗ
+  const handleCopyFromVietnamese = () => {
+    if (activeLang === "vi") return;
+    const fields = LANG_FIELDS[activeLang];
+    const viContent = formData.content;
+    setFormData((prev) => ({
+      ...prev,
+      [fields.title]: prev.title,
+      [fields.excerpt]: prev.excerpt,
+      [fields.content]: viContent,
+    }));
+    if (activeMode === "visual" && editorRef.current) {
+      editorRef.current.innerHTML = viContent;
+    }
+    savedSelectionRef.current = null;
+  };
+
+  // Xóa trắng bản dịch tùy chọn hiện tại về rỗng ""
+  const handleClearTranslation = () => {
+    if (activeLang === "vi") return;
+    const fields = LANG_FIELDS[activeLang];
+    setFormData((prev) => ({
+      ...prev,
+      [fields.title]: "",
+      [fields.excerpt]: "",
+      [fields.content]: "",
+    }));
+    if (activeMode === "visual" && editorRef.current) {
+      editorRef.current.innerHTML = "";
+    }
+    savedSelectionRef.current = null;
   };
 
   // Lưu vùng chọn con trỏ chuột
@@ -231,14 +400,6 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
           imgClass = "rounded-2xl w-full h-auto shadow-xs border border-slate-200/80";
         }
 
-        const escText = (s: string) =>
-          s
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-
         const rawUrl = pendingImageUrl.trim();
         if (!/^(\/(?!\/)|https?:\/\/)/i.test(rawUrl)) {
           setPendingImageUrl(null);
@@ -247,7 +408,11 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
         const safeUrl = escText(rawUrl);
         const safeCaption = imageCaption.trim();
         const escapedCaption = escText(safeCaption);
-        const escapedAlt = escText(safeCaption || formData.title || "Ảnh minh họa");
+        const activeTitle =
+          formData[LANG_FIELDS[activeLangRef.current].title]?.trim() ||
+          formData.title?.trim() ||
+          "Ảnh minh họa";
+        const escapedAlt = escText(safeCaption || activeTitle);
         const figcaptionHtml = safeCaption
           ? `<figcaption class="mt-2.5 text-xs sm:text-sm text-slate-500 italic text-center font-normal">${escapedCaption}</figcaption>`
           : "";
@@ -263,19 +428,101 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setMessage(null);
 
-    const payload = { ...formData };
-    // Giữ nguyên các bản dịch EN/ZH hiện có (cập nhật thủ công để không ghi đè tiếng Việt lên bản dịch sẵn)
+    // Nâng cấp từ bản lưu ý giữ nguyên bản dịch cũ: flush WYSIWYG hiện tại cho 3 ngôn ngữ VI/EN/ZH và validate tường minh thay HTML5 `required` để tránh lỗi ẩn input khi đang ở tab khác. Nếu agent sau sửa chỗ này, giữ đồng bộ flush + chuyển về tab "vi"/"visual" khi thiếu dữ liệu bắt buộc.
+    const latestFormData = { ...formData };
+    if (activeMode === "visual" && editorRef.current) {
+      latestFormData[LANG_FIELDS[activeLang].content] = normalizeEditorHtml(
+        editorRef.current.innerHTML || ""
+      );
+      setFormData(latestFormData);
+    }
 
+    const viTitle = latestFormData.title.trim();
+    const viExcerpt = latestFormData.excerpt.trim();
+    const viContent = normalizeEditorHtml(latestFormData.content);
+    const coverImage = latestFormData.coverImage.trim();
+
+    const failValidation = (text: string, targetLang: LangKey = "vi", switchToVisual = true) => {
+      setActiveLang(targetLang);
+      if (switchToVisual) setActiveMode("visual");
+      setMessage({ type: "error", text });
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    if (viTitle.length < 5) {
+      failValidation("Tiêu đề Tiếng Việt phải có ít nhất 5 ký tự.");
+      return;
+    }
+    if (viTitle.length > 200) {
+      failValidation("Tiêu đề Tiếng Việt quá dài (tối đa 200 ký tự).");
+      return;
+    }
+    if (viExcerpt.length < 10) {
+      failValidation("Đoạn trích tóm tắt Tiếng Việt phải có ít nhất 10 ký tự.");
+      return;
+    }
+    if (viExcerpt.length > 500) {
+      failValidation("Đoạn trích tóm tắt Tiếng Việt quá dài (tối đa 500 ký tự).");
+      return;
+    }
+    if (!hasMeaningfulHtml(viContent) || viContent.trim().length < 20) {
+      failValidation("Nội dung bài viết Tiếng Việt phải có ít nhất 20 ký tự.");
+      return;
+    }
+    if (!coverImage || !/^(\/(?!\/)|https?:\/\/)/i.test(coverImage)) {
+      failValidation(
+        "Đường dẫn ảnh bìa phải là URL http(s):// hoặc đường dẫn nội bộ hợp lệ (ví dụ: /images/...)."
+      );
+      return;
+    }
+
+    const enTitle = latestFormData.titleEn.trim();
+    const enExcerpt = latestFormData.excerptEn.trim();
+    const zhTitle = latestFormData.titleZh.trim();
+    const zhExcerpt = latestFormData.excerptZh.trim();
+
+    if (enTitle.length > 220) {
+      failValidation("Tiêu đề tiếng Anh quá dài (tối đa 220 ký tự).", "en", false);
+      return;
+    }
+    if (enExcerpt.length > 600) {
+      failValidation("Tóm tắt tiếng Anh quá dài (tối đa 600 ký tự).", "en", false);
+      return;
+    }
+    if (zhTitle.length > 220) {
+      failValidation("Tiêu đề tiếng Trung quá dài (tối đa 220 ký tự).", "zh", false);
+      return;
+    }
+    if (zhExcerpt.length > 600) {
+      failValidation("Tóm tắt tiếng Trung quá dài (tối đa 600 ký tự).", "zh", false);
+      return;
+    }
+
+    const payload = {
+      ...latestFormData,
+      title: viTitle,
+      excerpt: viExcerpt,
+      content: viContent,
+      titleEn: enTitle,
+      excerptEn: enExcerpt,
+      contentEn: normalizeEditorHtml(latestFormData.contentEn),
+      titleZh: zhTitle,
+      excerptZh: zhExcerpt,
+      contentZh: normalizeEditorHtml(latestFormData.contentZh),
+      coverImage,
+    };
+
+    setLoading(true);
     let res;
     if (isEdit && initialData?.id) {
       res = await updatePost(initialData.id, payload);
     } else {
       res = await createPost(payload);
     }
-
     setLoading(false);
 
     if (res.success) {
@@ -288,6 +535,47 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
       setMessage({ type: "error", text: res.message });
     }
   };
+
+  const activeFields = LANG_FIELDS[activeLang];
+  const activeCopy = LANG_COPY[activeLang];
+  const currentTitle = formData[activeFields.title];
+  const currentExcerpt = formData[activeFields.excerpt];
+  const currentContent = formData[activeFields.content];
+  const isCurrentEditorEmpty = !hasMeaningfulHtml(currentContent);
+
+  const hasLangContent = (lang: LangKey) => {
+    const f = LANG_FIELDS[lang];
+    return Boolean(
+      formData[f.title].trim() ||
+        formData[f.excerpt].trim() ||
+        hasMeaningfulHtml(formData[f.content])
+    );
+  };
+
+  const submitLabel = !formData.isPublished
+    ? "Lưu Bản Nháp"
+    : isEdit
+    ? "Lưu Thay Đổi"
+    : "Đăng Bài Viết";
+
+  // Dữ liệu xem trước theo ngôn ngữ đang chọn (có fallback về Tiếng Việt nếu để trống)
+  const previewTitle =
+    activeLang === "vi" ? formData.title : currentTitle.trim() || formData.title;
+  const previewExcerpt =
+    activeLang === "vi" ? formData.excerpt : currentExcerpt.trim() || formData.excerpt;
+  const previewContent =
+    activeLang === "vi"
+      ? formData.content
+      : hasMeaningfulHtml(currentContent)
+      ? currentContent
+      : formData.content;
+
+  const fallbackFields: string[] = [];
+  if (activeLang !== "vi") {
+    if (!currentTitle.trim()) fallbackFields.push("Tiêu đề");
+    if (!currentExcerpt.trim()) fallbackFields.push("Tóm tắt");
+    if (!hasMeaningfulHtml(currentContent)) fallbackFields.push("Nội dung");
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
@@ -311,7 +599,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
             className="font-bold shadow-md shadow-gold-500/10 tap-press"
           >
             <Save className="w-4 h-4 mr-1.5" />
-            <span>{isEdit ? "Lưu Thay Đổi" : "Đăng Bài Viết"}</span>
+            <span>{submitLabel}</span>
           </Button>
         </div>
       </div>
@@ -334,38 +622,103 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Cột trái: Form nhập bài viết chính */}
+        {/* Cột trái: Form nhập bài viết 3 ngôn ngữ */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Tiêu đề & Tóm tắt */}
+          {/* THANH CHUYỂN NGÔN NGỮ 3 TAB (VI / EN / ZH) */}
+          <div className="bg-white p-3 rounded-3xl border border-slate-200 shadow-xs space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {LANG_TABS.map((tab) => {
+                const isActive = activeLang === tab.key;
+                const filled = hasLangContent(tab.key);
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => switchLanguage(tab.key)}
+                    className={`px-3.5 py-2.5 rounded-2xl border text-left transition-all flex items-center justify-between gap-2 ${
+                      isActive
+                        ? "bg-azure-50 border-azure-400 text-azure-950 ring-2 ring-azure-400/25 shadow-xs"
+                        : "bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <span className="text-xs font-bold truncate">{tab.label}</span>
+                    <span
+                      className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                        filled
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-slate-100 text-slate-500 border-slate-200"
+                      }`}
+                    >
+                      {filled ? "Đã nhập" : "Chưa nhập"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeLang !== "vi" && (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <p className="text-[11px] text-slate-600 leading-snug">
+                  Nếu để trống bản dịch này, website sẽ tự động hiển thị phiên bản{" "}
+                  <strong className="text-slate-800">Tiếng Việt</strong> cho khách xem ngôn ngữ{" "}
+                  {activeLang === "en" ? "English" : "中文"}.
+                </p>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopyFromVietnamese}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-azure-200 text-azure-700 hover:bg-azure-50 text-[11px] font-bold transition-colors"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Chép bố cục &amp; ảnh từ Tiếng Việt</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearTranslation}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-rose-700 hover:border-rose-200 hover:bg-rose-50 text-[11px] font-bold transition-colors"
+                  >
+                    <Eraser className="w-3.5 h-3.5" />
+                    <span>Xóa trắng bản dịch này</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Tiêu đề & Tóm tắt theo ngôn ngữ đang chọn */}
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                Tiêu Đề Bài Viết *
+                {activeCopy.titleLabel}
               </label>
               <input
                 type="text"
-                required
-                value={formData.title}
+                value={currentTitle}
                 onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
+                  setFormData((prev) => ({
+                    ...prev,
+                    [activeFields.title]: e.target.value,
+                  }))
                 }
-                placeholder="Ví dụ: Quy trình làm thủ tục thông quan hàng hóa qua Cửa khẩu Quốc tế Móng Cái 2026…"
+                placeholder={activeCopy.titlePlaceholder}
                 className="w-full px-4 py-3 text-base font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500 placeholder:text-slate-400 placeholder:font-normal"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                Đoạn Trích Tóm Tắt (Excerpt) *
+                {activeCopy.excerptLabel}
               </label>
               <textarea
                 rows={3}
-                required
-                value={formData.excerpt}
+                value={currentExcerpt}
                 onChange={(e) =>
-                  setFormData({ ...formData, excerpt: e.target.value })
+                  setFormData((prev) => ({
+                    ...prev,
+                    [activeFields.excerpt]: e.target.value,
+                  }))
                 }
-                placeholder="Nhập 1 - 2 câu tóm lược ngắn gọn nội dung bài viết để hiển thị trên thẻ bài và kết quả tìm kiếm…"
+                placeholder={activeCopy.excerptPlaceholder}
                 className="w-full px-4 py-2.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500 placeholder:text-slate-400 leading-relaxed"
               />
             </div>
@@ -377,7 +730,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
             <div className="p-4 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-bold text-slate-900 block">
-                  Nội Dung Chi Tiết Bài Viết
+                  Nội Dung Chi Tiết Bài Viết ({activeLang.toUpperCase()})
                 </span>
                 <span className="text-[11px] text-slate-500 block">
                   Soạn thảo trực quan dễ dùng như Word / Google Docs cho mọi nhân sự
@@ -387,9 +740,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
               <div className="flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold gap-1">
                 <button
                   type="button"
-                  onClick={() => {
-                    setActiveMode("visual");
-                  }}
+                  onClick={() => switchMode("visual")}
                   className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
                     activeMode === "visual"
                       ? "bg-white text-azure-700 shadow-xs"
@@ -402,12 +753,7 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    if (editorRef.current) {
-                      setFormData((p) => ({ ...p, content: editorRef.current?.innerHTML || "" }));
-                    }
-                    setActiveMode("preview");
-                  }}
+                  onClick={() => switchMode("preview")}
                   className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${
                     activeMode === "preview"
                       ? "bg-white text-azure-700 shadow-xs"
@@ -590,29 +936,62 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                 <div
                   ref={editorRef}
                   contentEditable
+                  data-placeholder={activeCopy.editorPlaceholder}
+                  data-empty={isCurrentEditorEmpty ? "true" : "false"}
                   onInput={handleEditorInput}
                   onKeyUp={saveCurrentSelection}
                   onMouseUp={saveCurrentSelection}
-                  className="rich-content min-h-[480px] p-4 bg-white rounded-xl focus:outline-none border border-slate-100 leading-relaxed text-slate-800"
+                  className="rich-content relative min-h-[480px] p-4 bg-white rounded-xl focus:outline-none border border-slate-100 leading-relaxed text-slate-800 [&[data-empty=true]]:before:content-[attr(data-placeholder)] [&[data-empty=true]]:before:absolute [&[data-empty=true]]:before:top-4 [&[data-empty=true]]:before:left-4 [&[data-empty=true]]:before:right-4 [&[data-empty=true]]:before:text-sm [&[data-empty=true]]:before:text-slate-400 [&[data-empty=true]]:before:italic [&[data-empty=true]]:before:pointer-events-none"
                   style={{ wordBreak: "break-word" }}
                 />
               )}
 
               {activeMode === "preview" && (
                 <div className="max-w-3xl mx-auto py-4 space-y-6">
-                  {/* Xem trước bài viết hoàn chỉnh */}
+                  {fallbackFields.length > 0 && (
+                    <div className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap items-center gap-2">
+                      <span className="font-bold">Hiển thị fallback Tiếng Việt:</span>
+                      <span>
+                        Chưa nhập mục <strong>{fallbackFields.join(", ")}</strong> cho ngôn ngữ{" "}
+                        {activeLang === "en" ? "English" : "中文"}, hệ thống tự lấy bản Tiếng Việt.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Xem trước bài viết hoàn chỉnh theo ngôn ngữ đang chọn */}
                   <div className="space-y-2 border-b border-slate-100 pb-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-azure-50 text-azure-700 border border-azure-200">
+                        {localizeCategory(formData.category, activeLang)}
+                      </span>
+                      {!formData.isPublished && (
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
+                          Bản nháp
+                        </span>
+                      )}
+                      {activeLang !== "vi" && !currentTitle.trim() && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                          Tiêu đề dùng bản Tiếng Việt
+                        </span>
+                      )}
+                    </div>
                     <h1 className="text-2xl sm:text-3xl font-black text-slate-950">
-                      {formData.title || "Tiêu đề bài viết..."}
+                      {previewTitle || "Tiêu đề bài viết..."}
                     </h1>
                     <p className="text-xs text-slate-500 font-medium">
-                      Ngày đăng: {new Date().toLocaleDateString("vi-VN")}
+                      {activeCopy.previewDatePrefix}{" "}
+                      {new Date().toLocaleDateString(activeCopy.dateLocale)}
                     </p>
                   </div>
 
-                  {formData.excerpt && (
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 italic">
-                      {formData.excerpt}
+                  {previewExcerpt && (
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 italic space-y-1.5">
+                      {activeLang !== "vi" && !currentExcerpt.trim() && (
+                        <span className="inline-block text-[10px] not-italic font-semibold px-2 py-0.5 rounded bg-slate-200/70 text-slate-600">
+                          Tóm tắt dùng bản Tiếng Việt
+                        </span>
+                      )}
+                      <p>{previewExcerpt}</p>
                     </div>
                   )}
 
@@ -620,117 +999,110 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
                     <div className="relative h-64 sm:h-80 w-full rounded-2xl overflow-hidden border border-slate-200">
                       <SafeMediaImage
                         src={formData.coverImage}
-                        alt="Ảnh bìa xem trước"
+                        alt={previewTitle || "Ảnh bìa xem trước"}
                         fill
                         className="object-cover"
                       />
                     </div>
                   )}
 
-                  <article
-                    className="rich-content text-slate-700 leading-relaxed"
-                    dangerouslySetInnerHTML={{ __html: formData.content }}
-                  />
+                  <div className="space-y-2">
+                    {activeLang !== "vi" && !hasMeaningfulHtml(currentContent) && (
+                      <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                        Nội dung chi tiết dùng bản Tiếng Việt
+                      </span>
+                    )}
+                    <article
+                      className="rich-content text-slate-700 leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: previewContent }}
+                    />
+                  </div>
                 </div>
               )}
             </div>
           </div>
-
-          {/* Bản dịch đa ngữ tùy chọn (English / 中文) */}
-          <details className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden group">
-            <summary className="px-6 py-4 cursor-pointer select-none flex items-center justify-between text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors">
-              <span>Bản dịch đa ngữ (English / 中文 — Tùy chọn)</span>
-              <span className="text-[11px] font-medium text-slate-500">
-                {formData.titleEn || formData.titleZh ? "Đã có bản dịch" : "Mở để nhập thêm"}
-              </span>
-            </summary>
-            <div className="p-6 pt-2 border-t border-slate-100 space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Tiêu đề (English)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.titleEn}
-                    onChange={(e) => setFormData({ ...formData, titleEn: e.target.value })}
-                    placeholder="English article title…"
-                    className="w-full px-3.5 py-2 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Tiêu đề (中文)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.titleZh}
-                    onChange={(e) => setFormData({ ...formData, titleZh: e.target.value })}
-                    placeholder="中文文章标题…"
-                    className="w-full px-3.5 py-2 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Tóm tắt (English)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={formData.excerptEn}
-                    onChange={(e) => setFormData({ ...formData, excerptEn: e.target.value })}
-                    placeholder="English excerpt…"
-                    className="w-full px-3.5 py-2 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Tóm tắt (中文)
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={formData.excerptZh}
-                    onChange={(e) => setFormData({ ...formData, excerptZh: e.target.value })}
-                    placeholder="中文摘要…"
-                    className="w-full px-3.5 py-2 text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Nội dung HTML (English)
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={formData.contentEn}
-                    onChange={(e) => setFormData({ ...formData, contentEn: e.target.value })}
-                    placeholder="<p>English HTML content…</p>"
-                    className="w-full px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Nội dung HTML (中文)
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={formData.contentZh}
-                    onChange={(e) => setFormData({ ...formData, contentZh: e.target.value })}
-                    placeholder="<p>中文 HTML 内容…</p>"
-                    className="w-full px-3.5 py-2 text-xs font-mono text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
-                  />
-                </div>
-              </div>
-            </div>
-          </details>
         </div>
 
-        {/* Cột phải: Chọn Ảnh Bìa */}
+        {/* Cột phải: Chuyên mục, Trạng thái xuất bản & Chọn Ảnh Bìa */}
         <div className="lg:col-span-4 space-y-6">
+          {/* Chuyên mục & Trạng thái hiển thị */}
+          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
+            <div>
+              <label
+                htmlFor="post-category"
+                className="block text-xs font-bold text-slate-800 mb-1.5"
+              >
+                Chuyên Mục Bài Viết
+              </label>
+              <select
+                id="post-category"
+                value={formData.category}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, category: e.target.value }))
+                }
+                className="w-full px-3.5 py-2.5 text-xs font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500"
+              >
+                {categoryOptions.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <div className="mt-2 flex items-start gap-1.5 text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70">
+                <Globe className="w-3.5 h-3.5 text-azure-600 shrink-0 mt-0.5" />
+                <span>
+                  Tự động dịch chuyên mục:{" "}
+                  <strong className="text-slate-700">
+                    EN: {localizeCategory(formData.category, "en")}
+                  </strong>{" "}
+                  ·{" "}
+                  <strong className="text-slate-700">
+                    中文: {localizeCategory(formData.category, "zh")}
+                  </strong>
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-slate-100 space-y-2">
+              <span className="block text-xs font-bold text-slate-800">
+                Trạng Thái Hiển Thị
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({ ...prev, isPublished: true }))
+                  }
+                  className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    formData.isPublished
+                      ? "bg-emerald-50 text-emerald-800 border-emerald-400 ring-1 ring-emerald-400/30"
+                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  Xuất bản công khai
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({ ...prev, isPublished: false }))
+                  }
+                  className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    !formData.isPublished
+                      ? "bg-amber-50 text-amber-900 border-amber-400 ring-1 ring-amber-400/30"
+                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  Lưu bản nháp
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                {formData.isPublished
+                  ? "Bài viết sẽ hiển thị công khai trên trang Tin tức & trang chủ ngay sau khi lưu."
+                  : "Bản nháp được lưu trong trang Quản trị, chưa hiển thị cho khách truy cập website."}
+              </p>
+            </div>
+          </div>
+
           {/* Chọn Ảnh Bìa Tuyển Chọn */}
           <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
             <div>
@@ -767,12 +1139,9 @@ export function PostEditor({ initialData, isEdit = false }: PostEditorProps) {
               {/* Nhập URL ảnh tùy ý (hỗ trợ cả URL https:// và đường dẫn nội bộ /uploads/..., /images/...) */}
               <input
                 type="text"
-                required
-                pattern="^(\/(?!\/)|https?:\/\/).+"
-                title="Nhập đường dẫn ảnh http(s)://... hoặc đường dẫn nội bộ /images/... , /uploads/..."
                 value={formData.coverImage}
                 onChange={(e) =>
-                  setFormData({ ...formData, coverImage: e.target.value })
+                  setFormData((prev) => ({ ...prev, coverImage: e.target.value }))
                 }
                 placeholder="Nhập đường link ảnh hoặc chọn từ kho ảnh…"
                 className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-azure-500 text-slate-800"
